@@ -1,3 +1,4 @@
+add_namespace = ukr_offensive_direction
 add_namespace = ukr
 add_namespace = ukr_ntoAID
 add_namespace = ukr_ntoAIDQuestion
@@ -1576,7 +1577,7 @@ country_event = {
 
  country_event = {
  	id = ukr.1
- 	title = ukr.1.t
+	title = Eastern_crisis
  	desc = ukr.1.desc
  	fire_only_once = yes
  	is_triggered_only = yes
@@ -2592,6 +2593,11 @@ country_event = {
 				max = 100
 			}
 			load_oob = UKR_Volunteers_2022
+			set_country_flag = es_ukr_npu_volunteer_event_seen
+			if = {
+				limit = { has_completed_focus = Give_weapon_to_police NOT = { OR = { has_country_flag = es_ukr_npu_volunteers_spawned has_country_flag = es_ukr_2023_preformed_brigades has_country_flag = es_ukr_npu_lyut_started } } }
+				load_oob = UKR_npu_police_volunteers
+			}
 		}
 	}
 }
@@ -4756,7 +4762,7 @@ country_event = {
 
 		set_country_flag = CIS_Zalyuzhny
 		set_country_flag = CIS_Changed
-		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 365 value = 1 }
+		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 720 value = 1 }
         
 		complete_national_focus = UKR_zaluzhny_branch_start
 		
@@ -4781,7 +4787,7 @@ country_event = {
 
 		set_country_flag = CIS_Sirskyy
 		set_country_flag = CIS_Changed
-		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 365 value = 1 }
+		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 720 value = 1 }
 		complete_national_focus = UKR_sirskyy_branch_start
 
 		mark_focus_tree_layout_dirty = yes
@@ -4791,8 +4797,12 @@ country_event = {
 		#билецкий-кроткевич
 		name = ukr.800.c
 		ai_chance = { factor = 0 }
+		if = {
+			limit = { NOT = { has_character = andriy_biletsky } }
+			recruit_character = andriy_biletsky
+		}
 		activate_advisor = UKR_andriy_biletsky
-		activate_advisor = UKR_bohdan_krotevych
+		activate_advisor = UKR_maxim_zhorin
 
 		hidden_effect = {
 			UKR_schedule_zaluzhny_departure = yes
@@ -4811,7 +4821,7 @@ country_event = {
 
 		set_country_flag = CIS_Biletsky
 		set_country_flag = CIS_Changed
-		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 365 value = 1 }
+		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 720 value = 1 }
 		complete_national_focus = UKR_biletsky_branch_start
 
 		mark_focus_tree_layout_dirty = yes
@@ -4837,6 +4847,10 @@ country_event = {
 	option = {
 		#прокопенко-кроткевич
 		name = ukr.801.a
+		if = {
+			limit = { NOT = { has_character = denys_prokopenko } }
+			recruit_character = denys_prokopenko
+		}
 		activate_advisor = UKR_denys_prokopenko
 		activate_advisor = UKR_bohdan_krotevych
 
@@ -4856,7 +4870,7 @@ country_event = {
 		clr_country_flag = CIS_Drapatiy
 
 		set_country_flag = CIS_Prokopenko
-		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 365 value = 1 }
+		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 720 value = 1 }
 		set_country_flag = CIS_Changed
 		complete_national_focus = UKR_prokopenko_branch_start
 		
@@ -4890,7 +4904,7 @@ country_event = {
 
 		set_country_flag = CIS_Drapatiy
         set_country_flag = CIS_Changed
-		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 365 value = 1 }
+		set_country_flag = { flag = UKR_change_of_commander_in_chief_timeout days = 720 value = 1 }
 		complete_national_focus = UKR_drapatiy_branch_start
 
 		mark_focus_tree_layout_dirty = yes
@@ -5016,8 +5030,12 @@ country_event = {
 		hidden_effect = {
 			UKR_schedule_zaluzhny_departure = yes
 		}
+		if = {
+			limit = { NOT = { has_character = andriy_biletsky } }
+			recruit_character = andriy_biletsky
+		}
 		activate_advisor = UKR_andriy_biletsky
-		activate_advisor = UKR_bohdan_krotevych
+		activate_advisor = UKR_maxim_zhorin
 
 		clr_country_flag = CIS_Sirskyy
 		clr_country_flag = CIS_Prokopenko
@@ -5044,6 +5062,10 @@ country_event = {
 
 		hidden_effect = {
 			UKR_schedule_zaluzhny_departure = yes
+		}
+		if = {
+			limit = { NOT = { has_character = denys_prokopenko } }
+			recruit_character = denys_prokopenko
 		}
 		activate_advisor = UKR_denys_prokopenko
 		activate_advisor = UKR_bohdan_krotevych
@@ -5260,24 +5282,9 @@ country_event = {
 	desc = ukr_petliura_content.1.d
 	picture = GFX_ukr_petliura_content_1
 	fire_only_once = yes
-	is_triggered_only = no
-	trigger = {
-		original_tag = UKR
-		NOT = {
-			WGN = {
-				has_completed_focus = WGN_march
-			}
-		}
-		WGN = {
-			OR = {
-				has_country_flag = { flag = WGN_march_in_progress_flag days > 13 }
-				focus_progress = { focus = WGN_march progress > 0.5 }
-			}
-		}
-	}
-	mean_time_to_happen = {
-		days = 12
-	}
+	is_triggered_only = yes
+
+
 	option = {
 		name = ukr_petliura_content.1.a
 		log = "[GetDateText]: [This.GetName]: ukr_petliura_content.1 executed"
@@ -6147,4 +6154,119 @@ country_event = {
 	option = {
 		name = ukr_szch.1.a
 	}
+}
+
+country_event = {
+	id = ukr_offensive_direction.1
+	title = ukr_offensive_direction.1.t
+	desc = ukr_offensive_direction.1.d
+	picture = GFX_ukr_offensive_direction_1991
+	is_triggered_only = yes
+	fire_only_once = no
+	option = {
+		name = ukr_offensive_direction.1.a
+		ai_chance = { factor = 100 }
+		set_country_flag = UKR_offensive_direction_1991
+		clr_country_flag = UKR_offensive_direction_russia
+		clr_country_flag = UKR_offensive_direction_choice_pending
+		complete_national_focus = UKR_between_two_fires
+		mark_focus_tree_layout_dirty = yes
+		add_to_variable = { es_fq_ui_revision = 1 }
+	}
+	option = {
+		name = ukr_offensive_direction.1.b
+		trigger = { is_ai = no }
+		ai_chance = { factor = 0 }
+		country_event = { id = ukr_offensive_direction.2 days = 0 }
+	}
+}
+
+country_event = {
+	id = ukr_offensive_direction.2
+	title = ukr_offensive_direction.2.t
+	desc = ukr_offensive_direction.2.d
+	picture = GFX_ukr_offensive_direction_russia
+	is_triggered_only = yes
+	option = {
+		name = ukr_offensive_direction.2.a
+		trigger = { is_ai = no }
+		ai_chance = { factor = 0 }
+		set_country_flag = UKR_offensive_direction_russia
+		clr_country_flag = UKR_offensive_direction_1991
+		clr_country_flag = UKR_offensive_direction_choice_pending
+		complete_national_focus = UKR_rf_between_two_fires
+		mark_focus_tree_layout_dirty = yes
+		add_to_variable = { es_fq_ui_revision = 1 }
+	}
+	option = {
+		name = ukr_offensive_direction.2.b
+		ai_chance = { factor = 100 }
+		country_event = { id = ukr_offensive_direction.1 days = 0 }
+	}
+}
+
+country_event = {
+    id = ukr_offensive_direction.3
+    title = UKR_kursk_belgorod_offensive_plan
+    desc = ukr_offensive_direction.3.d
+    picture = GFX_ukr_kursk_belgorod_offensive_plan
+    is_triggered_only = yes
+    option = {
+        name = ukr_offensive_direction.3.a
+    }
+}
+
+country_event = {
+    id = ukr_offensive_direction.4
+    title = ukr_offensive_direction.4.t
+    desc = ukr_offensive_direction.4.d
+    picture = GFX_ukr_rf_negotiations
+    is_triggered_only = yes
+    option = {
+        name = ukr_offensive_direction.4.a
+        RUS = { country_event = { id = ukr_offensive_direction.5 days = 0 } }
+    }
+}
+
+country_event = {
+    id = ukr_offensive_direction.5
+    title = ukr_offensive_direction.5.t
+    desc = ukr_offensive_direction.5.d
+    picture = GFX_ukr_rf_price_of_war
+    is_triggered_only = yes
+    option = {
+        name = ukr_offensive_direction.5.a
+        ai_chance = { factor = 100 }
+        UKR = {
+            hidden_effect = { UKR_rf_restore_january_2022_peace = yes }
+            country_event = { id = ukr_offensive_direction.6 days = 0 }
+        }
+    }
+    option = {
+        name = ukr_offensive_direction.5.b
+        trigger = { is_ai = no }
+        ai_chance = { factor = 0 }
+        UKR = {
+            set_country_flag = UKR_rf_peace_rejected
+            country_event = { id = ukr_offensive_direction.7 days = 0 }
+        }
+    }
+}
+
+country_event = {
+    id = ukr_offensive_direction.6
+    title = ukr_offensive_direction.6.t
+    desc = ukr_offensive_direction.6.d
+    picture = GFX_ukr_rf_peace_agreement
+    is_triggered_only = yes
+    option = { name = ukr_offensive_direction.6.a }
+}
+
+country_event = {
+    id = ukr_offensive_direction.7
+    title = ukr_offensive_direction.7.t
+    desc = ukr_offensive_direction.7.d
+    picture = GFX_ukr_rf_peace_rejected
+    is_triggered_only = yes
+    option = { name = ukr_offensive_direction.7.a }
 }

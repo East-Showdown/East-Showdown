@@ -1179,6 +1179,19 @@ on_actions = {
 				set_variable = { global.ukr_information_war_var_sum = 50 }
 				set_variable = { global.rus_information_war_var_sum = 50 }
 				UKR = { 
+					if = {
+						limit = {
+							has_start_date > 2021.12.31
+							has_start_date < 2022.01.02
+							NOT = { has_country_flag = UKR_eastern_crisis_intro_started }
+						}
+						set_country_flag = UKR_eastern_crisis_intro_started
+						if = {
+							limit = { NOT = { has_completed_focus = Eastern_crisis } }
+							complete_national_focus = Eastern_crisis
+						}
+						country_event = { id = ukr.1 days = 0 }
+					}
 					country_event = ukr_petliura_content.1
 				}
 				RUS = { 
@@ -1826,6 +1839,31 @@ on_actions = {
 					}
 				}
 			}
+
+			UKR = {
+				if = {
+					limit = {
+						has_start_date > 2022.09.05
+						has_start_date < 2022.09.07
+						NOT = { has_country_flag = UKR_scenario_starting_manpower_initialized }
+					}
+					set_temp_variable = { UKR_starting_manpower_delta = 350000 }
+					subtract_from_temp_variable = { UKR_starting_manpower_delta = has_manpower }
+					add_manpower = UKR_starting_manpower_delta
+					set_country_flag = UKR_scenario_starting_manpower_initialized
+				}
+				else_if = {
+					limit = {
+						has_start_date > 2023.05.31
+						has_start_date < 2023.06.02
+						NOT = { has_country_flag = UKR_scenario_starting_manpower_initialized }
+					}
+					set_temp_variable = { UKR_starting_manpower_delta = 120000 }
+					subtract_from_temp_variable = { UKR_starting_manpower_delta = has_manpower }
+					add_manpower = UKR_starting_manpower_delta
+					set_country_flag = UKR_scenario_starting_manpower_initialized
+				}
+			}
 		}
 	}
 	on_declare_war = {
@@ -2005,6 +2043,14 @@ on_actions = {
 				}
 			}
 		        UKR = {
+				if = {
+					limit = {
+						has_country_flag = UKR_foreign_journalism
+						NOT = { check_variable = { UKR_inf_war_making_bet_war_support_weekly = 0.001 } }
+					}
+					set_variable = { UKR_inf_war_making_bet_war_support_weekly = 0.001 }
+					force_update_dynamic_modifier = yes
+				}
 				if = {
 					limit = {
 						date > 2022.02.28

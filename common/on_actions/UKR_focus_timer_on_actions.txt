@@ -47,7 +47,28 @@ on_actions = {
 
 	on_daily = {
 		effect = {
-			UKR = { UKR_try_activate_commodity_assets_aid = yes }
+			UKR = { UKR_try_activate_commodity_assets_aid = yes
+				if = {
+					limit = {
+						has_country_flag = UKR_prepare_for_final_push_focus_completed
+						NOT = { has_country_flag = UKR_offensive_direction_1991 }
+						NOT = { has_country_flag = UKR_offensive_direction_russia }
+						NOT = { has_country_flag = UKR_offensive_direction_choice_pending }
+					}
+					if = {
+						limit = {
+							OR = { has_completed_focus = UKR_between_two_fires has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+						}
+						set_country_flag = UKR_offensive_direction_1991
+						mark_focus_tree_layout_dirty = yes
+						add_to_variable = { es_fq_ui_revision = 1 }
+					}
+					else = {
+						set_country_flag = UKR_offensive_direction_choice_pending
+						country_event = { id = ukr_offensive_direction.1 }
+					}
+				}
+}
 			UKR = {
 				# Also handles joining an ongoing war when already fighting another country.
 				if = {
