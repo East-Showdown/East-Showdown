@@ -31237,14 +31237,32 @@ UKR_limited_operations_in_russia_category = {
 		visible = {
 			NOT = { has_country_flag = UKR_limited_operations_selecting_border_section }
 			NOT = { has_country_flag = UKR_limited_operation_in_progress }
+			OR = {
+				NOT = { has_country_flag = UKR_limited_operations_shebekino_withdrawn }
+				NOT = { has_country_flag = UKR_limited_operations_graivoron_withdrawn }
+			}
 		}
 
 		available = {
 			has_war_with = RUS
 			OR = {
-				623 = { owner = { has_country_flag = is_bz_country } }
-				624 = { owner = { has_country_flag = is_bz_country } }
-				120 = { owner = { has_country_flag = is_bz_country } }
+				AND = {
+					NOT = { has_country_flag = UKR_limited_operations_graivoron_withdrawn }
+					OR = {
+						AND = {
+							NOT = { has_country_flag = UKR_limited_operations_graivoron_623_opened }
+							623 = { owner = { has_country_flag = is_bz_country } }
+						}
+						AND = {
+							NOT = { has_country_flag = UKR_limited_operations_graivoron_624_opened }
+							624 = { owner = { has_country_flag = is_bz_country } }
+						}
+					}
+				}
+				AND = {
+					NOT = { has_country_flag = UKR_limited_operations_shebekino_border_opened }
+					120 = { owner = { has_country_flag = is_bz_country } }
+				}
 			}
 		}
 
@@ -31264,6 +31282,8 @@ UKR_limited_operations_in_russia_category = {
 
 		visible = {
 			has_country_flag = UKR_limited_operations_selecting_border_section
+			NOT = { has_country_flag = UKR_limited_operations_graivoron_623_opened }
+			NOT = { has_country_flag = UKR_limited_operations_graivoron_withdrawn }
 			623 = { owner = { has_country_flag = is_bz_country } }
 		}
 
@@ -31278,16 +31298,9 @@ UKR_limited_operations_in_russia_category = {
 			custom_effect_tooltip = UKR_limited_operations_border_section_opened_tt
 			hidden_effect = {
 				clr_country_flag = UKR_limited_operation_in_progress
-				set_variable = { bz_made_any_breakthrough = 1 }
-				623 = {
-					add_dynamic_modifier = {
-						modifier = bz_recent_breakthrough
-						days = global.bz_recent_breakthough_dynamic_modifier_days
-					}
-					add_dynamic_modifier = { modifier = bz_state_breakthrough }
-					transfer_state_to = RUS
-				}
-				RUS = { set_country_flag = russian_border_is_no_longer_safe }
+				set_country_flag = UKR_limited_operations_graivoron_623_opened
+				UKR_limited_operations_open_border_623 = yes
+				UKR_limited_operations_start_graivoron_mission = yes
 			}
 		}
 
@@ -31303,6 +31316,8 @@ UKR_limited_operations_in_russia_category = {
 
 		visible = {
 			has_country_flag = UKR_limited_operations_selecting_border_section
+			NOT = { has_country_flag = UKR_limited_operations_graivoron_624_opened }
+			NOT = { has_country_flag = UKR_limited_operations_graivoron_withdrawn }
 			624 = { owner = { has_country_flag = is_bz_country } }
 		}
 
@@ -31317,16 +31332,9 @@ UKR_limited_operations_in_russia_category = {
 			custom_effect_tooltip = UKR_limited_operations_border_section_opened_tt
 			hidden_effect = {
 				clr_country_flag = UKR_limited_operation_in_progress
-				set_variable = { bz_made_any_breakthrough = 1 }
-				624 = {
-					add_dynamic_modifier = {
-						modifier = bz_recent_breakthrough
-						days = global.bz_recent_breakthough_dynamic_modifier_days
-					}
-					add_dynamic_modifier = { modifier = bz_state_breakthrough }
-					transfer_state_to = RUS
-				}
-				RUS = { set_country_flag = russian_border_is_no_longer_safe }
+				set_country_flag = UKR_limited_operations_graivoron_624_opened
+				UKR_limited_operations_open_border_624 = yes
+				UKR_limited_operations_start_graivoron_mission = yes
 			}
 		}
 
@@ -31342,6 +31350,7 @@ UKR_limited_operations_in_russia_category = {
 
 		visible = {
 			has_country_flag = UKR_limited_operations_selecting_border_section
+			NOT = { has_country_flag = UKR_limited_operations_shebekino_border_opened }
 			120 = { owner = { has_country_flag = is_bz_country } }
 		}
 
@@ -31356,21 +31365,193 @@ UKR_limited_operations_in_russia_category = {
 			custom_effect_tooltip = UKR_limited_operations_border_section_opened_tt
 			hidden_effect = {
 				clr_country_flag = UKR_limited_operation_in_progress
-				set_variable = { bz_made_any_breakthrough = 1 }
-				120 = {
-					add_dynamic_modifier = {
-						modifier = bz_recent_breakthrough
-						days = global.bz_recent_breakthough_dynamic_modifier_days
-					}
-					add_dynamic_modifier = { modifier = bz_state_breakthrough }
-					transfer_state_to = RUS
+				if = {
+					limit = { NOT = { has_country_flag = UKR_limited_operations_shebekino_border_opened } }
+					set_country_flag = UKR_limited_operations_shebekino_border_opened
+					UKR_limited_operations_open_border_120 = yes
 				}
-				RUS = { set_country_flag = russian_border_is_no_longer_safe }
+				UKR_limited_operations_start_shebekino_mission = yes
 			}
 		}
 
 		ai_will_do = { factor = 0 }
 	}
+
+	UKR_limited_operations_capture_shebekino = {
+		icon = GFX_bz_select_breakthrough
+		priority = 110
+		is_good = yes
+		fire_only_once = yes
+		days_mission_timeout = 5
+		selectable_mission = no
+		allowed = { original_tag = UKR }
+		activation = { always = no }
+		visible = { tag = UKR }
+		available = { controls_province = 15025 }
+		highlight_states = { highlight_provinces = { 15025 } }
+		complete_effect = {
+			activate_mission = UKR_limited_operations_hold_shebekino
+		}
+		timeout_effect = {
+			if = {
+				limit = { controls_province = 15025 has_war_with = RUS }
+				activate_mission = UKR_limited_operations_hold_shebekino
+			}
+			else = {
+				set_country_flag = UKR_limited_operations_shebekino_ready_to_withdraw
+			}
+		}
+		cancel_trigger = { NOT = { has_war_with = RUS } }
+		cancel_effect = {
+			set_country_flag = UKR_limited_operations_shebekino_ready_to_withdraw
+		}
+	}
+
+	UKR_limited_operations_hold_shebekino = {
+		icon = GFX_bz_select_breakthrough
+		priority = 110
+		is_good = no
+		fire_only_once = yes
+		days_mission_timeout = 1
+		selectable_mission = no
+		allowed = { original_tag = UKR }
+		activation = { always = no }
+		visible = { tag = UKR }
+		available = { always = no }
+		highlight_states = { highlight_provinces = { 15025 } }
+		cancel_trigger = {
+			OR = {
+				NOT = { controls_province = 15025 }
+				NOT = { has_war_with = RUS }
+			}
+		}
+		cancel_effect = {
+			set_country_flag = UKR_limited_operations_shebekino_ready_to_withdraw
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					controls_province = 15025
+					has_war_with = RUS
+					NOT = { has_country_flag = UKR_limited_operations_shebekino_succeeded }
+				}
+				set_country_flag = UKR_limited_operations_shebekino_succeeded
+				UKR_limited_operations_reward = yes
+			}
+			set_country_flag = UKR_limited_operations_shebekino_ready_to_withdraw
+		}
+	}
+
+	UKR_limited_operations_withdraw_shebekino = {
+		icon = GFX_bz_select_breakthrough
+		priority = 105
+		fire_only_once = yes
+		cost = 0
+		visible = {
+			has_country_flag = UKR_limited_operations_shebekino_ready_to_withdraw
+			NOT = { has_country_flag = UKR_limited_operations_shebekino_withdrawn }
+		}
+		available = {
+			NOT = { has_decision = UKR_limited_operations_breakthrough_belgorod_kharkiv_5 }
+		}
+		custom_cost_trigger = { NOT = { command_power < 5 } }
+		custom_cost_text = UKR_limited_operations_withdraw_cost_cp_5
+		complete_effect = {
+			add_command_power = -5
+			custom_effect_tooltip = UKR_limited_operations_withdraw_shebekino_tt
+			hidden_effect = { UKR_limited_operations_withdraw_shebekino_effect = yes }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	UKR_limited_operations_capture_graivoron = {
+		icon = GFX_bz_select_breakthrough
+		priority = 110
+		is_good = yes
+		fire_only_once = yes
+		days_mission_timeout = 5
+		selectable_mission = no
+		allowed = { original_tag = UKR }
+		activation = { always = no }
+		visible = { tag = UKR }
+		available = { controls_province = 15870 }
+		highlight_states = { highlight_provinces = { 15870 } }
+		complete_effect = {
+			activate_mission = UKR_limited_operations_hold_graivoron
+		}
+		timeout_effect = {
+			if = {
+				limit = { controls_province = 15870 has_war_with = RUS }
+				activate_mission = UKR_limited_operations_hold_graivoron
+			}
+			else = {
+				set_country_flag = UKR_limited_operations_graivoron_ready_to_withdraw
+			}
+		}
+		cancel_trigger = { NOT = { has_war_with = RUS } }
+		cancel_effect = {
+			set_country_flag = UKR_limited_operations_graivoron_ready_to_withdraw
+		}
+	}
+
+	UKR_limited_operations_hold_graivoron = {
+		icon = GFX_bz_select_breakthrough
+		priority = 110
+		is_good = no
+		fire_only_once = yes
+		days_mission_timeout = 1
+		selectable_mission = no
+		allowed = { original_tag = UKR }
+		activation = { always = no }
+		visible = { tag = UKR }
+		available = { always = no }
+		highlight_states = { highlight_provinces = { 15870 } }
+		cancel_trigger = {
+			OR = {
+				NOT = { controls_province = 15870 }
+				NOT = { has_war_with = RUS }
+			}
+		}
+		cancel_effect = {
+			set_country_flag = UKR_limited_operations_graivoron_ready_to_withdraw
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					controls_province = 15870
+					has_war_with = RUS
+					NOT = { has_country_flag = UKR_limited_operations_graivoron_succeeded }
+				}
+				set_country_flag = UKR_limited_operations_graivoron_succeeded
+				UKR_limited_operations_reward = yes
+			}
+			set_country_flag = UKR_limited_operations_graivoron_ready_to_withdraw
+		}
+	}
+
+	UKR_limited_operations_withdraw_graivoron = {
+		icon = GFX_bz_select_breakthrough
+		priority = 105
+		fire_only_once = yes
+		cost = 0
+		visible = {
+			has_country_flag = UKR_limited_operations_graivoron_ready_to_withdraw
+			NOT = { has_country_flag = UKR_limited_operations_graivoron_withdrawn }
+		}
+		available = {
+			NOT = { has_decision = UKR_limited_operations_breakthrough_belgorod_sumy_3 }
+			NOT = { has_decision = UKR_limited_operations_breakthrough_belgorod_sumy_2 }
+		}
+		custom_cost_trigger = { NOT = { command_power < 5 } }
+		custom_cost_text = UKR_limited_operations_withdraw_cost_cp_5
+		complete_effect = {
+			add_command_power = -5
+			custom_effect_tooltip = UKR_limited_operations_withdraw_graivoron_tt
+			hidden_effect = { UKR_limited_operations_withdraw_graivoron_effect = yes }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
 }
 
 UKR_mobilization_policy_category = {
