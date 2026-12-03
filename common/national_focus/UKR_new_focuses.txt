@@ -1,4 +1,4 @@
-﻿#Rework of Ukraine by:, Petliura, , MaX1m4Uk, CtrlAltD9elete
+#Rework of Ukraine by:, Petliura, , MaX1m4Uk, CtrlAltD9elete
 focus_tree = {
 	id = National_focuses_of_Ukraine
 	continuous_focus_position = {
@@ -101,6 +101,7 @@ focus_tree = {
 			# custom_effect_tooltip = Meeting_of_the_countrys_high_command_cet
 			hidden_effect = {
 				mark_focus_tree_layout_dirty = yes
+				add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 			}
 			UKR_try_zaluzhny_plan = yes
 		}
@@ -603,7 +604,7 @@ focus_tree = {
 	focus = {
 		id = UKR_Zaluzhny_plan
 		icon = GFX_UKR_Zaluzhny_plan
-		x = 14
+		x = 18
 		y = 2
 		allow_branch = {
 			has_completed_focus = Meeting_of_the_countrys_high_command
@@ -1179,13 +1180,13 @@ focus_tree = {
 			custom_effect_tooltip = Give_weapon_to_police_tt
 			hidden_effect = {
 			if = {
-				limit = { NOR = { has_country_flag = es_ukr_npu_police_spawned has_country_flag = es_ukr_2023_preformed_brigades has_country_flag = es_ukr_npu_lyut_started } }
+				limit = { NOT = { OR = { has_country_flag = es_ukr_npu_police_spawned has_country_flag = es_ukr_2023_preformed_brigades has_country_flag = es_ukr_npu_lyut_started } } }
 				load_oob = UKR_npu_police
 			}
 			if = {
 				limit = {
 					has_country_flag = es_ukr_npu_volunteer_event_seen
-					NOR = { has_country_flag = es_ukr_npu_volunteers_spawned has_country_flag = es_ukr_2023_preformed_brigades has_country_flag = es_ukr_npu_lyut_started }
+					NOT = { OR = { has_country_flag = es_ukr_npu_volunteers_spawned has_country_flag = es_ukr_2023_preformed_brigades has_country_flag = es_ukr_npu_lyut_started } }
 				}
 				load_oob = UKR_npu_police_volunteers
 			}
@@ -2007,6 +2008,7 @@ focus_tree = {
  				var = UKR_volunteerACT
  				value = 50
 			}
+			hidden_effect = { UKR_Volunteer_movement_scripted_effects = yes }
 			UKR_try_rear_pryh_prod = yes
 		}
 	}
@@ -2058,11 +2060,12 @@ focus_tree = {
 				var = UKR_volunteerACT
 				value = 25
 			}
+			hidden_effect = { UKR_Volunteer_movement_scripted_effects = yes }
 				add_equipment_to_stockpile = {
 				type = imv_civil_1_equipment
 				amount = 1000
 				producer = UKR
-				variant_name = "УАЗ-469"
+				variant_name = "UAZ-469"
 			}
 				add_equipment_to_stockpile = {
 				type = body_armor_6b5_equipment
@@ -2763,7 +2766,7 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_mobilize_motor_transport"
 			add_equipment_to_stockpile = {  
  				type = imv_civil_0_equipment
-				variant_name = "УАЗ-452"
+				variant_name = "UAZ-452"
  				amount = 1000
  				producer = UKR
  			}
@@ -2775,7 +2778,7 @@ focus_tree = {
 			}
 			add_equipment_to_stockpile = {
 				type = imv_civil_0_equipment
-				variant_name = "Toyota-пикап"
+				variant_name = "Toyota-pikap"
  				amount = 1000
  				producer = UKR
 			}
@@ -3223,6 +3226,7 @@ focus_tree = {
 				set_country_flag = UKR_start_battle_for_donbas
 				complete_national_focus = UKR_strategic_regrouping
 				mark_focus_tree_layout_dirty = yes
+				add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 			}
 		}
 	}
@@ -3393,6 +3397,7 @@ focus_tree = {
 					var = UKR_volunteerACT
 					value = 50
 			}
+			hidden_effect = { UKR_Volunteer_movement_scripted_effects = yes }
 		}
 	}
 
@@ -3932,6 +3937,7 @@ focus_tree = {
 		}
 		completion_reward = {	
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_operation_to_liberate_snake_island"
+			ensure_unit_template_UKR_SSO_batalyon = yes
 
     	403 = {
         	add_dynamic_modifier = {
@@ -3943,7 +3949,7 @@ focus_tree = {
         	}
 
         	create_unit = {
-            	division = "name = \"Batalyon SSO\" division_template = \"Batalyon SSO\" start_experience_factor = 0.15"
+					division = "name = \"Batalyon SSO\" division_template = \"Batal'yon spetsial'noho pryznachennya\" start_experience_factor = 0.15 force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" } }"
             	owner = UKR
             	count = 4
             	prioritize_location = 18232
@@ -4038,6 +4044,7 @@ focus_tree = {
 			set_country_flag = UKR_autumn_storm_focus_completed
 			activate_mission = UKR_autumn_campaign_mission
 			mark_focus_tree_layout_dirty = yes
+			add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 			force_update_dynamic_modifier = yes
 		}
 	}
@@ -4908,10 +4915,21 @@ focus_tree = {
 		prerequisite = { focus = UKR_autumn_storm }
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_launch_autumn_campaign"
-			add_timed_idea = {
-				idea = UKR_autumn_storm_spirit
-				days = 60
+			if = {
+				limit = { is_ai = yes }
+				remove_ideas = UKR_autumn_storm_spirit
+				add_timed_idea = {
+					idea = UKR_autumn_storm_spirit_ai
+					days = 90
+				}
 			}
+			else = {
+				add_timed_idea = {
+					idea = UKR_autumn_storm_spirit
+					days = 60
+				}
+			}
+			hidden_effect = { ES_UKR_update_ai_autoplan = yes }
 		}
 	}
 
@@ -4992,7 +5010,8 @@ focus_tree = {
  				tooltip = IW_5_var_add_tt
  			}
  			add_equipment_to_stockpile = {  
- 				type = imv_civil_0_equipment
+                type = imv_light_3_equipment
+                variant_name = "Ural-6350"
  				amount = 500
  				producer = UKR
  			}
@@ -5000,7 +5019,7 @@ focus_tree = {
  				type = imv_civil_1_equipment
  				amount = 400
  				producer = UKR
- 				variant_name = "УАЗ-469"
+ 				variant_name = "UAZ-469"
  			}		
  			custom_effect_tooltip = Volunteer_2_bonus
  			custom_effect_tooltip = Increasing_the_flow_of_volunteerism_cet
@@ -5625,6 +5644,7 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
+			custom_effect_tooltip = UKR_new_brigades_available_tt
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_operational_pause"
 			add_timed_idea = {
 				idea = UKR_exhausted_army_idea
@@ -5652,12 +5672,15 @@ focus_tree = {
 		prerequisite = { focus = UKR_consolidate_ukrainian_sovereignty }
 		prerequisite = { focus = UKR_operational_pause }
 		completion_reward = {
+			custom_effect_tooltip = UKR_new_brigades_available_tt
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_prepare_for_final_push"
 			add_political_power = 150
 			add_war_support = 0.1
 			set_country_flag = UKR_prepare_for_final_push_focus_completed
-			complete_national_focus = UKR_between_two_fires
+			set_country_flag = UKR_offensive_direction_choice_pending
+			country_event = { id = ukr_offensive_direction.1 }
 			mark_focus_tree_layout_dirty = yes
+			add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 		}
 	}
 
@@ -5669,6 +5692,7 @@ focus_tree = {
 		id = UKR_between_two_fires
 		icon = GFX_UKR_BASE
 		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
 			has_country_flag = UKR_prepare_for_final_push_focus_completed
 			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
@@ -5718,7 +5742,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_launch_diplomatic_offensive
@@ -5731,6 +5760,11 @@ focus_tree = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_launch_diplomatic_offensive"
 			add_political_power = 250
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -5747,6 +5781,11 @@ focus_tree = {
  			add_war_support = 0.10
 					
  		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -5772,7 +5811,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_import_foreign_currency
@@ -5797,7 +5841,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_reduce_hryvnia_inflation
@@ -5819,6 +5868,11 @@ focus_tree = {
  				UKR_economy_status_scripted_effects = yes
  			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -5837,6 +5891,11 @@ focus_tree = {
 				amount = 30
 				producer = UKR
 			}
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -5857,7 +5916,7 @@ focus_tree = {
 			}
 			add_equipment_to_stockpile = {
 				type = imv_civil_0_equipment
-				variant_name = "Toyota-пикап"
+				variant_name = "Toyota-pikap"
 				amount = 2000
 				producer = UKR
 			}
@@ -5872,6 +5931,11 @@ focus_tree = {
 				producer = UKR
 			}
 			custom_effect_tooltip = Volunteer_1_bonus
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -5912,7 +5976,12 @@ focus_tree = {
 			}
 			custom_effect_tooltip = Volunteer_1_bonus
 			}
+			allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
+	}
 
 	focus = {
 		id = UKR_build_new_factories
@@ -5983,7 +6052,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_rheinmetall_factories
@@ -6005,6 +6079,11 @@ focus_tree = {
 				}
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6025,7 +6104,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_provide_army_with_everything
@@ -6050,6 +6134,11 @@ focus_tree = {
 				force_update_dynamic_modifier = yes
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6063,6 +6152,11 @@ focus_tree = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_raise_issue_of_western_aviation"
 				add_political_power = 50
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6078,6 +6172,11 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_form_aviation_coalition"
 				custom_effect_tooltip = UKR_form_aviation_coalition_effect_tt
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6091,6 +6190,11 @@ focus_tree = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_long_arm_of_ukraine"
 				custom_effect_tooltip = UKR_long_arm_of_ukraine_effect_tt
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6106,6 +6210,11 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_visit_to_washington"
 			add_political_power = 50
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6120,6 +6229,11 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_demand_heavy_armored_vehicles"
 			add_political_power = 50
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6133,6 +6247,11 @@ focus_tree = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_form_tank_coalition"
 				custom_effect_tooltip = UKR_form_tank_coalition_tt
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6191,7 +6310,12 @@ focus_tree = {
  		search_filters = {
 			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_anti_russian_propaganda
@@ -6242,7 +6366,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_sponsor_loyal_telegram_channels
@@ -6286,7 +6415,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
+			allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
+	}
 
 	focus = {
 		id = UKR_european_tour
@@ -6300,6 +6434,11 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_european_tour"
 			add_political_power = 25
 			add_stability = 0.03
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6316,6 +6455,11 @@ focus_tree = {
 			add_political_power = 25
 			add_stability = 0.03
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6330,6 +6474,11 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_continue_european_integration_reforms"
 			add_political_power = 25
 			add_stability = 0.03
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6349,6 +6498,11 @@ focus_tree = {
 			
 			add_political_power = 25			
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6360,17 +6514,26 @@ focus_tree = {
 		cost = 4
 		prerequisite = { focus = UKR_course_to_borders }
 		completion_reward = {
+			custom_effect_tooltip = UKR_new_brigades_available_tt
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_counteroffensive_guard"
+			add_timed_idea = {
+				idea = UKR_broad_volunteer_recruitment_campaign
+				days = 180
+			}
  			hidden_effect = {	
  				set_country_flag = UKR_gvardiyanastupa_cf
  			}
  				
- 			custom_effect_tooltip = UKR_gvardiyanastupa_ttf
  		}
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
 		
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 	focus = {
 		id = UKR_practice_combined_arms_battle
@@ -6427,6 +6590,11 @@ focus_tree = {
 			}
 			force_update_dynamic_modifier = yes
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6455,6 +6623,11 @@ focus_tree = {
  				track = tier_2_armour
  			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6478,7 +6651,12 @@ focus_tree = {
  		search_filters = {
  			FOCUS_FILTER_POLITICAL
  		}
- 	}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
 
 	focus = {
 		id = UKR_deploy_western_equipment_recovery_centers
@@ -6491,6 +6669,11 @@ focus_tree = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_deploy_western_equipment_recovery_centers"
 			add_ideas = UKR_Centers_for_the_restoration_of_Western_equipment
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6505,6 +6688,11 @@ focus_tree = {
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_accumulate_ammunition_reserve"
 			activate_mission = UKR_accumulate_ammunition_reserve_mission
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6522,6 +6710,11 @@ focus_tree = {
 				add_stability = -0.05
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6536,6 +6729,11 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_form_rdk_and_lsr"
 			set_country_flag = UKR_form_rdk_and_lsr_completed
 			custom_effect_tooltip = UKR_form_rdk_and_lsr_tt
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
 		}
 	}
 
@@ -6560,6 +6758,11 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_visit_belgorod_region"
 			custom_effect_tooltip = UKR_visit_belgorod_region_unlock_tt
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
@@ -6583,12 +6786,18 @@ focus_tree = {
 			}
 			force_update_dynamic_modifier = yes
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
 	}
 
 	focus = {
 		id = UKR_time_to_take_back_ours
 		icon = GFX_UKR_time_to_take_back_ours
 		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
 			has_country_flag = UKR_prepare_for_final_push_focus_completed
 		}
 		x = 0
@@ -6607,14 +6816,16 @@ focus_tree = {
 			activate_mission = UKR_final_push_mission
 			set_country_flag = UKR_time_to_take_back_ours_focus_completed
 			mark_focus_tree_layout_dirty = yes
+			add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 		}
 	}
 
 	#промежуток июнь 2023 - начало 2024
 	focus = {
 		id = UKR_increase_defense_industry_funding
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_increase_defense_industry_funding
 		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
 			has_country_flag = UKR_time_to_take_back_ours_focus_completed
 		}
 		x = -8
@@ -6639,7 +6850,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_unite_volunteer_efforts
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_unite_volunteer_efforts
 		x = -2
 		y = 2
 		relative_position_id = UKR_increase_defense_industry_funding
@@ -6652,12 +6863,17 @@ focus_tree = {
  				var = UKR_volunteerACT
  				value = 50
  			}
+			hidden_effect = { UKR_Volunteer_movement_scripted_effects = yes }
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
 		}
 	}
 
 	focus = {
 		id = UKR_expand_private_sector_participation
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_expand_private_sector_participation
 		x = 0
 		y = 1
 		relative_position_id = UKR_increase_defense_industry_funding
@@ -6675,11 +6891,15 @@ focus_tree = {
 				level = 30
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_stabilize_currency_market
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_stabilize_currency_market
 		x = 2
 		y = 2
 		relative_position_id = UKR_increase_defense_industry_funding
@@ -6695,11 +6915,15 @@ focus_tree = {
 				clamp_variable = { var = UKR_Economic_Collapse min = 1 }
  				UKR_economy_status_scripted_effects = yes
  			}}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_small_fpv_fundraisers
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_small_fpv_fundraisers
 		x = 0
 		y = 1
 		relative_position_id = UKR_unite_volunteer_efforts
@@ -6712,17 +6936,22 @@ focus_tree = {
  				var = UKR_volunteerACT
  				value = 20
  			}
+			hidden_effect = { UKR_Volunteer_movement_scripted_effects = yes }
 			add_equipment_to_stockpile = {
 				type = support_equipment
 				amount = 20000
 				producer = UKR
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_create_defense_industrial_alliance
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_create_defense_industrial_alliance
 		x = 0
 		y = 1
 		relative_position_id = UKR_expand_private_sector_participation
@@ -6735,11 +6964,15 @@ focus_tree = {
  				level = 10
  			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_join_imf_program
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_join_imf_program
 		x = 0
 		y = 1
 		relative_position_id = UKR_stabilize_currency_market
@@ -6757,11 +6990,15 @@ focus_tree = {
  				UKR_economy_status_scripted_effects = yes
  			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_expand_khbm
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_expand_khbm
 		x = 0
 		y = 1
 		relative_position_id = UKR_create_defense_industrial_alliance
@@ -6784,11 +7021,15 @@ focus_tree = {
  				}
  			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_wartime_economy
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_wartime_economy
 		x = 0
 		y = 5
 		relative_position_id = UKR_increase_defense_industry_funding
@@ -6805,13 +7046,18 @@ focus_tree = {
 				force_update_dynamic_modifier = yes
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	
 	focus = {
 		id = UKR_increase_political_initiative
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_increase_political_initiative
 		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
 			has_country_flag = UKR_time_to_take_back_ours_focus_completed
 		}
 		x = 0
@@ -6827,7 +7073,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_restart_ministry_of_defense
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_restart_ministry_of_defense
 		x = -2
 		y = 2
 		relative_position_id = UKR_increase_political_initiative
@@ -6837,11 +7083,15 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_restart_ministry_of_defense"
 			country_event = ukr_advisors_events.12
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_promote_ukrainian_peace_formula
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_promote_ukrainian_peace_formula
 		x = 0
 		y = 1
 		relative_position_id = UKR_increase_political_initiative
@@ -6852,11 +7102,15 @@ focus_tree = {
 			add_stability = 0.03
 			add_political_power =25
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_preserve_western_coalition_unity
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_preserve_western_coalition_unity
 		x = 2
 		y = 2
 		relative_position_id = UKR_increase_political_initiative
@@ -6869,11 +7123,15 @@ focus_tree = {
 				EU_parliament_support_add_100 = yes
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_reform_procurement
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_reform_procurement
 		x = 0
 		y = 1
 		relative_position_id = UKR_restart_ministry_of_defense
@@ -6883,11 +7141,15 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_reform_procurement"
 			custom_effect_tooltip = UKR_reform_procurement_bonus_tt
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_secure_global_south_support
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_secure_global_south_support
 		x = 0
 		y = 1
 		relative_position_id = UKR_promote_ukrainian_peace_formula
@@ -6897,11 +7159,15 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_secure_global_south_support"
 			add_political_power = 50
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_fight_for_congressional_support
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_fight_for_congressional_support
 		x = 0
 		y = 1
 		relative_position_id = UKR_preserve_western_coalition_unity
@@ -6913,11 +7179,15 @@ focus_tree = {
 				USA_parliament_support_add_30 = yes
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_prepare_global_peace_summit
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_prepare_global_peace_summit
 		x = 0
 		y = 1
 		relative_position_id = UKR_secure_global_south_support
@@ -6928,11 +7198,15 @@ focus_tree = {
 			add_stability = 0.05
 			add_political_power =25
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_reconsider_mobilization_policy
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_reconsider_mobilization_policy
 		x = 0
 		y = 5
 		relative_position_id = UKR_increase_political_initiative
@@ -6966,6 +7240,10 @@ focus_tree = {
 				force_update_dynamic_modifier = yes
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	
@@ -6973,6 +7251,7 @@ focus_tree = {
 		id = UKR_launch_summer_campaign
 		icon = GFX_UKR_launch_summer_campaign
 		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
 			has_country_flag = UKR_time_to_take_back_ours_focus_completed
 		}
 		x = 8
@@ -6982,17 +7261,28 @@ focus_tree = {
 		prerequisite = { focus = UKR_time_to_take_back_ours }
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_launch_summer_campaign"
-			add_timed_idea = {
-				idea = UKR_final_push_spirit
-				days = 90
+			if = {
+				limit = { is_ai = yes }
+				remove_ideas = UKR_final_push_spirit
+				add_timed_idea = {
+					idea = UKR_final_push_spirit_ai
+					days = 90
+				}
 			}
+			else = {
+				add_timed_idea = {
+					idea = UKR_final_push_spirit
+					days = 90
+				}
+			}
+			hidden_effect = { ES_UKR_update_ai_autoplan = yes }
 		}
 	}
 
 	focus = {
 		id = UKR_release_ammunition_reserve
-		icon = GFX_UKR_final_push_placeholder
-		x = -2
+		icon = GFX_UKR_release_ammunition_reserve
+		x = -4
 		y = 2
 		relative_position_id = UKR_launch_summer_campaign
 		cost = 3
@@ -7023,6 +7313,10 @@ focus_tree = {
 				activate_mission = UKR_300_33_3_mission
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
@@ -7033,6 +7327,7 @@ focus_tree = {
 		relative_position_id = UKR_launch_summer_campaign
 		cost = 1
 		prerequisite = { focus = UKR_launch_summer_campaign }
+		mutually_exclusive = { focus = UKR_mass_infantry_offensive focus = UKR_rely_on_marine_corps }
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_armored_assaults"
 			add_unit_bonus = {
@@ -7068,12 +7363,61 @@ focus_tree = {
 			}
 			activate_mission = UKR_armored_assaults_mission
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
+	}
+
+	focus = {
+		id = UKR_mass_infantry_offensive
+		icon = GFX_UKR_rely_on_air_assault_forces
+		x = -2
+		y = 1
+		relative_position_id = UKR_launch_summer_campaign
+		cost = 1
+		prerequisite = { focus = UKR_launch_summer_campaign }
+		mutually_exclusive = { focus = UKR_armored_assaults focus = UKR_rely_on_marine_corps }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_mass_infantry_offensive"
+			add_unit_bonus = {
+				paratrooper = { soft_attack = 0.20 hard_attack = 0.20 breakthrough = 0.20 max_strength = -2.50 }
+				assault_paratrooper = { soft_attack = 0.20 hard_attack = 0.20 breakthrough = 0.20 max_strength = -2.50 }
+			}
+			activate_mission = UKR_mass_infantry_offensive_mission
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
+	}
+
+	focus = {
+		id = UKR_rely_on_marine_corps
+		icon = GFX_UKR_rely_on_marine_corps
+		x = 2
+		y = 1
+		relative_position_id = UKR_launch_summer_campaign
+		cost = 1
+		prerequisite = { focus = UKR_launch_summer_campaign }
+		mutually_exclusive = { focus = UKR_mass_infantry_offensive focus = UKR_armored_assaults }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rely_on_marine_corps"
+			add_unit_bonus = {
+				marine = { soft_attack = 0.20 hard_attack = 0.20 breakthrough = 0.20 max_strength = -2.50 }
+			}
+			activate_mission = UKR_rely_on_marine_corps_mission
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_increase_missile_strike_tempo
 		icon = GFX_UKR_increase_missile_strike_tempo
-		x = 2
+		x = 4
 		y = 2
 		relative_position_id = UKR_launch_summer_campaign
 		cost = 7
@@ -7085,11 +7429,15 @@ focus_tree = {
 				add_idea = UKR_air_forces_missile_strike_tempo
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_disrupt_enemy_fire_system
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_disrupt_enemy_fire_system
 		x = 0
 		y = 1
 		relative_position_id = UKR_release_ammunition_reserve
@@ -7102,6 +7450,10 @@ focus_tree = {
 			add_to_variable = { UKR_artillery_defence_factor = 0.02 }
 			force_update_dynamic_modifier = yes
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
@@ -7111,14 +7463,14 @@ focus_tree = {
 		y = 1
 		relative_position_id = UKR_armored_assaults
 		cost = 7
-		prerequisite = { focus = UKR_armored_assaults }
+		prerequisite = { focus = UKR_mass_infantry_offensive focus = UKR_armored_assaults focus = UKR_rely_on_marine_corps }
 		available = {
 			custom_trigger_tooltip = {
-				tooltip = UKR_armored_assaults_mission_failed_tt
-				has_country_flag = UKR_armored_assaults_mission_failed
+				tooltip = UKR_summer_assault_mission_failed_tt
+				OR = { has_country_flag = UKR_mass_infantry_offensive_mission_failed has_country_flag = UKR_armored_assaults_mission_failed has_country_flag = UKR_rely_on_marine_corps_mission_failed }
 			}
 		}
-		bypass = { has_country_flag = UKR_armored_assaults_mission_succeeded }
+		bypass = { OR = { has_country_flag = UKR_mass_infantry_offensive_mission_succeeded has_country_flag = UKR_armored_assaults_mission_succeeded has_country_flag = UKR_rely_on_marine_corps_mission_succeeded } }
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_adapt_offensive_tactics"
 			custom_effect_tooltip = UKR_adapt_offensive_tactics_mod_tt
@@ -7130,11 +7482,15 @@ focus_tree = {
 			}
 			force_update_dynamic_modifier = yes
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_disrupt_enemy_logistics
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_disrupt_enemy_logistics
 		x = 0
 		y = 1
 		relative_position_id = UKR_increase_missile_strike_tempo
@@ -7149,17 +7505,21 @@ focus_tree = {
 				}
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_small_assault_group_focus
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_small_assault_group_focus
 		x = 0
 		y = 1
 		relative_position_id = UKR_adapt_offensive_tactics
 		cost = 7
 		prerequisite = { focus = UKR_adapt_offensive_tactics }
-		bypass = { has_country_flag = UKR_armored_assaults_mission_succeeded }
+		bypass = { OR = { has_country_flag = UKR_mass_infantry_offensive_mission_succeeded has_country_flag = UKR_armored_assaults_mission_succeeded has_country_flag = UKR_rely_on_marine_corps_mission_succeeded } }
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_small_assault_group_focus"
 			add_unit_bonus = {
@@ -7183,11 +7543,15 @@ focus_tree = {
 				}
 			}
 		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
+		}
 	}
 
 	focus = {
 		id = UKR_positional_deadlock
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_positional_deadlock
 		x = 0
 		y = 5
 		relative_position_id = UKR_launch_summer_campaign
@@ -7208,26 +7572,43 @@ focus_tree = {
 			hidden_effect = {
 				set_country_flag = UKR_army_politics_confrontation
 				mark_focus_tree_layout_dirty = yes
+				add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 			}
-			add_timed_idea = {
-				idea = UKR_exhausted_army_idea
-				days = 90
+			if = {
+				limit = { is_ai = yes }
+				remove_ideas = UKR_exhausted_army_idea
+				add_timed_idea = {
+					idea = UKR_exhausted_army_idea_ai
+					days = 180
+				}
 			}
+			else = {
+				add_timed_idea = {
+					idea = UKR_exhausted_army_idea
+					days = 90
+				}
+			}
+			hidden_effect = { ES_UKR_update_ai_autoplan = yes }
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_1991
+			has_country_flag = UKR_time_to_take_back_ours_focus_completed
 		}
 	}
 
 
 	focus = {
 		id = UKR_prepare_for_prolonged_war
-		icon = GFX_UKR_final_push_placeholder
+		icon = GFX_UKR_prepare_for_prolonged_war
 		x = 0
 		y = 8
 		relative_position_id = UKR_time_to_take_back_ours
 		cost = 7
-		prerequisite = { focus = UKR_wartime_economy }
-		prerequisite = { focus = UKR_reconsider_mobilization_policy }
-		prerequisite = { focus = UKR_positional_deadlock }
+		prerequisite = { focus = UKR_wartime_economy focus = UKR_rf_wartime_economy }
+		prerequisite = { focus = UKR_reconsider_mobilization_policy focus = UKR_rf_reconsider_mobilization_policy }
+		prerequisite = { focus = UKR_positional_deadlock focus = UKR_rf_positional_deadlock }
 		completion_reward = {
+			custom_effect_tooltip = UKR_new_brigades_available_tt
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_prepare_for_prolonged_war"
 		}
 	}
@@ -7236,17 +7617,19 @@ focus_tree = {
 		id = UKR_Invasion_of_the_RF
 		dynamic = yes
 		allow_branch = {
-			OR = {
-				has_completed_focus = UKR_positional_deadlock
-				has_country_flag = UKR_debug_border_operations_unlocked
-			}
-		}
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
 		available = {
-			OR = {
-				has_completed_focus = UKR_positional_deadlock
-				has_country_flag = UKR_debug_border_operations_unlocked
-			}
-		}
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
 		icon = {
 			GFX_UKR_invasion_d = {
 				mikhail_drapatiy = {
@@ -7405,6 +7788,20 @@ focus_tree = {
 	focus = {
 		id = UKR_Belgorod_operational_zone
 		dynamic = yes
+        allow_branch = {
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
+        available = {
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
 		icon = {
 			GFX_UKR_invasion_belgorod_d = {
 				mikhail_drapatiy = {
@@ -7457,6 +7854,20 @@ focus_tree = {
 	focus = {
 		id = UKR_Kursk_operational_zone
 		dynamic = yes
+        allow_branch = {
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
+        available = {
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
 		icon = {
 			GFX_UKR_invasion_kursk_d = {
 				mikhail_drapatiy = {
@@ -7509,6 +7920,20 @@ focus_tree = {
 	focus = {
 		id = UKR_Bryansk_operational_zone
 		dynamic = yes
+        allow_branch = {
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
+        available = {
+            NOT = { has_country_flag = UKR_offensive_direction_russia }
+            OR = {
+                has_completed_focus = UKR_positional_deadlock
+                has_country_flag = UKR_debug_border_operations_unlocked
+            }
+        }
 		icon = {
 			GFX_UKR_invasion_bryansk_d = {
 				mikhail_drapatiy = {
@@ -7579,8 +8004,8 @@ focus_tree = {
 		has_country_flag = CIS_Zalyuzhny
 	}
 
-	x = 16
-	y = 0
+	x = 18
+	y = 1
 	relative_position_id = Eastern_crisis
 	cost = 0
 
@@ -7700,7 +8125,7 @@ focus_tree = {
 
 	focus = {
 	id = UKR_zaluzhny_corps_division_brigade_model
-	icon = GFX_404
+	icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_zaluzhny_lessons_of_past_campaigns
@@ -7714,6 +8139,7 @@ focus_tree = {
 	completion_reward = {
 		custom_effect_tooltip = es_ukr_corps_recon_reform_tt
 		hidden_effect = { es_ukr_corps_recon_reform = yes }
+		custom_effect_tooltip = UKR_new_brigades_available_tt
 		log = "[GetDateText]: [Root.GetName]: Focus UKR_zaluzhny_corps_division_brigade_model"
 		add_timed_idea = {
 			idea = UKR_corps_reorganization_spirit
@@ -7736,7 +8162,7 @@ focus_tree = {
 
 	focus = {
 	id = UKR_zaluzhny_automated_troop_command
-	icon = GFX_404
+	icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_zaluzhny_corps_division_brigade_model
@@ -7761,7 +8187,7 @@ focus_tree = {
 
 	focus = {
 	id = UKR_zaluzhny_technological_exit_from_positional_deadlock
-	icon = GFX_404
+	icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_zaluzhny_automated_troop_command
@@ -7787,7 +8213,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_zaluzhny_unmanned_assets_of_maneuver_warfare
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_zaluzhny_technological_exit_from_positional_deadlock
@@ -8053,7 +8479,7 @@ focus_tree = {
 	# Открывается, если в ивенте ukr.800 поставлен флаг CIS_Sirskyy
 	focus = {
 	   id = UKR_sirskyy_branch_start
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	allow_branch = {
 	
@@ -8066,8 +8492,8 @@ focus_tree = {
 		has_country_flag = CIS_Sirskyy
 	}
 
-	x = 16
-	y = 0
+	x = 18
+	y = 1
 	relative_position_id = Eastern_crisis
 	cost = 0
 
@@ -8088,6 +8514,7 @@ focus_tree = {
 			set_variable = { UKR_sirskyy_doc_army_speed = -0.05 }
 			set_variable = { UKR_sirskyy_doc_supply_consumption = -0.05 }
 			set_variable = { UKR_sirskyy_doc_army_defence = 0.12 }
+			set_variable = { UKR_sirskyy_doc_army_attack = 0 }
 			set_variable = { UKR_sirskyy_doc_planning_speed = -0.15 }
 			set_variable = { UKR_sirskyy_doc_max_dig_in = 0.20 }
 			set_variable = { UKR_sirskyy_doc_bunker_construction_speed = 0.20 }
@@ -8129,7 +8556,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_gsh_reorganization
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_sirskyy_branch_start
@@ -8151,7 +8578,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_lessons_of_past_campaigns
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_sirskyy_gsh_reorganization
@@ -8191,13 +8618,14 @@ focus_tree = {
 
 	focus = {
 		id = UKR_sirskyy_expand_assault_regiments
-		icon = GFX_404
-		prerequisite = { focus = UKR_sirskyy_lessons_of_past_campaigns }
+		icon = GFX_UKR_final_push_placeholder
+		allow_branch = { has_country_flag = CIS_Changed has_country_flag = CIS_Sirskyy }
 		available = {
-			has_country_flag = UKR_1_assault_regiment_formed
-			has_country_flag = UKR_225_assault_regiment_formed
-			has_country_flag = UKR_33_assault_regiment_formed
-			has_country_flag = UKR_425_assault_regiment_formed
+			has_completed_focus = UKR_sirskyy_form_assault_troops
+			custom_trigger_tooltip = { tooltip = UKR_assault_condition_1_regiment_formed_tt has_country_flag = UKR_1_assault_regiment_formed }
+			custom_trigger_tooltip = { tooltip = UKR_assault_condition_225_regiment_formed_tt has_country_flag = UKR_225_assault_regiment_formed }
+			custom_trigger_tooltip = { tooltip = UKR_assault_condition_33_regiment_formed_tt has_country_flag = UKR_33_assault_regiment_formed }
+			custom_trigger_tooltip = { tooltip = UKR_assault_condition_425_regiment_formed_tt has_country_flag = UKR_425_assault_regiment_formed }
 		}
 		x = 0
 		y = 1
@@ -8210,7 +8638,7 @@ focus_tree = {
 				limit = { controls_province = 18569 }
 				893 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 1-ho okremoho shturmovoho polku imeni Dmytra Kotsyubayla\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Козак-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 1-ho okremoho shturmovoho polku imeni Dmytra Kotsyubayla\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 18569
 						count = 1
@@ -8222,7 +8650,7 @@ focus_tree = {
 			else = {
 				108 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 1-ho okremoho shturmovoho polku imeni Dmytra Kotsyubayla\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Козак-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 1-ho okremoho shturmovoho polku imeni Dmytra Kotsyubayla\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 11555
 						count = 1
@@ -8235,7 +8663,7 @@ focus_tree = {
 				limit = { controls_province = 2604 }
 				103 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 225-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 225-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 2604
 						count = 1
@@ -8247,7 +8675,7 @@ focus_tree = {
 			else = {
 				108 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 225-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 225-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 11555
 						count = 1
@@ -8260,7 +8688,7 @@ focus_tree = {
 				limit = { controls_province = 2604 }
 				103 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 33-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 33-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 2604
 						count = 1
@@ -8272,7 +8700,7 @@ focus_tree = {
 			else = {
 				108 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 33-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 33-ho okremoho shturmovoho polku\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } sov_artillery_d30_equipment = { owner = \"UKR\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 11555
 						count = 1
@@ -8285,7 +8713,7 @@ focus_tree = {
 				limit = { controls_province = 6609 }
 				187 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Козак-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 6609
 						count = 1
@@ -8293,7 +8721,7 @@ focus_tree = {
 						allow_spawning_on_enemy_provs = no
 					}
 					create_unit = {
-						division = "name = \"1-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"1-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 6609
 						count = 1
@@ -8301,7 +8729,7 @@ focus_tree = {
 						allow_spawning_on_enemy_provs = no
 					}
 					create_unit = {
-						division = "name = \"2-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"2-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 6609
 						count = 1
@@ -8309,7 +8737,7 @@ focus_tree = {
 						allow_spawning_on_enemy_provs = no
 					}
 					create_unit = {
-						division = "name = \"1 International Battalion\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 1 start_equipment_factor = 1"
+						division = "name = \"1 International Battalion\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 1 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 6609
 						count = 1
@@ -8321,7 +8749,7 @@ focus_tree = {
 			else = {
 				108 = {
 					create_unit = {
-						division = "name = \"4-y shturmovyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Козак-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"4-y shturmovyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 11555
 						count = 1
@@ -8329,7 +8757,7 @@ focus_tree = {
 						allow_spawning_on_enemy_provs = no
 					}
 					create_unit = {
-						division = "name = \"1-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"1-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 11555
 						count = 1
@@ -8337,7 +8765,7 @@ focus_tree = {
 						allow_spawning_on_enemy_provs = no
 					}
 					create_unit = {
-						division = "name = \"2-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
+						division = "name = \"2-y strilets'kyy batal'yon 425-ho okremoho shturmovoho polku «Skala»\" division_template = \"Pechotniy batalion\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 0.8 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 11555
 						count = 1
@@ -8345,7 +8773,7 @@ focus_tree = {
 						allow_spawning_on_enemy_provs = no
 					}
 					create_unit = {
-						division = "name = \"1 International Battalion\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 1 start_equipment_factor = 1"
+						division = "name = \"1 International Battalion\" division_template = \"Shturmovoy batalion (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"NTO\" version_name = \"HMMWV\" } usa_artillery_m119_equipment = { owner = \"NTO\" } } start_experience_factor = 1 start_equipment_factor = 1"
 						owner = PREV
 						prioritize_location = 11555
 						count = 1
@@ -8359,7 +8787,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_assault_training_centers
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_lessons_of_past_campaigns
@@ -8372,6 +8800,7 @@ focus_tree = {
 
 	completion_reward = {
 		log = "[GetDateText]: [Root.GetName]: Focus UKR_sirskyy_assault_training_centers"
+		custom_effect_tooltip = UKR_assault_training_decisions_tt
 		add_unit_bonus = {
 			category_assault_infantry = {
 				max_organisation = 10
@@ -8382,7 +8811,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_form_assault_troops
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_assault_training_centers
@@ -8408,7 +8837,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_fpv_saturation_assault_brigades
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_form_assault_troops
@@ -8437,7 +8866,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_assault_afv_support
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_fpv_saturation_assault_brigades
@@ -8467,7 +8896,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_corps_brigade_vertical
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_sirskyy_lessons_of_past_campaigns
@@ -8481,6 +8910,7 @@ focus_tree = {
 	completion_reward = {
 		custom_effect_tooltip = es_ukr_corps_recon_reform_tt
 		hidden_effect = { es_ukr_corps_recon_reform = yes }
+		custom_effect_tooltip = UKR_new_brigades_available_tt
 		log = "[GetDateText]: [Root.GetName]: Focus UKR_sirskyy_corps_brigade_vertical"
 		add_timed_idea = {
 			idea = UKR_corps_reorganization_spirit
@@ -8503,7 +8933,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_standardize_uav_experience
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_corps_brigade_vertical
@@ -8522,7 +8952,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_recon_strike_uav_operator_groups
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_standardize_uav_experience
@@ -8544,7 +8974,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_recon_fire_assault_loop
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_recon_strike_uav_operator_groups
@@ -8578,7 +9008,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_hold_front_at_any_cost
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_assault_afv_support
@@ -8608,7 +9038,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_fortress_cities_tactics
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	   prerequisite = {
 		focus = UKR_sirskyy_hold_front_at_any_cost
@@ -8634,7 +9064,7 @@ focus_tree = {
 
 	focus = {
 	   id = UKR_sirskyy_war_of_attrition
-	   icon = GFX_404
+	   icon = GFX_UKR_final_push_placeholder
 
 	prerequisite = {
 		focus = UKR_sirskyy_fortress_cities_tactics
@@ -8650,6 +9080,8 @@ focus_tree = {
 		custom_effect_tooltip = UKR_sirskyy_war_of_attrition_effect_tt
 
 		hidden_effect = {
+			set_variable = { UKR_sirskyy_doc_army_defence = -0.05 }
+			set_variable = { UKR_sirskyy_doc_army_attack = 0.12 }
 			add_to_variable = { UKR_sirskyy_doc_planning_speed = 0.075 }
 			add_to_variable = { UKR_sirskyy_doc_reinforce_rate = 0.03 }
 			add_to_variable = { UKR_sirskyy_doc_max_planning = 0.06 }
@@ -8692,8 +9124,8 @@ focus_tree = {
 		has_country_flag = CIS_Biletsky
 	}
 
-	x = 16
-	y = 0
+	x = 18
+	y = 1
 	relative_position_id = Eastern_crisis
 	cost = 0
 
@@ -8836,6 +9268,7 @@ focus_tree = {
 		completion_reward = {
 		custom_effect_tooltip = es_ukr_corps_recon_reform_tt
 		hidden_effect = { es_ukr_corps_recon_reform = yes }
+			custom_effect_tooltip = UKR_new_brigades_available_tt
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_biletsky_corps_reform_donor_brigades"
 		add_timed_idea = {
 			idea = UKR_corps_reorganization_spirit
@@ -9128,7 +9561,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_branch_start
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 
@@ -9145,8 +9578,8 @@ focus_tree = {
 			has_country_flag = CIS_Prokopenko
 		}
 
-		x = 16
-		y = 0
+		x = 18
+		y = 1
 		relative_position_id = Eastern_crisis
 		cost = 0
 		completion_reward = {
@@ -9204,7 +9637,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_gsh_reorganization
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_branch_start
@@ -9227,7 +9660,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_lessons_of_past_campaigns
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_gsh_reorganization
@@ -9265,7 +9698,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_corpus_reform
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_lessons_of_past_campaigns
@@ -9279,6 +9712,7 @@ focus_tree = {
 		completion_reward = {
 		custom_effect_tooltip = es_ukr_corps_recon_reform_tt
 		hidden_effect = { es_ukr_corps_recon_reform = yes }
+			custom_effect_tooltip = UKR_new_brigades_available_tt
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_prokopenko_corpus_reform"
 			add_timed_idea = {
 				idea = UKR_corps_reorganization_spirit
@@ -9294,7 +9728,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_unity_of_command
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_corpus_reform
@@ -9319,7 +9753,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_unified_training_system
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_unity_of_command
@@ -9344,7 +9778,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_newest_technology
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_unified_training_system
@@ -9370,7 +9804,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_professional_nco_corps
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_lessons_of_past_campaigns
@@ -9396,7 +9830,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_junior_commanders_initiative
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_professional_nco_corps
@@ -9422,7 +9856,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_mission_command
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_junior_commanders_initiative
@@ -9448,7 +9882,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_motivated_soldier
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_mission_command
@@ -9475,7 +9909,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_rethinking_mobile_defense
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_newest_technology
@@ -9506,7 +9940,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_azov_standards
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_rethinking_mobile_defense
@@ -9531,7 +9965,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_prokopenko_professional_army
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_prokopenko_azov_standards
@@ -9558,7 +9992,7 @@ focus_tree = {
  # Открывается, если в ивенте поставлен флаг CIS_Drapatiy
 	focus = {
 		id = UKR_drapatiy_branch_start
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 
@@ -9575,8 +10009,8 @@ focus_tree = {
 			has_country_flag = CIS_Drapatiy
 		}
 
-		x = 16
-		y = 0
+		x = 18
+		y = 1
 		relative_position_id = Eastern_crisis
 		cost = 0
 
@@ -9627,7 +10061,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_gsh_reorganization
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_branch_start
@@ -9649,7 +10083,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_lessons_of_past_campaigns
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 		focus = UKR_drapatiy_gsh_reorganization
@@ -9686,7 +10120,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_corps_reform
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 		focus = UKR_drapatiy_lessons_of_past_campaigns
@@ -9700,6 +10134,7 @@ focus_tree = {
 		completion_reward = {
 		custom_effect_tooltip = es_ukr_corps_recon_reform_tt
 		hidden_effect = { es_ukr_corps_recon_reform = yes }
+			custom_effect_tooltip = UKR_new_brigades_available_tt
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_drapatiy_corps_reform"
 			add_timed_idea = {
 				idea = UKR_corps_reorganization_spirit
@@ -9714,7 +10149,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_decentralization_of_command
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 		focus = UKR_drapatiy_corps_reform
@@ -9738,7 +10173,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_tactical_echelon_autonomy
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 		focus = UKR_drapatiy_decentralization_of_command
@@ -9762,7 +10197,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_junior_commanders_initiative
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_tactical_echelon_autonomy
@@ -9786,7 +10221,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_army_technological_transformation
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_lessons_of_past_campaigns
@@ -9811,7 +10246,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_integration_of_unmanned_systems
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_army_technological_transformation
@@ -9831,7 +10266,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_digital_battlefield
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_integration_of_unmanned_systems
@@ -9856,7 +10291,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_technological_superiority
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_digital_battlefield
@@ -9881,7 +10316,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_automated_army_command
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_junior_commanders_initiative
@@ -9906,7 +10341,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_scaling_successful_solutions
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_automated_army_command
@@ -9930,7 +10365,7 @@ focus_tree = {
 
 	focus = {
 		id = UKR_drapatiy_army_of_continuous_adaptation
-		icon = GFX_404
+		icon = GFX_UKR_final_push_placeholder
 
 		prerequisite = {
 			focus = UKR_drapatiy_scaling_successful_solutions
@@ -9979,5 +10414,1507 @@ focus_tree = {
 				track = tier_3_artillery
 			}
 		}
+	}
+
+	# Alternative offensive direction: operations in Russia.
+	focus = {
+		id = UKR_rf_between_two_fires
+		icon = GFX_UKR_BASE
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		x = 0
+		y = 1
+		relative_position_id = UKR_prepare_for_final_push
+		cost = 0
+		prerequisite = { focus = UKR_prepare_for_final_push }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_between_two_fires"
+			custom_effect_tooltip = UKR_Two_Fires_tt
+			hidden_effect = {
+				set_country_flag = { flag = UKR_prime_minister_timeout days = 360 value = 1 }
+				set_country_flag = { flag = UKR_economy_minister_timeout days = 360 value = 1 }
+				set_country_flag = { flag = UKR_budanov_timeout days = 1080 value = 1 }
+				set_power_balance = {
+					id = UKR_power_balance
+					left_side = left_Army_loyal_to_CiC
+					right_side = right_Army_politicization
+					set_value = 0
+				}
+				add_political_power = 30
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+	}
+
+	focus = {
+		id = UKR_rf_revive_military_industrial_complex
+		icon = GFX_Birth_of_the_military_industrial_complex_of_Ukraine
+		x = -8
+		y = 1
+		relative_position_id = UKR_rf_between_two_fires
+		cost = 4
+		prerequisite = { focus = UKR_rf_between_two_fires }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_revive_military_industrial_complex"
+			add_timed_idea = { idea = UKR_MIC_Revive days = 360 }
+			custom_effect_tooltip = UKR_ministry_new_decisions_tt
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_launch_diplomatic_offensive
+		icon = GFX_UKR_launch_diplomatic_offensive
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_between_two_fires
+		cost = 4
+		prerequisite = { focus = UKR_rf_between_two_fires }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_launch_diplomatic_offensive" add_political_power = 250 }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_prepare_operations_in_russia
+		icon = GFX_UKR_Heading_for_Borders_1991
+		x = 8
+		y = 1
+		relative_position_id = UKR_rf_between_two_fires
+		cost = 4
+		prerequisite = { focus = UKR_rf_between_two_fires }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_prepare_operations_in_russia" add_war_support = 0.10 }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_sponsorship_agreement_with_west
+		icon = GFX_Agree_on_Western_sponsorship
+		x = -2
+		y = 1
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 4
+		prerequisite = { focus = UKR_rf_revive_military_industrial_complex }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_sponsorship_agreement_with_west"
+			custom_effect_tooltip = Economic_2_bonus
+			hidden_effect = {
+				add_to_variable = { var = UKR_Economic_Collapse value = -35 }
+				clamp_variable = { var = UKR_Economic_Collapse min = 1 }
+				UKR_economy_status_scripted_effects = yes
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_import_foreign_currency
+		icon = GFX_Agree_with_the_EU_on_the_impor_of_foreign_currency
+		x = -2
+		y = 2
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 4
+		prerequisite = { focus = UKR_rf_sponsorship_agreement_with_west }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_import_foreign_currency"
+			custom_effect_tooltip = Economic_2_bonus
+			hidden_effect = {
+				add_to_variable = { var = UKR_Economic_Collapse value = -36 }
+				clamp_variable = { var = UKR_Economic_Collapse min = 1 }
+				UKR_economy_status_scripted_effects = yes
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_reduce_hryvnia_inflation
+		icon = GFX_Stabilization_of_the_hryvnia
+		x = -2
+		y = 3
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 7
+		prerequisite = { focus = UKR_rf_import_foreign_currency }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_reduce_hryvnia_inflation"
+			custom_effect_tooltip = Economic_2_bonus
+			hidden_effect = {
+				add_to_variable = { var = UKR_Economic_Collapse value = -36 }
+				clamp_variable = { var = UKR_Economic_Collapse min = 1 }
+				UKR_economy_status_scripted_effects = yes
+			}
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_eye_for_an_eye
+		icon = GFX_UKR_eye_for_an_eye
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 6
+		prerequisite = { focus = UKR_rf_revive_military_industrial_complex }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_eye_for_an_eye"
+			custom_effect_tooltip = Volunteer_1_bonus
+			add_equipment_to_stockpile = { type = UKR_uav_recon_equipment_leleka amount = 30 producer = UKR }
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_long_arms_tdf
+		icon = GFX_UKR_long_arms_tdf
+		x = 0
+		y = 2
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 6
+		prerequisite = { focus = UKR_rf_eye_for_an_eye }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_long_arms_tdf"
+			add_equipment_to_stockpile = { type = infantry_mortar_m12015molot_equipment amount = 1200 producer = UKR }
+			add_equipment_to_stockpile = { type = imv_civil_0_equipment variant_name = "Toyota-pikap" amount = 2000 producer = UKR }
+			add_equipment_to_stockpile = { type = communication_equipment_0 amount = 500 producer = UKR }
+			add_equipment_to_stockpile = { type = UKR_uav_strike_equipment_gorlitsa amount = 50 producer = UKR }
+			custom_effect_tooltip = Volunteer_1_bonus
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_arm_tdf_to_the_teeth
+		icon = GFX_UKR_arm_tdf_to_the_teeth
+		x = 0
+		y = 3
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 6
+		prerequisite = { focus = UKR_rf_long_arms_tdf }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_arm_tdf_to_the_teeth"
+			add_equipment_to_stockpile = { type = mortar_2b14_podnos_equipment amount = 2000 producer = UKR }
+			add_equipment_to_stockpile = { type = infantry_body_armor_fort_equipment amount = 10000 producer = UKR }
+			add_equipment_to_stockpile = { type = grenade_launcher_rpg26_aglen_equipment amount = 3000 producer = UKR }
+			add_equipment_to_stockpile = { type = support_equipment_1 amount = 3000 producer = UKR }
+			add_equipment_to_stockpile = { type = communication_equipment_0 amount = 200 producer = UKR }
+			custom_effect_tooltip = Volunteer_1_bonus
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_build_new_factories
+		icon = GFX_Construction_of_new_factories_in_the_rear
+		x = 2
+		y = 1
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 6
+		prerequisite = { focus = UKR_rf_revive_military_industrial_complex }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_build_new_factories"
+			add_timed_idea = { idea = UKR_Construction_of_new_factories_in_the_rear_idea days = 160 }
+			custom_effect_tooltip = Economic_2_bonus
+			hidden_effect = {
+				add_to_variable = { var = UKR_Economic_Collapse value = -36 }
+				clamp_variable = { var = UKR_Economic_Collapse min = 1 }
+				UKR_economy_status_scripted_effects = yes
+			}
+			108 = {
+				add_building_construction = { type = arms_factory level = 2 }
+				add_building_construction = { type = electrical_substation_big level = 1 }
+				add_building_construction = { type = electrical_substation level = 2 }
+			}
+			135 = {
+				add_building_construction = { type = arms_factory level = 2 }
+				add_building_construction = { type = electrical_substation_big level = 1 }
+				add_building_construction = { type = electrical_substation level = 2 }
+			}
+			157 = {
+				add_building_construction = { type = arms_factory level = 2 }
+				add_building_construction = { type = electrical_substation_big level = 1 }
+				add_building_construction = { type = electrical_substation level = 2 }
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_rheinmetall_factories
+		icon = GFX_Joint_production_of_Western_technology
+		x = 2
+		y = 2
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 7
+		prerequisite = { focus = UKR_rf_build_new_factories }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_rheinmetall_factories"
+			108 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_underground_factories
+		icon = GFX_Underground_factories
+		x = 2
+		y = 3
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 7
+		prerequisite = { focus = UKR_rf_rheinmetall_factories }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_underground_factories"
+			add_offsite_building = { type = arms_factory level = 5 }
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_provide_army_with_everything
+		icon = GFX_UKR_provide_army_with_everything
+		x = 0
+		y = 4
+		relative_position_id = UKR_rf_revive_military_industrial_complex
+		cost = 14
+		prerequisite = { focus = UKR_rf_reduce_hryvnia_inflation }
+		prerequisite = { focus = UKR_rf_arm_tdf_to_the_teeth }
+		prerequisite = { focus = UKR_rf_underground_factories }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_provide_army_with_everything"
+			custom_effect_tooltip = UKR_VPK_focus_2_tt
+			hidden_effect = {
+				add_to_variable = { UKR_VPK_production_factory_max_efficiency_factor = 0.10 }
+				add_to_variable = { UKR_VPK_production_factory_efficiency_gain_factor = 0.10 }
+				add_to_variable = { UKR_VPK_ammunition_plants_efficiency_factor = 0.05 }
+				add_to_variable = { UKR_VPK_production_speed_arms_factory_factor = 0.20 }
+				add_to_variable = { UKR_VPK_production_speed_ammunition_plant_factor = 0.10 }
+				add_to_variable = { UKR_VPK_industrial_capacity_factory = 0.10 }
+				force_update_dynamic_modifier = yes
+			}
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_raise_issue_of_western_aviation
+		icon = GFX_UKR_raise_issue_of_western_aviation
+		x = -3
+		y = 1
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 6
+		prerequisite = { focus = UKR_rf_launch_diplomatic_offensive }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_raise_issue_of_western_aviation" add_political_power = 50 }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_form_aviation_coalition
+		icon = GFX_UKR_form_aviation_coalition
+		x = -3
+		y = 2
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 7
+		prerequisite = { focus = UKR_rf_raise_issue_of_western_aviation }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_form_aviation_coalition"
+			custom_effect_tooltip = UKR_form_aviation_coalition_effect_tt
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_long_arm_of_ukraine
+		icon = GFX_UKR_long_arm_of_ukraine
+		x = -3
+		y = 3
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 7
+		prerequisite = { focus = UKR_rf_form_aviation_coalition }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_long_arm_of_ukraine"
+			custom_effect_tooltip = UKR_long_arm_of_ukraine_effect_tt
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_visit_to_washington
+		icon = GFX_UKR_visit_to_washington
+		x = -1
+		y = 1
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 6
+		prerequisite = { focus = UKR_rf_launch_diplomatic_offensive }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_visit_to_washington" add_political_power = 50 }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_demand_heavy_armored_vehicles
+		icon = GFX_UKR_Lend_leas_USA
+		x = -1
+		y = 2
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 6
+		prerequisite = { focus = UKR_rf_visit_to_washington }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_demand_heavy_armored_vehicles" add_political_power = 50 }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_form_tank_coalition
+		icon = GFX_Nato_trening
+		x = -1
+		y = 3
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 7
+		prerequisite = { focus = UKR_rf_demand_heavy_armored_vehicles }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_form_tank_coalition"
+			custom_effect_tooltip = UKR_form_tank_coalition_tt
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_tv_filtering
+		icon = GFX_UKR_tv_filtering
+		x = 1
+		y = 1
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 6
+		prerequisite = { focus = UKR_rf_launch_diplomatic_offensive }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_tv_filtering"
+			add_political_power = 15
+			add_popularity = { ideology = democratic popularity = -0.025 }
+			add_to_variable = { var = global.ukr_information_war_var_sum value = 3.5 tooltip = IW_3_5_var_add_tt }
+			custom_effect_tooltip = TV_filtering_cet
+			custom_effect_tooltip = ukr_dictature_tt
+			hidden_effect = {
+				add_ideas = { pro_government_media }
+				add_dynamic_modifier = { modifier = UKR_censorship }
+				add_to_variable = { UKR_censorship_stability_weekly = -0.001 }
+				add_to_variable = { UKR_censorship_political_power_factor = 0.05 }
+				add_to_variable = { UKR_censorship_war_support_weekly = 0.002 }
+				add_to_variable = { UKR_censorship_drift_defence_factor = 0.075 }
+				add_to_variable = { var = UKR_monthly_increase_var_add value = 1 }
+				add_to_variable = { var = global.rus_information_war_var_sum value = -3.5 }
+			}
+			force_update_dynamic_modifier = yes
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_anti_russian_propaganda
+		icon = GFX_UKR_anti_russian_propaganda
+		x = 1
+		y = 2
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 6
+		prerequisite = { focus = UKR_rf_tv_filtering }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_anti_russian_propaganda"
+			add_war_support = 0.05
+			add_to_variable = { var = global.ukr_information_war_var_sum value = 5 tooltip = IW_5_var_add_tt }
+			custom_effect_tooltip = Anti_Russian_propaganda_cet_filtering
+			hidden_effect = {
+				add_to_variable = { UKR_censorship_political_power_factor = 0.05 }
+			}
+			custom_effect_tooltip = Anti_Russian_propaganda_cet
+			hidden_effect = {
+				add_to_variable = { var = global.rus_information_war_var_sum value = -5 }
+				add_to_variable = { var = RUS.RUS_monthly_increase_var_add value = -0.5 }
+				clamp_variable = { var = global.ukr_information_war_var_sum min = 0 max = 100 }
+				clamp_variable = { var = global.rus_information_war_var_sum min = 0 max = 100 }
+			}
+			force_update_dynamic_modifier = yes
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_sponsor_loyal_telegram_channels
+		icon = GFX_UKR_sponsor_loyal_telegram_channels
+		x = 1
+		y = 3
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 6
+		prerequisite = { focus = UKR_rf_anti_russian_propaganda }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_sponsor_loyal_telegram_channels"
+			add_war_support = 0.05
+			add_to_variable = { var = global.ukr_information_war_var_sum value = 5 tooltip = IW_5_var_add_tt }
+			custom_effect_tooltip = Sponsor_loyal_telegram_channels_cet
+			hidden_effect = {
+				add_to_variable = { UKR_censorship_fascism_drift = 0.03 }
+				add_to_variable = { UKR_censorship_consumer_goods_factor = 0.005 }
+				add_to_variable = { UKR_censorship_war_support_weekly = 0.002 }
+				add_to_variable = { var = UKR_monthly_increase_var_add value = 0.5 }
+				add_to_variable = { var = global.rus_information_war_var_sum value = -5 }
+			}
+			force_update_dynamic_modifier = yes
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_european_tour
+		icon = GFX_UKR_european_tour
+		x = 3
+		y = 1
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 4
+		prerequisite = { focus = UKR_rf_launch_diplomatic_offensive }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_european_tour" add_political_power = 25 add_stability = 0.03 }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_ukraine_eu_summit
+		icon = GFX_UKR_ukraine_eu_summit
+		x = 3
+		y = 2
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 4
+		prerequisite = { focus = UKR_rf_european_tour }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_ukraine_eu_summit"
+			add_political_power = 25
+			add_stability = 0.03
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_continue_european_integration_reforms
+		icon = GFX_UKR_continue_european_integration_reforms
+		x = 3
+		y = 3
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 7
+		prerequisite = { focus = UKR_rf_ukraine_eu_summit }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_continue_european_integration_reforms"
+			add_political_power = 25
+			add_stability = 0.03
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_coalition_of_victory
+		icon = GFX_UKR_coalition_of_victory
+		x = 0
+		y = 4
+		relative_position_id = UKR_rf_launch_diplomatic_offensive
+		cost = 7
+		prerequisite = { focus = UKR_rf_long_arm_of_ukraine }
+		prerequisite = { focus = UKR_rf_form_tank_coalition }
+		prerequisite = { focus = UKR_rf_sponsor_loyal_telegram_channels }
+		prerequisite = { focus = UKR_rf_continue_european_integration_reforms }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_coalition_of_victory" add_political_power = 25 }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_counteroffensive_guard
+		icon = GFX_Counter_Step_Guard
+		x = -2
+		y = 1
+		relative_position_id = UKR_prepare_operations_in_russia
+		cost = 4
+		completion_reward = {
+			custom_effect_tooltip = UKR_new_brigades_available_tt
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_counteroffensive_guard"
+			add_timed_idea = { idea = UKR_broad_volunteer_recruitment_campaign days = 180 }
+			hidden_effect = { set_country_flag = UKR_gvardiyanastupa_cf }
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		prerequisite = { focus = UKR_prepare_operations_in_russia }
+	}
+
+	focus = {
+		id = UKR_rf_practice_combined_arms_battle
+		icon = GFX_UKR_practice_combined_arms_battle
+		x = -2
+		y = 2
+		relative_position_id = UKR_prepare_operations_in_russia
+		cost = 6
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_practice_combined_arms_battle"
+			custom_effect_tooltip = UKR_practice_combined_arms_battle_effect_tt
+			add_to_variable = { UKR_army_armor_defense_factor = 0.03 }
+			add_to_variable = { UKR_army_armor_attack_factor = 0.03 }
+			add_to_variable = { UKR_mechanized_defence_factor = 0.03 }
+			add_to_variable = { UKR_mechanized_attack_factor = 0.03 }
+			army_experience = 100
+			add_mastery = { amount = 80 track = tier_1_armour }
+			add_mastery = { amount = 80 track = tier_2_armour }
+			add_mastery = { amount = 80 track = tier_1_infantry }
+			add_mastery = { amount = 80 track = tier_2_infantry }
+			add_mastery = { amount = 80 track = tier_1_artillery }
+			add_mastery = { amount = 80 track = tier_2_artillery }
+			force_update_dynamic_modifier = yes
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		prerequisite = { focus = UKR_rf_counteroffensive_guard }
+	}
+
+	focus = {
+		id = UKR_rf_prepare_to_breach_minefields
+		icon = GFX_UKR_prepare_to_breach_minefields
+		x = 2
+		y = 2
+		relative_position_id = UKR_prepare_operations_in_russia
+		cost = 6
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_prepare_to_breach_minefields"
+			add_unit_bonus = {
+				engineer_heavy = {
+					fort = { attack = 0.08 }
+				}
+			}
+			add_mastery = { amount = 150 track = tier_1_armour }
+			add_mastery = { amount = 150 track = tier_2_armour }
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		prerequisite = { focus = UKR_rf_rearm_tdf_brigades }
+	}
+
+	focus = {
+		id = UKR_rf_rearm_tdf_brigades
+		icon = GFX_UKR_rearm_tdf_brigades
+		x = 2
+		y = 1
+		relative_position_id = UKR_prepare_operations_in_russia
+		cost = 4
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_rearm_tdf_brigades"
+			custom_effect_tooltip = UKR_rearm_tdf_brigades_supply_tt
+			hidden_effect = {
+				UKR_add_tdf_rearmament_equipment = yes
+				UKR_rearm_125_tdf_units = yes
+				UKR_rearm_128_tdf_units = yes
+				UKR_rearm_129_tdf_units = yes
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		prerequisite = { focus = UKR_prepare_operations_in_russia }
+	}
+
+	focus = {
+		id = UKR_rf_deploy_western_equipment_recovery_centers
+		icon = GFX_Centers_for_the_restoration_of_Western_equipment
+		x = 0
+		y = 2
+		relative_position_id = UKR_prepare_operations_in_russia
+		cost = 6
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_deploy_western_equipment_recovery_centers"
+			add_ideas = UKR_Centers_for_the_restoration_of_Western_equipment
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		prerequisite = { focus = UKR_rf_accumulate_ammunition_reserve }
+	}
+
+	focus = {
+		id = UKR_rf_accumulate_ammunition_reserve
+		icon = GFX_UKR_million_ammo_per_year
+		x = 0
+		y = 1
+		relative_position_id = UKR_prepare_operations_in_russia
+		cost = 3
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_accumulate_ammunition_reserve"
+			activate_mission = UKR_accumulate_ammunition_reserve_mission
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		prerequisite = { focus = UKR_prepare_operations_in_russia }
+	}
+
+	focus = {
+		id = UKR_rf_on_starting_positions
+		icon = GFX_UKR_combat_readiness
+		x = 0
+		y = 4
+		relative_position_id = UKR_prepare_operations_in_russia
+		cost = 14
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_on_starting_positions"
+			custom_effect_tooltip = UKR_on_starting_positions_mod_tt
+			add_to_variable = { UKR_Ukraines_ground_forces_max_planning = 0.10 }
+			add_to_variable = { UKR_Ukraines_ground_forces_planning_speed = 0.10 }
+			force_update_dynamic_modifier = yes
+			add_timed_idea = { idea = UKR_rf_strategic_redeployment days = 2 }
+		}
+		allow_branch = {
+			has_country_flag = UKR_offensive_direction_russia
+			has_country_flag = UKR_prepare_for_final_push_focus_completed
+			NOT = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		prerequisite = { focus = UKR_rf_practice_combined_arms_battle }
+		prerequisite = { focus = UKR_rf_deploy_western_equipment_recovery_centers }
+		prerequisite = { focus = UKR_rf_prepare_to_breach_minefields }
+	}
+
+	focus = {
+		id = UKR_take_war_to_enemy_territory
+		icon = GFX_Breakthrough_of_the_Russian_Federation_border
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_prepare_for_final_push_focus_completed }
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_coalition_of_victory
+		offset = {
+			y = -7
+			trigger = { has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		}
+		cost = 1
+		prerequisite = { focus = UKR_rf_provide_army_with_everything }
+		prerequisite = { focus = UKR_rf_coalition_of_victory }
+		prerequisite = { focus = UKR_rf_on_starting_positions }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_take_war_to_enemy_territory"
+			activate_mission = UKR_capture_strategic_objectives_mission
+			set_country_flag = UKR_time_to_take_back_ours_focus_completed
+			mark_focus_tree_layout_dirty = yes
+			add_to_variable = { es_fq_ui_revision = 1 }
+		}
+	}
+
+	focus = {
+		id = UKR_rf_increase_defense_industry_funding
+		icon = GFX_UKR_increase_defense_industry_funding
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		x = -8
+		y = 1
+		relative_position_id = UKR_take_war_to_enemy_territory
+		cost = 7
+		prerequisite = { focus = UKR_take_war_to_enemy_territory }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_increase_defense_industry_funding"
+			custom_effect_tooltip = UKR_VPK_focus_3_tt
+			hidden_effect = {
+				add_to_variable = { UKR_VPK_production_factory_max_efficiency_factor = 0.15 }
+				add_to_variable = { UKR_VPK_production_factory_efficiency_gain_factor = 0.05 }
+				add_to_variable = { UKR_VPK_ammunition_plants_efficiency_factor = 0.20 }
+				add_to_variable = { UKR_VPK_production_speed_arms_factory_factor = 0.20 }
+				add_to_variable = { UKR_VPK_production_speed_ammunition_plant_factor = 0.20 }
+				force_update_dynamic_modifier = yes
+			}
+			custom_effect_tooltip = UKR_ministry_new_decisions_tt
+		}
+	}
+
+	focus = {
+		id = UKR_rf_unite_volunteer_efforts
+		icon = GFX_UKR_unite_volunteer_efforts
+		x = -2
+		y = 2
+		relative_position_id = UKR_rf_increase_defense_industry_funding
+		cost = 7
+		prerequisite = { focus = UKR_rf_increase_defense_industry_funding }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_unite_volunteer_efforts"
+			custom_effect_tooltip = Volunteer_2_bonus
+			add_to_variable = { var = UKR_volunteerACT value = 50 }
+			hidden_effect = { UKR_Volunteer_movement_scripted_effects = yes }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_expand_private_sector_participation
+		icon = GFX_UKR_expand_private_sector_participation
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_increase_defense_industry_funding
+		cost = 7
+		prerequisite = { focus = UKR_rf_increase_defense_industry_funding }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_expand_private_sector_participation"
+			custom_effect_tooltip = UKR_VPK_focus_4_tt
+			hidden_effect = {
+				add_to_variable = { UKR_VPK_production_factory_efficiency_gain_factor = 0.10 }
+				force_update_dynamic_modifier = yes
+			}
+			add_offsite_building = { type = industrial_complex level = 30 }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_stabilize_currency_market
+		icon = GFX_UKR_stabilize_currency_market
+		x = 2
+		y = 2
+		relative_position_id = UKR_rf_increase_defense_industry_funding
+		cost = 7
+		prerequisite = { focus = UKR_rf_increase_defense_industry_funding }
+		completion_reward = {
+			custom_effect_tooltip = Economic_2_bonus
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_stabilize_currency_market"
+			hidden_effect = {
+				add_to_variable = { var = UKR_Economic_Collapse value = -35 }
+				clamp_variable = { var = UKR_Economic_Collapse min = 1 }
+				UKR_economy_status_scripted_effects = yes
+			}
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_small_fpv_fundraisers
+		icon = GFX_UKR_small_fpv_fundraisers
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_unite_volunteer_efforts
+		cost = 7
+		prerequisite = { focus = UKR_rf_unite_volunteer_efforts }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_small_fpv_fundraisers"
+			custom_effect_tooltip = Volunteer_2_bonus
+			add_to_variable = { var = UKR_volunteerACT value = 20 }
+			hidden_effect = { UKR_Volunteer_movement_scripted_effects = yes }
+			add_equipment_to_stockpile = { type = support_equipment amount = 20000 producer = UKR }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_create_defense_industrial_alliance
+		icon = GFX_UKR_create_defense_industrial_alliance
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_expand_private_sector_participation
+		cost = 7
+		prerequisite = { focus = UKR_rf_expand_private_sector_participation }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_create_defense_industrial_alliance"
+			add_offsite_building = { type = arms_factory level = 10 }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_join_imf_program
+		icon = GFX_UKR_join_imf_program
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_stabilize_currency_market
+		cost = 7
+		prerequisite = { focus = UKR_rf_stabilize_currency_market }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_join_imf_program"
+			custom_effect_tooltip = Economic_2_bonus
+			hidden_effect = {
+				add_to_variable = { var = UKR_Economic_Collapse value = -36 }
+				set_variable = { UKR_Economic_Collapse = 0 }
+				UKR_economy_status_scripted_effects = yes
+			}
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_expand_khbm
+		icon = GFX_UKR_expand_khbm
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_create_defense_industrial_alliance
+		cost = 7
+		prerequisite = { focus = UKR_rf_create_defense_industrial_alliance }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_expand_khbm"
+			135 = {
+				add_building_construction = { type = arms_factory level = 8 }
+				add_building_construction = { type = electrical_substation_big level = 8 }
+				add_building_construction = { type = electrical_substation level = 4 }
+			}
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_wartime_economy
+		icon = GFX_UKR_wartime_economy
+		x = 0
+		y = 5
+		relative_position_id = UKR_rf_increase_defense_industry_funding
+		cost = 7
+		prerequisite = { focus = UKR_rf_small_fpv_fundraisers }
+		prerequisite = { focus = UKR_rf_expand_khbm }
+		prerequisite = { focus = UKR_rf_join_imf_program }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_wartime_economy"
+			add_ideas = war_economy
+			custom_effect_tooltip = UKR_VPK_focus_5_tt
+			hidden_effect = {
+				add_to_variable = { UKR_VPK_production_speed_arms_factory_factor = 0.15 }
+				force_update_dynamic_modifier = yes
+			}
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_increase_political_initiative
+		icon = GFX_UKR_increase_political_initiative
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		x = 0
+		y = 1
+		relative_position_id = UKR_take_war_to_enemy_territory
+		cost = 7
+		prerequisite = { focus = UKR_take_war_to_enemy_territory }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_increase_political_initiative" add_political_power = 100 }
+	}
+
+	focus = {
+		id = UKR_rf_restart_ministry_of_defense
+		icon = GFX_UKR_restart_ministry_of_defense
+		x = -2
+		y = 2
+		relative_position_id = UKR_rf_increase_political_initiative
+		cost = 7
+		prerequisite = { focus = UKR_rf_increase_political_initiative }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_restart_ministry_of_defense"
+			country_event = ukr_advisors_events.12
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_promote_ukrainian_peace_formula
+		icon = GFX_UKR_promote_ukrainian_peace_formula
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_increase_political_initiative
+		cost = 7
+		prerequisite = { focus = UKR_rf_increase_political_initiative }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_promote_ukrainian_peace_formula"
+			add_stability = 0.03
+			add_political_power =25
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_preserve_western_coalition_unity
+		icon = GFX_UKR_preserve_western_coalition_unity
+		x = 2
+		y = 2
+		relative_position_id = UKR_rf_increase_political_initiative
+		cost = 7
+		prerequisite = { focus = UKR_rf_increase_political_initiative }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_preserve_western_coalition_unity"
+			NTO = { USA_parliament_support_add_30 = yes EU_parliament_support_add_100 = yes }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_reform_procurement
+		icon = GFX_UKR_reform_procurement
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_restart_ministry_of_defense
+		cost = 7
+		prerequisite = { focus = UKR_rf_restart_ministry_of_defense }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_reform_procurement"
+			custom_effect_tooltip = UKR_reform_procurement_bonus_tt
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_secure_global_south_support
+		icon = GFX_UKR_secure_global_south_support
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_promote_ukrainian_peace_formula
+		cost = 7
+		prerequisite = { focus = UKR_rf_promote_ukrainian_peace_formula }
+		completion_reward = { log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_secure_global_south_support" add_political_power = 50 }
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_fight_for_congressional_support
+		icon = GFX_UKR_fight_for_congressional_support
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_preserve_western_coalition_unity
+		cost = 7
+		prerequisite = { focus = UKR_rf_preserve_western_coalition_unity }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_fight_for_congressional_support"
+			NTO = { USA_parliament_support_add_30 = yes }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_prepare_global_peace_summit
+		icon = GFX_UKR_prepare_global_peace_summit
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_secure_global_south_support
+		cost = 7
+		prerequisite = { focus = UKR_rf_secure_global_south_support }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_prepare_global_peace_summit"
+			add_stability = 0.05
+			add_political_power =25
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_reconsider_mobilization_policy
+		icon = GFX_UKR_reconsider_mobilization_policy
+		x = 0
+		y = 5
+		relative_position_id = UKR_rf_increase_political_initiative
+		cost = 7
+		prerequisite = { focus = UKR_rf_reform_procurement }
+		prerequisite = { focus = UKR_rf_prepare_global_peace_summit }
+		prerequisite = { focus = UKR_rf_fight_for_congressional_support }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_reconsider_mobilization_policy"
+			custom_effect_tooltip = Terror_TTSK_tt
+			custom_effect_tooltip = UKR_reconsider_mobilization_policy_escape_tt
+			add_war_support = -0.10
+			add_stability = -0.10
+			swap_ideas = { remove_idea = mobilization_age_25_30 add_idea = mobilization_age_25 }
+			swap_ideas = { remove_idea = limited_conscription add_idea = service_by_requirement }
+			hidden_effect = {
+				add_to_variable = { var = UKR_Ukraines_ground_forces_conscription value = -0.0165 }
+				add_to_variable = { var = UKR_escape_from_mobilization_war_support_weekly value = -0.001 }
+				force_update_dynamic_modifier = yes
+			}
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_invasion_of_russia
+		icon = GFX_UKR_launch_summer_campaign
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		x = 8
+		y = 1
+		relative_position_id = UKR_take_war_to_enemy_territory
+		cost = 1
+		prerequisite = { focus = UKR_take_war_to_enemy_territory }
+		completion_reward = {
+            custom_effect_tooltip = UKR_invasion_of_russia_open_border_zones_tt
+            add_timed_idea = { idea = UKR_offensive_on_russian_territory days = 90 }
+            hidden_effect = {
+                if = {
+                    limit = { 627 = { owner = { has_country_flag = is_bz_country } } }
+                    627 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 626 = { owner = { has_country_flag = is_bz_country } } }
+                    626 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 628 = { owner = { has_country_flag = is_bz_country } } }
+                    628 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 625 = { owner = { has_country_flag = is_bz_country } } }
+                    625 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 371 = { owner = { has_country_flag = is_bz_country } } }
+                    371 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 624 = { owner = { has_country_flag = is_bz_country } } }
+                    624 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 623 = { owner = { has_country_flag = is_bz_country } } }
+                    623 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 622 = { owner = { has_country_flag = is_bz_country } } }
+                    622 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 617 = { owner = { has_country_flag = is_bz_country } } }
+                    617 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 336 = { owner = { has_country_flag = is_bz_country } } }
+                    336 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                if = {
+                    limit = { 889 = { owner = { has_country_flag = is_bz_country } } }
+                    889 = {
+                        add_dynamic_modifier = {
+                            modifier = bz_recent_breakthrough
+                            days = global.bz_recent_breakthough_dynamic_modifier_days
+                        }
+                        add_dynamic_modifier = { modifier = bz_state_breakthrough }
+                        transfer_state_to = RUS
+                    }
+                }
+                set_variable = { bz_made_any_breakthrough = 1 }
+                RUS = {
+                    set_country_flag = russian_border_is_no_longer_safe
+                    set_country_flag = RUS_ukrainian_invasion_response
+                    ES_RUS_update_ai_autoplan = yes
+                }
+            }
+        }
+	}
+
+	focus = {
+		id = UKR_rf_release_ammunition_reserve
+		icon = GFX_UKR_release_ammunition_reserve
+		x = -4
+		y = 2
+		relative_position_id = UKR_invasion_of_russia
+		cost = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = UKR_ammunition_reserve_mission_resolved_tt
+				OR = { has_country_flag = UKR_ammunition_reserve_accumulated has_country_flag = UKR_ammunition_reserve_not_accumulated }
+			}
+		}
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_release_ammunition_reserve"
+			custom_effect_tooltip = UKR_release_ammunition_reserve_effect_tt
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = UKR_ammunition_reserve_accumulated }
+					add_dynamic_modifier = { modifier = UKR_large_ammunition_reserve }
+				}
+				else_if = {
+					limit = { has_country_flag = UKR_ammunition_reserve_not_accumulated }
+					add_dynamic_modifier = { modifier = UKR_modest_ammunition_reserve }
+				}
+				force_update_dynamic_modifier = yes
+				ammunition_clamp_level = yes
+				activate_mission = UKR_300_33_3_mission
+			}
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		prerequisite = { focus = UKR_invasion_of_russia }
+	}
+
+	focus = {
+		id = UKR_mechanized_breakthrough
+		icon = GFX_UKR_armored_assaults
+		x = 0
+		y = 1
+		relative_position_id = UKR_invasion_of_russia
+		cost = 1
+		prerequisite = { focus = UKR_invasion_of_russia }
+		mutually_exclusive = { focus = UKR_rely_on_air_assault_forces focus = UKR_rf_rely_on_marine_corps }
+		completion_reward = {
+			add_unit_bonus = {
+				category_tanks = { soft_attack = 0.15 hard_attack = 0.15 breakthrough = 0.15 maximum_speed = 0.20 }
+			}
+			activate_mission = UKR_rf_mechanized_offensive_mission
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rely_on_air_assault_forces
+		icon = GFX_UKR_rely_on_air_assault_forces
+		x = -2
+		y = 1
+		relative_position_id = UKR_invasion_of_russia
+		cost = 1
+		prerequisite = { focus = UKR_invasion_of_russia }
+		mutually_exclusive = { focus = UKR_mechanized_breakthrough focus = UKR_rf_rely_on_marine_corps }
+		completion_reward = {
+			add_unit_bonus = {
+				paratrooper = { soft_attack = 0.15 hard_attack = 0.15 breakthrough = 0.15 maximum_speed = 0.20 }
+				assault_paratrooper = { soft_attack = 0.15 hard_attack = 0.15 breakthrough = 0.15 maximum_speed = 0.20 }
+			}
+			activate_mission = UKR_rf_air_assault_offensive_mission
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_rely_on_marine_corps
+		icon = GFX_UKR_rely_on_marine_corps
+		x = 2
+		y = 1
+		relative_position_id = UKR_invasion_of_russia
+		cost = 1
+		prerequisite = { focus = UKR_invasion_of_russia }
+		mutually_exclusive = { focus = UKR_rely_on_air_assault_forces focus = UKR_mechanized_breakthrough }
+		completion_reward = {
+			add_unit_bonus = {
+				marine = { soft_attack = 0.15 hard_attack = 0.15 breakthrough = 0.15 maximum_speed = 0.20 }
+			}
+			activate_mission = UKR_rf_marines_offensive_mission
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_increase_missile_strike_tempo
+		icon = GFX_UKR_increase_missile_strike_tempo
+		x = 4
+		y = 2
+		relative_position_id = UKR_invasion_of_russia
+		cost = 7
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_increase_missile_strike_tempo"
+			swap_ideas = { remove_idea = UKR_air_forces add_idea = UKR_air_forces_missile_strike_tempo }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		prerequisite = { focus = UKR_invasion_of_russia }
+	}
+
+	focus = {
+		id = UKR_rf_disrupt_enemy_fire_system
+		icon = GFX_UKR_disrupt_enemy_fire_system
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_release_ammunition_reserve
+		cost = 7
+		prerequisite = { focus = UKR_rf_release_ammunition_reserve }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_disrupt_enemy_fire_system"
+			custom_effect_tooltip = UKR_disrupt_enemy_fire_system_mod_tt
+			add_to_variable = { UKR_artillery_attack_factor = 0.02 }
+			add_to_variable = { UKR_artillery_defence_factor = 0.02 }
+			force_update_dynamic_modifier = yes
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_adapt_offensive_tactics
+		icon = GFX_UKR_adapt_offensive_tactics
+		x = 0
+		y = 1
+		relative_position_id = UKR_mechanized_breakthrough
+		cost = 7
+		prerequisite = { focus = UKR_rely_on_air_assault_forces focus = UKR_mechanized_breakthrough focus = UKR_rf_rely_on_marine_corps }
+		available = {
+			custom_trigger_tooltip = { tooltip = UKR_auto_focus_only_tt always = no }
+		}
+		bypass = { has_country_flag = UKR_rf_tactical_objectives_secured }
+		completion_reward = {
+			custom_effect_tooltip = UKR_rf_operations_unlocked_tt
+
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_adapt_offensive_tactics"
+			custom_effect_tooltip = UKR_adapt_offensive_tactics_mod_tt
+			add_to_variable = { UKR_Ukraines_ground_forces_max_planning = 0.025 }
+			add_to_variable = { UKR_Ukraines_ground_forces_planning_speed = 0.10 }
+			force_update_dynamic_modifier = yes
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_disrupt_enemy_logistics
+		icon = GFX_UKR_disrupt_enemy_logistics
+		x = 0
+		y = 1
+		relative_position_id = UKR_rf_increase_missile_strike_tempo
+		cost = 7
+		prerequisite = { focus = UKR_rf_increase_missile_strike_tempo }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_disrupt_enemy_logistics"
+			RUS = {
+				add_timed_idea = { idea = RUS_HIMARS_strikes_on_the_rear days = 80 }
+			}
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+	}
+
+	focus = {
+		id = UKR_rf_positional_deadlock
+		icon = GFX_UKR_positional_deadlock
+		x = 0
+		y = 5
+		relative_position_id = UKR_invasion_of_russia
+		cost = 7
+		available = {
+			custom_trigger_tooltip = { tooltip = UKR_rf_strategic_objectives_failed_tt has_country_flag = UKR_rf_strategic_objectives_failed }
+		}
+		bypass = { has_country_flag = UKR_rf_positions_held }
+		completion_reward = {
+			log = "[GetDateText]: [Root.GetName]: Focus UKR_rf_positional_deadlock"
+			custom_effect_tooltip = UKR_positional_deadlock_effect_tt
+			hidden_effect = {
+				set_country_flag = UKR_army_politics_confrontation
+				mark_focus_tree_layout_dirty = yes
+				add_to_variable = { es_fq_ui_revision = 1 }
+			}
+			if = {
+				limit = { is_ai = yes }
+				remove_ideas = UKR_exhausted_army_idea
+				add_timed_idea = { idea = UKR_exhausted_army_idea_ai days = 180 }
+			}
+			else = {
+				add_timed_idea = { idea = UKR_exhausted_army_idea days = 90 }
+			}
+			hidden_effect = { ES_UKR_update_ai_autoplan = yes }
+		}
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		prerequisite = { focus = UKR_rf_disrupt_enemy_fire_system }
+		prerequisite = { focus = UKR_expand_bridgeheads }
+		prerequisite = { focus = UKR_consolidate_captured_territories }
+		prerequisite = { focus = UKR_rf_disrupt_enemy_logistics }
+	}
+
+	focus = {
+		id = UKR_expand_bridgeheads
+		icon = GFX_UKR_expand_bridgeheads
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		x = -1
+		y = 1
+		relative_position_id = UKR_rf_adapt_offensive_tactics
+		cost = 7
+		prerequisite = { focus = UKR_rf_adapt_offensive_tactics }
+		bypass = { has_country_flag = UKR_rf_tactical_objectives_secured }
+		completion_reward = {
+			custom_effect_tooltip = UKR_rf_expansion_decisions_tt
+			  }
+	}
+
+	focus = {
+		id = UKR_consolidate_captured_territories
+		icon = GFX_UKR_consolidate_captured_territories
+		allow_branch = { has_country_flag = UKR_offensive_direction_russia has_country_flag = UKR_time_to_take_back_ours_focus_completed }
+		x = 1
+		y = 1
+		relative_position_id = UKR_rf_adapt_offensive_tactics
+		cost = 7
+		prerequisite = { focus = UKR_rf_adapt_offensive_tactics }
+		bypass = { has_country_flag = UKR_rf_tactical_objectives_secured }
+		completion_reward = {
+			custom_effect_tooltip = UKR_rf_consolidation_decisions_tt
+
+            add_timed_idea = { idea = UKR_consolidation_on_captured_positions days = 30 }
+        }
 	}
 }

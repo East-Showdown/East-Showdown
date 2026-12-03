@@ -11,8 +11,53 @@ on_actions = {
 			}
 		}
 	}
+	on_daily = {
+		effect = {
+			if = {
+				limit = {
+					has_start_date > 2023.05.31
+					has_start_date < 2023.06.02
+					country_exists = UKR
+					NOT = { date < 2023.06.06 }
+					date < 2023.06.07
+					NOT = { has_global_flag = ES_summer_2023_kakhovka_news_fired }
+				}
+				set_global_flag = ES_summer_2023_kakhovka_news_fired
+				UKR = { news_event = { id = bridges_destroyed_news.21 } }
+			}
+		}
+	}
+
 	on_startup = {
         effect = {
+			# Start Chechen supplies in bookmarks where the prerequisite is already completed.
+			if = {
+				limit = {
+					country_exists = CHE
+					CHE = {
+						has_completed_focus = CHE_experience_of_the_military_operation
+						NOT = { has_decision = CHE_get_equipment }
+					}
+				}
+				CHE = { activate_mission = CHE_get_equipment }
+			}
+
+			# Historical artillery deliveries unlock the ammunition technology silently.
+			if = {
+				limit = {
+					country_exists = UKR
+					country_exists = NTO
+					NTO = { has_completed_focus = nto_sending_artillery }
+				}
+				UKR = {
+					set_country_flag = NTO_give_us_precision_guided_ammunition_flag
+					if = {
+						limit = { NOT = { has_tech = ukr_artillery_precguid_mun } }
+						set_technology = { ukr_artillery_precguid_mun = 1 popup = no }
+					}
+				}
+			}
+
 			if = {
 				limit = { country_exists = NTO }
 				NTO = {
@@ -475,8 +520,7 @@ on_actions = {
 					damage_units = { province = 18468 org_damage = 0.80 }
 				}
 				BOR = {
-					damage_units = { province = 18468 limit = { tag = RUS } template = "Desantno-shturmovoy batalion" org_damage = 0.9775 ratio = yes army = yes }
-					damage_units = { province = 18468 limit = { tag = RUS } template = "Parashyutno-desantnyy batalion" org_damage = 0.9775 ratio = yes army = yes }
+					damage_units = { province = 18468 limit = { tag = RUS } org_damage = 0.9775 ratio = yes army = yes }
 				}
 				
 				# Killing UKR divisions (organization) ! NO BUG !
@@ -1234,8 +1278,7 @@ on_actions = {
 					damage_units = { province = 18152 org_damage = 0.35 }
 				}
 				BOR = {
-					damage_units = { province = 18468 limit = { tag = RUS } template = "Desantno-shturmovoy batalion" org_damage = 0.9775 ratio = yes army = yes }
-					damage_units = { province = 18468 limit = { tag = RUS } template = "Parashyutno-desantnyy batalion" org_damage = 0.9775 ratio = yes army = yes }
+					damage_units = { province = 18468 limit = { tag = RUS } org_damage = 0.9775 ratio = yes army = yes }
 				}
 				
 				# Killing UKR divisions (organization) ! NO BUG !
@@ -1246,13 +1289,16 @@ on_actions = {
 			}
 			# 1 июня 2023 года
 			if = { limit = { has_start_date > 2023.05.31 has_start_date < 2023.06.02 }
-				RUS = { es_summer_2023_frontline_forts = yes es_summer_2023_rus_defence_decisions = yes }
+				RUS = { es_summer_2023_frontline_forts = yes es_summer_2023_southern_supply_nodes = yes es_summer_2023_rus_defence_decisions = yes }
 				UKR = {
 					if = {
-						limit = { controls_province = 11555 }
-						load_oob = UKR_Zvedena_bryhada_PS_ZSU_alt
+						limit = { NOT = { has_country_flag = UKR_Zvedena_bryhada_PS_ZSU_formed } }
+						if = {
+							limit = { controls_province = 11555 }
+							load_oob = UKR_Zvedena_bryhada_PS_ZSU_alt
+						}
+						else = { load_oob = UKR_Zvedena_bryhada_PS_ZSU }
 					}
-					else = { load_oob = UKR_Zvedena_bryhada_PS_ZSU }
 				}
 				RUS = {
 				}
@@ -1267,16 +1313,14 @@ on_actions = {
 				damage_units = { province = 14310 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
 				damage_units = { province = 18589 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
 				damage_units = { province = 18587 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
-				damage_units = { province = 4583 limit = { tag = UKR } template = "Tankoviy batalion" org_damage = 0.53 ratio = yes army = yes }
-				damage_units = { province = 4583 limit = { tag = UKR } template = "Mekhanizovanyy batal'yon" org_damage = 0.70 ratio = yes army = yes }
-				damage_units = { province = 4583 limit = { tag = UKR } template = "Pechotniy batalion" org_damage = 0.74 ratio = yes army = yes }
-				damage_units = { province = 4583 limit = { tag = UKR } template = "Samokhidno-artileriyskiy batalion" org_damage = 0.57 ratio = yes army = yes }
-				damage_units = { province = 4583 limit = { tag = UKR } template = "Artileriyskiy batalion RSZV" org_damage = 0.57 ratio = yes army = yes }
-				damage_units = { province = 4076 limit = { tag = UKR } template = "Tankoviy batalion" org_damage = 0.53 ratio = yes army = yes }
-				damage_units = { province = 4076 limit = { tag = UKR } template = "Mekhanizovanyy batal'yon" org_damage = 0.70 ratio = yes army = yes }
-				damage_units = { province = 4076 limit = { tag = UKR } template = "Pechotniy batalion" org_damage = 0.74 ratio = yes army = yes }
-				damage_units = { province = 4076 limit = { tag = UKR } template = "Samokhidno-artileriyskiy batalion" org_damage = 0.57 ratio = yes army = yes }
-				damage_units = { province = 4076 limit = { tag = UKR } template = "Artileriyskiy batalion RSZV" org_damage = 0.57 ratio = yes army = yes }
+				damage_units = { province = 4583 limit = { tag = UKR } org_damage = 0.53 ratio = yes army = yes }
+				damage_units = { province = 4583 limit = { tag = UKR } org_damage = 0.70 ratio = yes army = yes }
+				damage_units = { province = 4583 limit = { tag = UKR } org_damage = 0.74 ratio = yes army = yes }
+				damage_units = { province = 4583 limit = { tag = UKR } org_damage = 0.57 ratio = yes army = yes }
+				damage_units = { province = 4076 limit = { tag = UKR } org_damage = 0.53 ratio = yes army = yes }
+				damage_units = { province = 4076 limit = { tag = UKR } org_damage = 0.70 ratio = yes army = yes }
+				damage_units = { province = 4076 limit = { tag = UKR } org_damage = 0.74 ratio = yes army = yes }
+				damage_units = { province = 4076 limit = { tag = UKR } org_damage = 0.57 ratio = yes army = yes }
 				damage_units = { province = 12286 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
 				damage_units = { province = 11103 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
 				damage_units = { province = 10853 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
@@ -1300,55 +1344,54 @@ on_actions = {
 				damage_units = { province = 6609 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
 				damage_units = { province = 14804 limit = { tag = UKR } org_damage = 0.98 ratio = yes army = yes }
 				# June start: organization for selected Russian formations.
-				damage_units = { province = 1271 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 1271 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 1540 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 1540 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 1749 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 1749 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 1887 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 1887 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 4779 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 4779 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 5972 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 5972 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 6765 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 6765 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 8238 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 8238 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 8442 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 8442 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 9146 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 9146 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 12026 limit = { tag = RUS } template = "Samokhodno-artileriysky batalion" org_damage = 0.72 ratio = yes army = yes }
-				damage_units = { province = 12026 limit = { tag = RUS } template = "Artileriyskiy batalion RSZO" org_damage = 0.72 ratio = yes army = yes }
-				damage_units = { province = 12105 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 12105 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 126 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 126 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 888 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 888 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 1913 limit = { tag = RUS } template = "Strelkovyy batal'on" org_damage = 0.86 ratio = yes army = yes }
-				damage_units = { province = 18153 limit = { tag = RUS } template = "Strelkovyy batal'on" org_damage = 0.86 ratio = yes army = yes }
-				damage_units = { province = 1142 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 1142 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 1969 limit = { tag = RUS } template = "Strelkovyy batal'on" org_damage = 0.86 ratio = yes army = yes }
-				damage_units = { province = 8139 limit = { tag = RUS } template = "Strelkovyy batal'on" org_damage = 0.86 ratio = yes army = yes }
-				damage_units = { province = 1689 limit = { tag = RUS } template = "Strelkovyy batal'on" org_damage = 0.86 ratio = yes army = yes }
-				damage_units = { province = 14265 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 14265 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 18608 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 18608 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 18609 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 18609 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 2503 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 2503 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 18606 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 18606 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 18607 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
-				damage_units = { province = 18607 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 18612 limit = { tag = RUS } template = "Tankoviy batalion (MOB)" org_damage = 0.75 ratio = yes army = yes }
-				damage_units = { province = 18612 limit = { tag = RUS } template = "Motostrelkoviy batalion (MOB)" org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 1271 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 1271 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 1540 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 1540 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 1749 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 1749 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 1887 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 1887 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 4779 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 4779 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 5972 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 5972 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 6765 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 6765 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 8238 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 8238 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 8442 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 8442 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 9146 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 9146 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 12026 limit = { tag = RUS } org_damage = 0.72 ratio = yes army = yes }
+				damage_units = { province = 12105 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 12105 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 126 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 126 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 888 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 888 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 1913 limit = { tag = RUS } org_damage = 0.86 ratio = yes army = yes }
+				damage_units = { province = 18153 limit = { tag = RUS } org_damage = 0.86 ratio = yes army = yes }
+				damage_units = { province = 1142 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 1142 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 1969 limit = { tag = RUS } org_damage = 0.86 ratio = yes army = yes }
+				damage_units = { province = 8139 limit = { tag = RUS } org_damage = 0.86 ratio = yes army = yes }
+				damage_units = { province = 1689 limit = { tag = RUS } org_damage = 0.86 ratio = yes army = yes }
+				damage_units = { province = 14265 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 14265 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 18608 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 18608 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 18609 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 18609 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 2503 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 2503 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 18606 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 18606 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 18607 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
+				damage_units = { province = 18607 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 18612 limit = { tag = RUS } org_damage = 0.75 ratio = yes army = yes }
+				damage_units = { province = 18612 limit = { tag = RUS } org_damage = 0.82 ratio = yes army = yes }
 				damage_units = { province = 15224 limit = { tag = RUS } org_damage = 0.98 ratio = yes army = yes }
 				damage_units = { province = 2882 limit = { tag = RUS } org_damage = 0.98 ratio = yes army = yes }
 				damage_units = { province = 8945 limit = { tag = RUS } org_damage = 0.98 ratio = yes army = yes }
@@ -1375,9 +1418,10 @@ on_actions = {
 				set_variable = {	var = global.rus_information_war_var_sum value = 50 }
 				set_variable = {	var = global.ukr_information_war_var_sum value = 50 }
 
-				set_variable = { global.dnipro_obj_current_hp^21 = 600 } # Каховская ГЭС
+				set_variable = { global.dnipro_obj_current_hp^21 = 0 } # Каховская ГЭС
 				set_variable = { global.dnipro_obj_current_hp^22 = 0 } # Антоновский ЖД мост
 				set_variable = { global.dnipro_obj_current_hp^23 = 0 } # Антоновский мост
+				set_variable = { global.dnipro_obj_is_destroyed^21 = 1 }
 				set_variable = { global.dnipro_obj_is_destroyed^22 = 1 }
 				set_variable = { global.dnipro_obj_is_destroyed^23 = 1 }
 
@@ -1587,6 +1631,22 @@ on_actions = {
 							instant_build = yes
 						}
 					}
+					random_controlled_state = {
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_controlled_state = {
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
 				}
 
 				UKR = {
@@ -1594,11 +1654,15 @@ on_actions = {
 				}
 
 				WGN = {
-					
-					reduce_focus_completion_cost = { #Чтобы успели к 23 июня, так как фокус длится 25 дней
-						focus = WGN_march
-						cost = 3
-					}
+					set_global_flag = WGN_shell_hunger_flag
+					set_global_flag = WGN_shell_hunger_flag_Surovikin_help
+					set_global_flag = RUS_WGN_Shell_def_started
+					set_global_flag = WGN_shell_hunger_flag_worse
+					set_global_flag = WGN_shell_hunger_flag_2
+					add_dynamic_modifier = { modifier = WGN_shell_hunger_modifier }
+					set_country_flag = WGN_march_in_progress_flag
+					set_variable = { WGN_march_progress_days = 7 }
+					activate_shine_on_focus = WGN_march
 				}
 
 				POL = {

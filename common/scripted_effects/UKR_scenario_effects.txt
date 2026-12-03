@@ -23,6 +23,20 @@ UKR_init_preformed_legion_decisions = {
 	}
 }
 
+UKR_init_scenario_emergency_request = {
+	if = {
+		limit = {
+			OR = {
+				AND = { has_start_date > 2022.09.05 has_start_date < 2022.09.07 }
+				AND = { has_start_date > 2023.05.31 has_start_date < 2023.06.02 }
+			}
+			NOT = { has_country_flag = UKR_scenario_emergency_request_initialized }
+		}
+		set_global_flag = UKRAINE_CAN_DO_EMERGENCY_REQUEST
+		set_country_flag = UKR_scenario_emergency_request_initialized
+	}
+}
+
 UKR_init_donbas_scenario_rewards = {
 	if = {
 		limit = {
@@ -31,6 +45,7 @@ UKR_init_donbas_scenario_rewards = {
 			NOT = { has_country_flag = UKR_donbas_scenario_rewards_initialized }
 		}
 
+		set_country_flag = UKR_ministry_army_equipment_question_resolved
 		activate_decision = UKR_Form_46_aeromobylna
 		add_days_remove  = { decision = UKR_Form_46_aeromobylna days = -20 }
 		add_to_variable = { ammunition_value_k = 12000 }
@@ -80,6 +95,7 @@ UKR_init_september_scenario_rewards = {
 			NOT = { has_country_flag = UKR_september_scenario_rewards_initialized }
 		}
 
+		set_country_flag = UKR_ministry_army_equipment_question_resolved
 		set_country_flag = { flag = UKR_prime_minister_timeout days = 216 value = 1 }
 		set_country_flag = { flag = UKR_economy_minister_timeout days = 216 value = 1 }
 		set_country_flag = { flag = UKR_budanov_timeout days = 936 value = 1 }
@@ -108,9 +124,11 @@ UKR_init_september_scenario_rewards = {
 		activate_mission = UKR_autumn_campaign_mission
 		add_days_mission_timeout = { mission = UKR_autumn_campaign_mission days = -2 }
 		mark_focus_tree_layout_dirty = yes
+		add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 		force_update_dynamic_modifier = yes
 		UKR_restore_completed_focus_material_rewards = yes
 		UKR_init_preformed_legion_decisions = yes
+		UKR_init_scenario_emergency_request = yes
 		set_country_flag = UKR_september_scenario_rewards_initialized
 	}
 }
@@ -123,6 +141,7 @@ UKR_init_june_2023_scenario_rewards = {
 			NOT = { has_country_flag = UKR_june_2023_scenario_rewards_initialized }
 		}
 
+		UKR_init_june_2023_limited_operations = yes
 		add_timed_idea = { idea = nto_ukr_accept_ukr_grain_for_ukr days = 30 }
 		if = { limit = { controls_state = 121 } 121 = { add_building_construction = { type = anti_air_building level = 1 } } }
 		if = { limit = { controls_state = 92 } 92 = { add_building_construction = { type = anti_air_building level = 1 } } }
@@ -141,6 +160,25 @@ UKR_init_june_2023_scenario_rewards = {
 		add_to_variable = { UKR_coordination_bonus = 0.15 }
 		add_to_variable = { UKR_initiative = 0.05 }
 		set_country_flag = UKR_ministry_army_equipment_question_resolved
+		# These introductory decisions were completed before the summer 2023 start.
+		set_country_flag = UKR_ministry_soviet_tank_modernization_unlocked
+		add_ideas = UKR_ukrainian_tank_building_school
+		set_country_flag = UKR_ministry_bohdana_orders_unlocked
+		if = {
+			limit = { has_idea = Bogdana_production_olkha }
+			swap_ideas = {
+				remove_idea = Bogdana_production_olkha
+				add_idea = Bogdana_production_combined
+			}
+		}
+		else_if = {
+			limit = {
+				NOT = { has_idea = Bogdana_production }
+				NOT = { has_idea = Bogdana_production_combined }
+			}
+			add_ideas = Bogdana_production
+		}
+		UKR_init_scenario_emergency_request = yes
 		clr_country_flag = UKR_ammunition_reserve_not_accumulated
 		set_country_flag = UKR_ammunition_reserve_accumulated
 		activate_mission = UKR_start_spiderweb_operation
@@ -156,6 +194,7 @@ UKR_init_june_2023_scenario_rewards = {
 		UKR_restore_completed_focus_material_rewards = yes
 		UKR_init_preformed_legion_decisions = yes
 		mark_focus_tree_layout_dirty = yes
+		add_to_variable = { es_fq_ui_revision = 1 } # ES focus queue: refresh tree buttons
 		force_update_dynamic_modifier = yes
 		set_country_flag = UKR_june_2023_scenario_rewards_initialized
 	}
@@ -192,5 +231,983 @@ UKR_init_scenario_focus_timers = {
 	else_if = {
 		limit = { has_start_date > 2022.09.05 has_start_date < 2022.09.07 }
 		set_variable = { UKR_steel_general_unlock_day = global.num_days }
+	}
+}
+
+es_deploy_ukr_ngu_order_180_early = {
+	es_ensure_ukr_independent_nhu_imv = yes
+	if = {
+		limit = { controls_province = 4291 }
+		208 = {
+			create_unit = {
+				division = "name = \"58-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 4291
+				count = 1
+				id = 17907101
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"58-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907101
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 2604 }
+		103 = {
+			create_unit = {
+				division = "name = \"59-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 2604
+				count = 1
+				id = 17907102
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"59-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907102
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6762 }
+		179 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6762
+				count = 1
+				id = 17907103
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6762
+				count = 1
+				id = 17907104
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6762
+				count = 1
+				id = 17907105
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907103
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907104
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907105
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 5220 }
+		94 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907106
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907107
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907108
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907106
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907107
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907108
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 4701 }
+		157 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 4701
+				count = 1
+				id = 17907109
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 4701
+				count = 1
+				id = 17907110
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 4701
+				count = 1
+				id = 17907111
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907109
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907110
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907111
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6609 }
+		187 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907112
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907113
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907114
+			}
+			create_unit = {
+				division = "name = \"4-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907118
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907112
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907113
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907114
+			}
+			create_unit = {
+				division = "name = \"4-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907118
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6432 }
+		118 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6432
+				count = 1
+				id = 17907115
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6432
+				count = 1
+				id = 17907116
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6432
+				count = 1
+				id = 17907117
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907115
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907116
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907117
+			}
+		}
+	}
+}
+
+es_deploy_ukr_ngu_order_180_autumn = {
+	es_ensure_ukr_independent_nhu_imv = yes
+	if = {
+		limit = { controls_province = 4291 }
+		208 = {
+			create_unit = {
+				division = "name = \"58-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 4291
+				count = 1
+				id = 17907101
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"58-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907101
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 2604 }
+		103 = {
+			create_unit = {
+				division = "name = \"59-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 2604
+				count = 1
+				id = 17907102
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"59-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907102
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6762 }
+		179 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6762
+				count = 1
+				id = 17907103
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6762
+				count = 1
+				id = 17907104
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6762
+				count = 1
+				id = 17907105
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907103
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907104
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907105
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 5220 }
+		94 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907106
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907107
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907108
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907106
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907107
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907108
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 18555 }
+		182 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 18555
+				count = 1
+				id = 17907109
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 18555
+				count = 1
+				id = 17907110
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 18555
+				count = 1
+				id = 17907111
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907109
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907110
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907111
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6609 }
+		187 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907112
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907113
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907114
+			}
+			create_unit = {
+				division = "name = \"4-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907118
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907112
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907113
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907114
+			}
+			create_unit = {
+				division = "name = \"4-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907118
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6432 }
+		118 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6432
+				count = 1
+				id = 17907115
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6432
+				count = 1
+				id = 17907116
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6432
+				count = 1
+				id = 17907117
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907115
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907116
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.1 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907117
+			}
+		}
+	}
+}
+
+es_deploy_ukr_ngu_order_180_late = {
+	es_ensure_ukr_independent_nhu_imv = yes
+	if = {
+		limit = { controls_province = 4291 }
+		208 = {
+			create_unit = {
+				division = "name = \"58-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 4291
+				count = 1
+				id = 17907101
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"58-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907101
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 2604 }
+		103 = {
+			create_unit = {
+				division = "name = \"59-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 2604
+				count = 1
+				id = 17907102
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"59-y okremyy batal'yon NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907102
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6369 }
+		139 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6369
+				count = 1
+				id = 17907103
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6369
+				count = 1
+				id = 17907104
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6369
+				count = 1
+				id = 17907105
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907103
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907104
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 24-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907105
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 5220 }
+		94 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907106
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907107
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 5220
+				count = 1
+				id = 17907108
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907106
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907107
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 25-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907108
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 18555 }
+		182 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 18555
+				count = 1
+				id = 17907109
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 18555
+				count = 1
+				id = 17907110
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 18555
+				count = 1
+				id = 17907111
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907109
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907110
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 26-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907111
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 6609 }
+		187 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907112
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907113
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907114
+			}
+			create_unit = {
+				division = "name = \"4-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 6609
+				count = 1
+				id = 17907118
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907112
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907113
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907114
+			}
+			create_unit = {
+				division = "name = \"4-y batal'yon operatyvnoho pryznachennya 16-yi bryhady NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_2_equipment = { owner = \"UKR\" version_name = \"Novator\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907118
+			}
+		}
+	}
+	if = {
+		limit = { controls_province = 8149 }
+		909 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 8149
+				count = 1
+				id = 17907115
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 8149
+				count = 1
+				id = 17907116
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 8149
+				count = 1
+				id = 17907117
+			}
+		}
+	}
+	else_if = {
+		limit = { controls_province = 11555 }
+		108 = {
+			create_unit = {
+				division = "name = \"1-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907115
+			}
+			create_unit = {
+				division = "name = \"2-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907116
+			}
+			create_unit = {
+				division = "name = \"3-y batal'yon operatyvnoho pryznachennya 31-ho polku NHU\" division_template = \"Batalion NHU (BBM)\" force_equipment_variants = { imv_light_3_equipment = { owner = \"UKR\" version_name = \"Ural-6350\" }  imv_medium_1_equipment = { owner = \"UKR\" version_name = \"Kozak-2\" amount = 6 } sov_artillery_d20_equipment = { owner = \"UKR\" amount = 6 } } start_experience_factor = 0.3 start_equipment_factor = 1"
+				owner = UKR
+				prioritize_location = 11555
+				count = 1
+				id = 17907117
+			}
+		}
 	}
 }
