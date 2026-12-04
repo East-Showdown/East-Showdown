@@ -129,21 +129,23 @@ on_actions = {
 	}
 
 	# SCOPE_UNIT_LEADER; FROM.FROM - состояние (если у операции был выбор цели)
+	# ES 2026-12-04: capture/kill/hiding while the operation runs empties its operative slot
+	# ("Invalid SlotId N for operation instance" every day until the op ends). They are now only
+	# flagged here and applied in on_operation_completed. es_oper_compromised still blocks the outcome.
 	on_operative_detected_during_operation = {
 		effect = {
 			random_list = {
 				45 = {
-				force_operative_leader_into_hiding = 45
-				set_unit_leader_flag = es_oper_compromised
-				operative_leader_event = {
-					id = lar_operative_event.2
-					set_from_from = FROM
-				}
-			}
-				25 = {
-					capture_operative = {
-						captured_by = FROM
+					set_unit_leader_flag = es_oper_compromised
+					set_unit_leader_flag = es_oper_pending_hiding
+					operative_leader_event = {
+						id = lar_operative_event.2
+						set_from_from = FROM
 					}
+				}
+				25 = {
+					set_unit_leader_flag = es_oper_compromised
+					set_unit_leader_flag = es_oper_pending_capture
 				}
 				25 = {
 					harm_operative_leader = 90
@@ -153,9 +155,8 @@ on_actions = {
 					}
 				}
 				5 = {
-					kill_operative = {
-						killed_by = FROM
-					}
+					set_unit_leader_flag = es_oper_compromised
+					set_unit_leader_flag = es_oper_pending_kill
 				}
 			}
 		}
@@ -194,6 +195,28 @@ on_actions = {
 				}
 			}
 			# vanilla "Listen Carefully" achievement check (FRA/ENG operatives) removed: those tags do not exist in the mod
+
+			# ES 2026-12-04: apply what on_operative_detected_during_operation deferred
+			every_operative = {
+				if = {
+					limit = { has_unit_leader_flag = es_oper_pending_kill }
+					clr_unit_leader_flag = es_oper_pending_kill
+					clr_unit_leader_flag = es_oper_pending_capture
+					clr_unit_leader_flag = es_oper_pending_hiding
+					kill_operative = { killed_by = FROM }
+				}
+				else_if = {
+					limit = { has_unit_leader_flag = es_oper_pending_capture }
+					clr_unit_leader_flag = es_oper_pending_capture
+					clr_unit_leader_flag = es_oper_pending_hiding
+					capture_operative = { captured_by = FROM }
+				}
+				else_if = {
+					limit = { has_unit_leader_flag = es_oper_pending_hiding }
+					clr_unit_leader_flag = es_oper_pending_hiding
+					force_operative_leader_into_hiding = 45
+				}
+			}
 		}
 	}
 
