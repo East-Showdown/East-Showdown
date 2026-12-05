@@ -1,0 +1,984 @@
+# East Showdown override of vanilla 1.20.1 common/factions/rules/joining_rules.txt.
+# Unchanged except: every check against a 1936 tag that does not exist in this mod (original_tag/tag/is_core_of/has_war_with)
+# is replaced with `always = no`, which is what those checks evaluated to anyway. Removes ~125 "XXX - is not in the tag list" errors.
+# Re-copy from vanilla and repeat the replacement after a game update.
+
+##########################################################################################
+
+### ###  ###  ##  #    ##   ##  #   #     ###   ##   ## ### ###      ###  #  # #   ###  ## 
+ #  #  # #   #  # #   #  # #     # #      #  # #  # #   #   #  #     #  # #  # #   #   #   
+ #  #  # ##  #  # #   #  # # ##   #       ###  ####  #  ##  #  #     ###  #  # #   ##   #  
+ #  #  # #   #  # #   #  # #  #   #       #  # #  #   # #   #  #     #  # #  # #   #     # 
+### ###  ###  ##  ###  ##   ##    #       ###  #  # ##  ### ###      #  #  ##  ### ### ## 
+
+########################################################################################## 
+
+joining_rule_non_fascist = {
+	type = joining_rules
+	visible = {
+		NOT = { has_government = fascism }
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 1
+			NOT = { has_government = fascism }
+		}
+		modifier = {
+			add = 1
+			has_government = communism
+		}
+	}
+	trigger = {
+		NOT = {
+			has_government = fascism
+		}
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+}
+
+joining_rule_non_democratic = {
+	type = joining_rules
+	visible = {
+		NOT = { has_government = democratic }
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 1
+			NOT = { has_government = democratic }
+		}
+		modifier = {
+			add = 1
+			has_government = fascism
+		}
+	}
+	trigger = {
+		NOT = {
+			has_government = democratic 
+		}
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+}
+
+joining_rule_non_communist = {
+	type = joining_rules
+	visible = {
+		NOT = { has_government = communism }
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 1
+			NOT = { has_government = communism }
+		}
+		modifier = {
+			add = 1
+			has_government = fascism
+		}
+	}
+	available = {
+		IF = {
+			limit = {
+				has_faction_template = faction_template_allies
+			}
+			NOT = {
+				any_enemy_country = {
+					is_major = yes
+					has_government = fascism
+				}
+			}
+		}
+	}
+	can_remove = {
+		IF = {
+			limit = {
+				ROOT = { always = no }
+			}
+			always = no 
+		}
+		ELSE = {
+			always = yes 
+		}
+		
+	}
+	trigger = {
+		if = {
+			limit = {
+				NOT = {
+					always = no # was original_tag = SWE + has_country_leader SWE_nils_flyg (not in East Showdown)
+				}
+			}
+
+			NOT = {
+				has_government = communism 
+			}
+		}
+
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+}
+
+joining_rule_fascist_only = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	available = {
+		has_government = fascism
+	}
+	trigger = {
+		has_government = fascism
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+}
+
+joining_rule_democratic_non_aligned = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	available = {
+		has_government = democratic
+	}
+	trigger = {
+		OR = {
+			has_government = democratic
+			has_government = neutrality
+		}
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+}
+
+joining_rule_same_ideology = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	trigger = {
+		has_government = FROM
+	}
+}
+
+joining_rule_communist_only = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	available = {
+		has_government = communism
+	}
+	trigger = {
+		has_government = communism
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+}
+
+joining_rule_support_percentage = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	visible = {
+
+	}
+	trigger = {
+		compare_ideology_with_faction = {
+			value > 0.3
+			leader = FROM
+		}
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+}
+
+joining_rule_puppets_only = {
+	type = joining_rules
+	can_remove = {
+		faction_manifest_fulfillment > 0.95
+	}
+	ai_will_do = {
+		base = 0
+	}
+	trigger = {
+		ROOT = { is_subject_of = FROM }
+		IF = {
+			limit = { NOT = { has_rule = can_join_opposite_factions } }
+			has_government = FROM
+		}
+	}
+	modifier= {
+		subjects_autonomy_gain = -0.05
+	}
+}
+
+#######################################################
+
+#   #  ##  ###      ###  ### #    ##  ### ###  ##  #  #     
+#   # #  # #  #     #  # #   #   #  #  #   #  #  # ## #     
+# # # #### ###      ###  ##  #   ####  #   #  #  # # ##     
+# # # #  # #  #     #  # #   #   #  #  #   #  #  # #  #     
+ # #  #  # #  #     #  # ### ### #  #  #  ###  ##  #  #
+
+ ######################################################     
+
+
+joining_rule_has_no_war = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 3
+			has_government = neutrality
+			has_war = no 
+		}
+	}
+	trigger = {
+		has_war = no
+	}
+	modifier = {
+		improve_relations_maintain_cost_factor = -0.1
+	}
+}
+
+joining_rule_has_no_offensive_war = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 2
+			NOT = { always = no }
+			NOT = { always = no }
+			OR = {
+				has_government = democratic
+				has_government = neutrality
+			}
+		}
+	}
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = TRIGGER_HAS_NOT_OFFENSIVE_WAR
+			OR = {
+				has_offensive_war = no
+				ROOT = {
+					always = no # was original_tag = HOL (tag not in East Showdown)
+					always = no
+				}
+			}
+		}
+	}
+	modifier = {
+		defensive_war_stability_factor = 0.15
+	}
+}
+
+########################################################
+
+ ##  ###  ##   ##  ###   ##  ###  #  # ###  ##   ##  #   
+#    #   #  # #    #  # #  # #  # #  #  #  #  # #  # #   
+# ## ##  #  # # ## ###  #### ###  ####  #  #    #### #   
+#  # #   #  # #  # #  # #  # #    #  #  #  #  # #  # #   
+ ##  ###  ##   ##  #  # #  # #    #  # ###  ##  #  # ###
+
+######################################################## 
+
+joining_rule_neighbors_only = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 1
+			has_government = neutrality
+			has_war = no 
+		}
+	}
+	
+	trigger = {
+		any_neighbor_country = {
+			is_in_faction_with = FROM
+		}
+	}
+	modifier = {
+		enemy_justify_war_goal_time = 0.2
+	}
+}
+
+joining_rule_same_continent_only = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.75
+	}
+	trigger = {
+		ROOT = { is_on_same_continent_as = FROM }
+	}
+	modifier = {
+		enemy_justify_war_goal_time = 0.1
+	}
+}
+
+joining_rule_africa_only = {
+	type = joining_rules
+	visible = {
+		capital_scope = {
+			is_on_continent = africa
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.95
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 1
+			is_faction_leader = yes 
+			capital_scope = { is_on_continent = africa }
+		}
+	}
+
+	trigger = {
+		capital_scope = {
+			is_on_continent = africa
+		}
+	}
+	modifier = {
+		enemy_justify_war_goal_time = 0.1
+	}
+}
+
+joining_rule_americas_only = {
+	type = joining_rules
+	visible = {
+		capital_scope = {
+			OR = {
+				is_on_continent = north_america
+				is_on_continent = south_america
+			}
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.95
+	}
+	ai_will_do = {
+		base = 0
+	}
+
+	trigger = {
+		capital_scope = {
+			OR = {
+				is_on_continent = north_america
+				is_on_continent = south_america
+			}
+		}
+	}
+	modifier = {
+		enemy_justify_war_goal_time = 0.1
+	}
+}
+
+joining_rule_china_only = {
+	type = joining_rules
+	visible = {
+		capital_scope = {
+			OR = {
+				always = no
+				always = no
+			}
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.95
+	}
+	ai_will_do = {
+		base = 0
+	}
+
+	modifier = {
+		army_core_defence_factor = 0.05
+	}
+
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = has_chinese_capital_state_tt
+			capital_scope = {
+				OR = {
+					always = no
+					always = no
+				}
+			}
+		}
+	}
+}
+
+joining_rule_nordics_only = {
+	type = joining_rules
+	visible = {
+		capital_scope = {
+			OR = {
+				region = 275 
+				region = 10
+				region = 11
+				region = 192
+				region = 276
+				region = 191
+				region = 277
+				region = 278
+				region = 13
+				region = 161
+				region = 36 
+				region = 45 
+				region = 12
+				region = 265 
+			}
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.85
+	}
+	ai_will_do = {
+		base = 0
+	}
+
+	modifier = {
+		army_core_defence_factor = 0.05
+	}
+
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = has_nordic_capital_state_tt
+			capital_scope = {
+				OR = {
+					region = 275 
+					region = 10
+					region = 11
+					region = 192
+					region = 276
+					region = 191
+					region = 277
+					region = 278
+					region = 13
+					region = 161
+					region = 36 
+					region = 45 
+					region = 12
+					region = 265 
+				}
+			}
+		}
+	}
+}
+
+joining_rule_balkans_only = {
+	type = joining_rules
+
+	visible = {
+		OR = {
+			original_tag = HUN
+			always = no # was original_tag = AUS (tag not in East Showdown)
+			original_tag = ROM 
+			always = no # was original_tag = TUR (tag not in East Showdown)
+			always = no # was original_tag = GRE (tag not in East Showdown)
+			capital_scope = {
+				OR = {
+					state = 102
+					state = 853
+					state = 103
+					state = 109
+					state = 104
+					state = 804
+					state = 45
+					state = 764
+					state = 107
+					state = 108
+					state = 803
+					state = 105
+					state = 802
+					state = 106
+					state = 970
+					state = 934
+					state = 44
+					state = 805
+					state = 163
+					state = 852
+					state = 736
+					state = 48
+					state = 212
+					state = 801
+					state = 211
+					state = 77
+					state = 971
+					state = 184
+					state = 731
+					state = 185
+					state = 47
+					state = 186
+					state = 46
+					state = 81
+					state = 82
+					state = 83
+					state = 84
+					state = 76
+					state = 79
+					state = 766
+					state = 78
+					state = 80
+					state = 341
+					state = 797  
+				}
+			}
+		}
+		
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.85
+	}
+	ai_will_do = {
+		base = 0
+	}
+
+	modifier = {
+		army_core_defence_factor = 0.05
+	}
+
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = has_balkan_capital_state_tt
+			capital_scope = {
+				OR = {
+					state = 102
+					state = 853
+					state = 103
+					state = 109
+					state = 104
+					state = 804
+					state = 45
+					state = 764
+					state = 107
+					state = 108
+					state = 803
+					state = 105
+					state = 802
+					state = 106
+					state = 970
+					state = 934
+					state = 44
+					state = 805
+					state = 163
+					state = 852
+					state = 736
+					state = 48
+					state = 212
+					state = 801
+					state = 211
+					state = 77
+					state = 971
+					state = 184
+					state = 731
+					state = 185
+					state = 47
+					state = 186
+					state = 46
+					state = 81
+					state = 82
+					state = 83
+					state = 84
+					state = 76
+					state = 79
+					state = 766
+					state = 78
+					state = 80
+					state = 341
+					state = 797  
+				}
+			}
+		}
+	}
+}
+
+joining_rule_baltics_only = {
+	type = joining_rules
+	visible = {
+		capital_scope = {
+			OR = {
+				region = 37
+				state = 763 
+				state = 784  
+				state = 208  
+				state = 209   
+			}
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.85
+	}
+	ai_will_do = {
+		base = 0
+	}
+
+	modifier = {
+		army_core_defence_factor = 0.05
+	}
+
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = has_baltic_capital_state_tt
+			capital_scope = {
+				OR = {
+					region = 37
+					state = 763 
+					state = 784  
+					state = 208  
+					state = 209   
+				}
+			}
+		}
+	}
+}
+
+joining_rule_islamic_only = {
+	type = joining_rules
+	visible = {
+		OR = {
+			always = no # was original_tag = SAU (tag not in East Showdown)
+			always = no # was original_tag = OMA (tag not in East Showdown)
+			always = no # was original_tag = YEM (tag not in East Showdown)
+			always = no # was original_tag = IRQ (tag not in East Showdown)
+			always = no # was original_tag = PER (tag not in East Showdown)
+			always = no # was original_tag = FSA (tag not in East Showdown)
+			always = no # was original_tag = JOR (tag not in East Showdown)
+			always = no # was original_tag = PAL (tag not in East Showdown)
+			always = no # was original_tag = SYR (tag not in East Showdown)
+			always = no # was original_tag = LEB (tag not in East Showdown)
+			always = no # was original_tag = TUR (tag not in East Showdown)
+			always = no # was original_tag = QAT (tag not in East Showdown)
+			always = no # was original_tag = BHR (tag not in East Showdown)
+			always = no # was original_tag = UAE (tag not in East Showdown)
+			always = no # was original_tag = EGY (tag not in East Showdown)
+			always = no # was original_tag = SUD (tag not in East Showdown)
+			always = no # was original_tag = LBA (tag not in East Showdown)
+			always = no # was original_tag = TUN (tag not in East Showdown)
+			always = no # was original_tag = ALG (tag not in East Showdown)
+			always = no # was original_tag = MOR (tag not in East Showdown)
+			always = no # was original_tag = RIF (tag not in East Showdown)
+			always = no # was original_tag = MAL (tag not in East Showdown)
+			always = no # was original_tag = INS (tag not in East Showdown)
+			always = no # was original_tag = MLD (tag not in East Showdown)
+			always = no # was original_tag = BAN (tag not in East Showdown)
+			always = no # was original_tag = PAK (tag not in East Showdown)
+			always = no # was original_tag = WES (tag not in East Showdown)
+			always = no # was original_tag = MRT (tag not in East Showdown)
+			always = no # was original_tag = SOK (tag not in East Showdown)
+			always = no # was original_tag = MLI (tag not in East Showdown)
+			always = no # was original_tag = NGR (tag not in East Showdown)
+			always = no # was original_tag = NGA (tag not in East Showdown)
+			always = no # was original_tag = SOM (tag not in East Showdown)
+			always = no # was original_tag = AFA (tag not in East Showdown)
+			always = no # was original_tag = AZR (tag not in East Showdown)
+			always = no # was original_tag = DAG (tag not in East Showdown)
+			always = no # was original_tag = CIN (tag not in East Showdown)
+			always = no # was original_tag = ALB (tag not in East Showdown)
+			always = no # was original_tag = TAT (tag not in East Showdown)
+			always = no # was original_tag = BSK (tag not in East Showdown)
+			always = no # was original_tag = BUK (tag not in East Showdown)
+			always = no # was original_tag = KHI (tag not in East Showdown)
+			always = no # was original_tag = UZB (tag not in East Showdown)
+			original_tag = KAZ
+			always = no # was original_tag = TAJ (tag not in East Showdown)
+			always = no # was original_tag = KYR (tag not in East Showdown)
+			always = no # was original_tag = TMS (tag not in East Showdown)
+			always = no # was original_tag = KKP (tag not in East Showdown)
+			always = no # was original_tag = SIN (tag not in East Showdown)
+			always = no # was original_tag = KAS (tag not in East Showdown)
+			original_tag = CRI              
+			always = no # was original_tag = KOS (tag not in East Showdown)
+			always = no # was original_tag = KUR (tag not in East Showdown)
+			always = no # was original_tag = BLC (tag not in East Showdown)
+			always = no # was original_tag = IMO (tag not in East Showdown)
+			always = no # was original_tag = KLT (tag not in East Showdown)
+			always = no # was original_tag = KBK (tag not in East Showdown)
+			always = no # was original_tag = DJI (tag not in East Showdown)
+			original_tag = HAR      
+			always = no # was original_tag = SEN (tag not in East Showdown)
+			always = no # was original_tag = GAM (tag not in East Showdown)
+			always = no # was original_tag = GNB (tag not in East Showdown)
+			always = no # was original_tag = SIE (tag not in East Showdown)
+			always = no # was original_tag = VOL (tag not in East Showdown)
+			always = no # was original_tag = GNA (tag not in East Showdown)
+			always = no # was original_tag = XSM (tag not in East Showdown)
+			always = no # was original_tag = SIK (tag not in East Showdown)
+			always = no # was original_tag = KHM (tag not in East Showdown)
+			always = no # was original_tag = GSM (tag not in East Showdown)
+			always = no # was original_tag = NXM (tag not in East Showdown)
+			always = no # was original_tag = KUM (tag not in East Showdown)
+			always = no # was original_tag = SAB (tag not in East Showdown)
+			always = no # was original_tag = BRN (tag not in East Showdown)
+			always = no # was original_tag = CHM (tag not in East Showdown)
+			always = no # was original_tag = AFG (tag not in East Showdown)
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.75
+	}
+	ai_will_do = {
+		base = 0
+	}
+
+	modifier = {
+		stability_factor = 0.05
+	}
+
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = is_islamic_country_tt
+			OR = {
+				always = no # was original_tag = SAU (tag not in East Showdown)
+				always = no # was original_tag = OMA (tag not in East Showdown)
+				always = no # was original_tag = YEM (tag not in East Showdown)
+				always = no # was original_tag = IRQ (tag not in East Showdown)
+				always = no # was original_tag = PER (tag not in East Showdown)
+				always = no # was original_tag = FSA (tag not in East Showdown)
+				always = no # was original_tag = JOR (tag not in East Showdown)
+				always = no # was original_tag = PAL (tag not in East Showdown)
+				always = no # was original_tag = SYR (tag not in East Showdown)
+				always = no # was original_tag = LEB (tag not in East Showdown)
+				always = no # was original_tag = TUR (tag not in East Showdown)
+				always = no # was original_tag = QAT (tag not in East Showdown)
+				always = no # was original_tag = BHR (tag not in East Showdown)
+				always = no # was original_tag = UAE (tag not in East Showdown)
+				always = no # was original_tag = EGY (tag not in East Showdown)
+				always = no # was original_tag = SUD (tag not in East Showdown)
+				always = no # was original_tag = LBA (tag not in East Showdown)
+				always = no # was original_tag = TUN (tag not in East Showdown)
+				always = no # was original_tag = ALG (tag not in East Showdown)
+				always = no # was original_tag = MOR (tag not in East Showdown)
+				always = no # was original_tag = RIF (tag not in East Showdown)
+				always = no # was original_tag = MAL (tag not in East Showdown)
+				always = no # was original_tag = INS (tag not in East Showdown)
+				always = no # was original_tag = MLD (tag not in East Showdown)
+				always = no # was original_tag = BAN (tag not in East Showdown)
+				always = no # was original_tag = PAK (tag not in East Showdown)
+				always = no # was original_tag = WES (tag not in East Showdown)
+				always = no # was original_tag = MRT (tag not in East Showdown)
+				always = no # was original_tag = SOK (tag not in East Showdown)
+				always = no # was original_tag = MLI (tag not in East Showdown)
+				always = no # was original_tag = NGR (tag not in East Showdown)
+				always = no # was original_tag = NGA (tag not in East Showdown)
+				always = no # was original_tag = SOM (tag not in East Showdown)
+				always = no # was original_tag = AFA (tag not in East Showdown)
+				always = no # was original_tag = AZR (tag not in East Showdown)
+				always = no # was original_tag = DAG (tag not in East Showdown)
+				always = no # was original_tag = CIN (tag not in East Showdown)
+				always = no # was original_tag = ALB (tag not in East Showdown)
+				always = no # was original_tag = TAT (tag not in East Showdown)
+				always = no # was original_tag = BSK (tag not in East Showdown)
+				always = no # was original_tag = BUK (tag not in East Showdown)
+				always = no # was original_tag = KHI (tag not in East Showdown)
+				always = no # was original_tag = UZB (tag not in East Showdown)
+				original_tag = KAZ
+				always = no # was original_tag = TAJ (tag not in East Showdown)
+				always = no # was original_tag = KYR (tag not in East Showdown)
+				always = no # was original_tag = TMS (tag not in East Showdown)
+				always = no # was original_tag = KKP (tag not in East Showdown)
+				always = no # was original_tag = SIN (tag not in East Showdown)
+				always = no # was original_tag = KAS (tag not in East Showdown)
+				original_tag = CRI              
+				always = no # was original_tag = KOS (tag not in East Showdown)
+				always = no # was original_tag = KUR (tag not in East Showdown)
+				always = no # was original_tag = BLC (tag not in East Showdown)
+				always = no # was original_tag = IMO (tag not in East Showdown)
+				always = no # was original_tag = KLT (tag not in East Showdown)
+				always = no # was original_tag = KBK (tag not in East Showdown)
+				always = no # was original_tag = DJI (tag not in East Showdown)
+				original_tag = HAR      
+				always = no # was original_tag = SEN (tag not in East Showdown)
+				always = no # was original_tag = GAM (tag not in East Showdown)
+				always = no # was original_tag = GNB (tag not in East Showdown)
+				always = no # was original_tag = SIE (tag not in East Showdown)
+				always = no # was original_tag = VOL (tag not in East Showdown)
+				always = no # was original_tag = GNA (tag not in East Showdown)
+				always = no # was original_tag = XSM (tag not in East Showdown)
+				always = no # was original_tag = SIK (tag not in East Showdown)
+				always = no # was original_tag = KHM (tag not in East Showdown)
+				always = no # was original_tag = GSM (tag not in East Showdown)
+				always = no # was original_tag = NXM (tag not in East Showdown)
+				always = no # was original_tag = KUM (tag not in East Showdown)
+				always = no # was original_tag = SAB (tag not in East Showdown)
+				always = no # was original_tag = BRN (tag not in East Showdown)
+				always = no # was original_tag = CHM (tag not in East Showdown)
+				always = no # was original_tag = AFG (tag not in East Showdown)
+			}
+		}
+	}
+}
+
+joining_rule_hispanic_only = {
+	type = joining_rules
+	visible = {
+		OR = {
+			always = no # was original_tag = MEX (tag not in East Showdown)
+			always = no # was original_tag = RIG (tag not in East Showdown)
+			always = no # was original_tag = YUC (tag not in East Showdown)
+			always = no # was original_tag = ARG (tag not in East Showdown)
+			always = no # was original_tag = CHL (tag not in East Showdown)
+			always = no # was original_tag = PRU (tag not in East Showdown)
+			always = no # was original_tag = PAR (tag not in East Showdown)
+			always = no # was original_tag = URG (tag not in East Showdown)
+			always = no # was original_tag = BOL (tag not in East Showdown)
+			always = no # was original_tag = ECU (tag not in East Showdown)
+			always = no # was original_tag = COL (tag not in East Showdown)
+			always = no # was original_tag = VEN (tag not in East Showdown)
+			always = no # was original_tag = PAN (tag not in East Showdown)
+			always = no # was original_tag = PUE (tag not in East Showdown)
+			always = no # was original_tag = DOM (tag not in East Showdown)
+			always = no # was original_tag = CUB (tag not in East Showdown)
+			always = no # was original_tag = PAN (tag not in East Showdown)
+			always = no # was original_tag = COS (tag not in East Showdown)
+			always = no # was original_tag = NIC (tag not in East Showdown)
+			always = no # was original_tag = HON (tag not in East Showdown)
+			always = no # was original_tag = ELS (tag not in East Showdown)
+			always = no # was original_tag = EQG (tag not in East Showdown)
+			always = no # was original_tag = SPR (tag not in East Showdown)
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.7
+	}
+	ai_will_do = {
+		base = 0
+	}
+
+	modifier = {
+		war_support_factor = 0.05
+	}
+
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = is_hispanic_country_tt
+			OR = {
+				always = no # was original_tag = MEX (tag not in East Showdown)
+				always = no # was original_tag = RIG (tag not in East Showdown)
+				always = no # was original_tag = YUC (tag not in East Showdown)
+				always = no # was original_tag = ARG (tag not in East Showdown)
+				always = no # was original_tag = CHL (tag not in East Showdown)
+				always = no # was original_tag = PRU (tag not in East Showdown)
+				always = no # was original_tag = PAR (tag not in East Showdown)
+				always = no # was original_tag = URG (tag not in East Showdown)
+				always = no # was original_tag = BOL (tag not in East Showdown)
+				always = no # was original_tag = ECU (tag not in East Showdown)
+				always = no # was original_tag = COL (tag not in East Showdown)
+				always = no # was original_tag = VEN (tag not in East Showdown)
+				always = no # was original_tag = PAN (tag not in East Showdown)
+				always = no # was original_tag = PUE (tag not in East Showdown)
+				always = no # was original_tag = DOM (tag not in East Showdown)
+				always = no # was original_tag = CUB (tag not in East Showdown)
+				always = no # was original_tag = PAN (tag not in East Showdown)
+				always = no # was original_tag = COS (tag not in East Showdown)
+				always = no # was original_tag = NIC (tag not in East Showdown)
+				always = no # was original_tag = HON (tag not in East Showdown)
+				always = no # was original_tag = ELS (tag not in East Showdown)
+				always = no # was original_tag = EQG (tag not in East Showdown)
+				always = no # was original_tag = SPR (tag not in East Showdown)
+			}
+		}
+	}
+}
+
+joining_rule_east_asia_only = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	visible = {
+		OR = {
+			always = no # was original_tag = JAP (tag not in East Showdown)
+			always = no # was original_tag = KOR (tag not in East Showdown)
+			always = no # was original_tag = KUM (tag not in East Showdown)
+			original_tag = MON
+			always = no # was original_tag = TAN (tag not in East Showdown)
+			always = no # was original_tag = TIB (tag not in East Showdown)
+			always = no # was original_tag = FOR (tag not in East Showdown)
+			always = no # was original_tag = OKN (tag not in East Showdown)
+			always = no # was original_tag = EZO (tag not in East Showdown)
+			always = no # was original_tag = ANU (tag not in East Showdown)
+			WTT_is_chinese_country = yes 
+		}
+	}
+	can_remove = {
+		faction_manifest_fulfillment > 0.95	
+	}
+	trigger = {
+		custom_trigger_tooltip = {
+			tooltip = is_east_asian_country_tt
+			OR = {
+				always = no # was original_tag = JAP (tag not in East Showdown)
+				always = no # was original_tag = KOR (tag not in East Showdown)
+				always = no # was original_tag = KUM (tag not in East Showdown)
+				original_tag = MON
+				always = no # was original_tag = TAN (tag not in East Showdown)
+				always = no # was original_tag = TIB (tag not in East Showdown)
+				always = no # was original_tag = FOR (tag not in East Showdown)
+				always = no # was original_tag = OKN (tag not in East Showdown)
+				always = no # was original_tag = EZO (tag not in East Showdown)
+				always = no # was original_tag = ANU (tag not in East Showdown)
+				WTT_is_chinese_country = yes 
+			}
+		}
+	}
+}
+
+joining_rule_asia_pacific_ocenania_only = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	visible = {
+		OR = {
+			capital_scope = { is_on_continent = asia }
+			capital_scope = { is_on_continent = australia }
+		}
+	}
+	
+	trigger = {
+		OR = {
+			capital_scope = { is_on_continent = asia }
+			capital_scope = { is_on_continent = australia }
+		}
+	}
+}
+
+joining_rule_asia_only = {
+	type = joining_rules
+	ai_will_do = {
+		base = 0
+	}
+	visible = {
+		capital_scope = { is_on_continent = asia }
+			
+	}
+	
+	trigger = {
+		capital_scope = { is_on_continent = asia }
+	}
+}

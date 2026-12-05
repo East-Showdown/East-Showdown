@@ -541,6 +541,16 @@ add_named_threat = {
 	name = UKR_crisis
 }
 
+# Umka receives a commander role on startup only if ES_CATS_ON is selected.
+recruit_character = umka
+
+# Characters unlocked by dated history, events, or decisions.
+recruit_character = igor_terekhov
+recruit_character = vitaly_kim
+recruit_character = rinat_akhmetov
+recruit_character = andriy_biletsky
+recruit_character = denys_prokopenko
+
 #Politicians
 recruit_character = volodymir_zelenskyy
 recruit_character = UKR_viktor_medvedchuk
@@ -1630,7 +1640,7 @@ add_equipment_production = {
 }
 add_equipment_production = {
 	equipment = { 
-		type = amv_equipment
+		type = amv_equipment_0 # was the archetype amv_equipment
 	}
 	requested_factories = 3
 }
@@ -2304,72 +2314,137 @@ add_equipment_production = {
 	}
 	
 	# Стройка зданий
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
-			free_building_slots = { building = electronic_factory size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = electronic_factory  level = 1  instant_build = yes }
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } free_building_slots = { building = electronic_factory size > 1 } } } }
+		add_offsite_building = { type = electronic_factory level = 1 }
+		add_offsite_building = { type = industrial_complex level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } free_building_slots = { building = electronic_factory size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+				free_building_slots = { building = electronic_factory size > 1 }
+			}
+			add_building_construction = {  type = electronic_factory  level = 1  instant_build = yes }
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 2  include_locked = yes }
-		}
-		add_building_construction = {  type = industrial_complex  level = 2  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 1  include_locked = yes }
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
-		add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 2 } } } }
+		add_offsite_building = { type = industrial_complex level = 2 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 2 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 2 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 2  instant_build = yes }
 		}
-		add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 2  include_locked = yes }
-		}
-		add_building_construction = {  type = arms_factory  level = 2  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = ammunition_plant size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = ammunition_plant  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = ammunition_silo size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
+		add_offsite_building = { type = arms_factory level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 1 }
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+			add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = ammunition_silo  level = 1  instant_build = yes }
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } } }
+		add_offsite_building = { type = arms_factory level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 1 }
+			}
+			add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 2 } } } }
+		add_offsite_building = { type = arms_factory level = 2 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 2 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 2 }
+			}
+			add_building_construction = {  type = arms_factory  level = 2  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_plant size > 1 } } } }
+		add_offsite_building = { type = ammunition_plant level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_plant size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = ammunition_plant size > 1 }
+			}
+			add_building_construction = {  type = ammunition_plant  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_silo size > 1 } } } }
+		add_offsite_building = { type = ammunition_silo level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_silo size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = ammunition_silo size > 1 }
+			}
+			add_building_construction = {  type = ammunition_silo  level = 1  instant_build = yes }
+		}
 	}
 	
 	# Убираем техники со складов
@@ -2650,9 +2725,9 @@ add_equipment_production = {
 		slot = political_advisor
 	}
 	activate_advisor = UKR_vasily_malyuk_sbu
-	recruit_character = igor_terekhov
-	recruit_character = vitaly_kim
-	recruit_character = rinat_akhmetov
+	set_country_flag = UKR_igor_terekhov_available
+	set_country_flag = UKR_vitaly_kim_available
+	set_country_flag = UKR_rinat_akhmetov_available
 
 	activate_advisor = UKR_vitaly_kim
 	activate_advisor = UKR_oleg_gulak
@@ -2686,11 +2761,6 @@ add_equipment_production = {
 		gregory_galagan = { remove_unit_leader_role = yes }
 	}
 
-	if = {
-		limit = { has_character = denys_prokopenko }
-		denys_prokopenko = { remove_unit_leader_role = yes }
-	}
-
 	anatoliy_bargilevich = {
 		remove_unit_leader_trait = infantry_officer
 	}
@@ -2718,28 +2788,13 @@ add_equipment_production = {
 		sub_doctrine = basic_special_forces_expertise
 	}
 	
-	set_division_template_lock = {
-		division_template = "Zahin tsentru spetsialnoho pryznachennya NHU «Omega»"
-		is_locked = no
-	}
-	set_division_template_lock = {
-		division_template = "Batal'yon spetsial'noho pryznachennya"
-		is_locked = no
-	}
-	set_division_template_lock = {
-		division_template = "Batalion Academi"
-		is_locked = no
-	}
+	# template unlocks moved to history/units/UKR_2022_09_05.txt instant_effect (templates are created there)
 	
 	#Остальное
 	
 	set_province_name = {
 		id = 12188
 		name = VICTORY_POINTS_12188_SALTOV
-	}
-	add_offsite_building = {
-		type = industrial_complex
-		level = -1
 	}
 				
 	upgrade_intelligence_agency = upgrade_passive_defense
@@ -2966,118 +3021,227 @@ add_equipment_production = {
 			scope = UKR
 		}
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
-			free_building_slots = { building = electronic_factory size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = electronic_factory  level = 1  instant_build = yes }
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } free_building_slots = { building = electronic_factory size > 1 } } } }
+		add_offsite_building = { type = electronic_factory level = 1 }
+		add_offsite_building = { type = industrial_complex level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } free_building_slots = { building = electronic_factory size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+				free_building_slots = { building = electronic_factory size > 1 }
+			}
+			add_building_construction = {  type = electronic_factory  level = 1  instant_build = yes }
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 2  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = industrial_complex  level = 2  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 1  include_locked = yes }
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
-		add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 2 } } } }
+		add_offsite_building = { type = industrial_complex level = 2 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 2  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 2 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 2 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 2  instant_build = yes }
 		}
-		add_building_construction = {  type = arms_factory  level = 2  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = ammunition_plant size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = ammunition_plant  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = ammunition_silo size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = ammunition_silo  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
-			free_building_slots = { building = electronic_factory size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = electronic_factory  level = 1  instant_build = yes }
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
+		add_offsite_building = { type = arms_factory level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 1  include_locked = yes }
-			free_building_slots = { building = industrial_complex size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 1 }
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+			add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
-		add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 1  include_locked = yes }
-		}
-		add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } } }
+		add_offsite_building = { type = arms_factory level = 1 }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 1  include_locked = yes }
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 1 }
+			}
+			add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
 		}
-		add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
 	}
-	random_core_state = {
-		limit = { 
-			is_owned_by = UKR  
-			free_building_slots = { building = arms_factory size > 2  include_locked = yes }
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 2 } } } }
+		add_offsite_building = { type = arms_factory level = 2 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 2 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 2 }
+			}
+			add_building_construction = {  type = arms_factory  level = 2  instant_build = yes }
 		}
-		add_building_construction = {  type = arms_factory  level = 2  instant_build = yes }
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_plant size > 1 } } } }
+		add_offsite_building = { type = ammunition_plant level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_plant size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = ammunition_plant size > 1 }
+			}
+			add_building_construction = {  type = ammunition_plant  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_silo size > 1 } } } }
+		add_offsite_building = { type = ammunition_silo level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = ammunition_silo size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = ammunition_silo size > 1 }
+			}
+			add_building_construction = {  type = ammunition_silo  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } free_building_slots = { building = electronic_factory size > 1 } } } }
+		add_offsite_building = { type = electronic_factory level = 1 }
+		add_offsite_building = { type = industrial_complex level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = industrial_complex size > 1 } free_building_slots = { building = electronic_factory size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = industrial_complex size > 1 }
+				free_building_slots = { building = electronic_factory size > 1 }
+			}
+			add_building_construction = {  type = electronic_factory  level = 1  instant_build = yes }
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } free_building_slots = { building = industrial_complex size > 1 } } } }
+		add_offsite_building = { type = industrial_complex level = 1 }
+		add_offsite_building = { type = arms_factory level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } free_building_slots = { building = industrial_complex size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 1 }
+				free_building_slots = { building = industrial_complex size > 1 }
+			}
+			add_building_construction = {  type = industrial_complex  level = 1  instant_build = yes }
+			add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } } }
+		add_offsite_building = { type = arms_factory level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 1 }
+			}
+			add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } } }
+		add_offsite_building = { type = arms_factory level = 1 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 1 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 1 }
+			}
+			add_building_construction = {  type = arms_factory  level = 1  instant_build = yes }
+		}
+	}
+	if = {	# ES 1.20.1: no core state with unlocked slots -> build off-site
+		limit = { NOT = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 2 } } } }
+		add_offsite_building = { type = arms_factory level = 2 }
+	}
+	if = {	# ES 1.20.1: pick only states with unlocked slots
+		limit = { any_core_state = { is_owned_by = UKR free_building_slots = { building = arms_factory size > 2 } } }
+		random_core_state = {
+			limit = { 
+				is_owned_by = UKR  
+				free_building_slots = { building = arms_factory size > 2 }
+			}
+			add_building_construction = {  type = arms_factory  level = 2  instant_build = yes }
+		}
 	}
 	
 	#Убираем техники со складов
@@ -3430,6 +3594,7 @@ add_equipment_production = {
 		NTO_IFV_UKR = 1
 		NTO_TANK_UKR = 1
 		assault_infantry = 1
+		infantry_weapons_ak74m = 1 # 47th brigade (Mahura) units in UKR_2023_06_01_land use AK-74M
 	}
 
 	#Динамические идеи и числовые значения

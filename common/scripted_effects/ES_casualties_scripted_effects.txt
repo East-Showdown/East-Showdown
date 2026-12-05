@@ -27,6 +27,7 @@
 calculate_prisoners_of_war_captured_by_UKR = {
 	# Счётчик потерь для текущей страны от UKR за прошедшую неделю
 	set_variable = { casualties_temp_sum = 0 }
+	if = { limit = { NOT = { has_variable = next_casualties_k_by_UKR } } set_variable = { next_casualties_k_by_UKR = 0 } } # for saves started before init_wounded_system set it
 
 	while_loop_effect = { # Вычисляем, сколько тысяч человек было потеряно за неделю
 		limit = {
@@ -74,6 +75,7 @@ calculate_prisoners_of_war_captured_by_UKR = {
 
 calculate_prisoners_of_war_captured_by_RUS = {
 	set_variable = { casualties_temp_sum = 0 }
+	if = { limit = { NOT = { has_variable = next_casualties_k_by_RUS } } set_variable = { next_casualties_k_by_RUS = 0 } } # for saves started before init_wounded_system set it
 
 	while_loop_effect = {
 		limit = {
@@ -283,6 +285,10 @@ init_wounded_system = {
 	set_variable = { medium_wounded_recovery_weeks = 3 }		# Срок лечения средних ранений (недели)
 	set_variable = { heavy_wounded_recovery_weeks = 11 }		# Срок лечения тяжелых ранений (недели)
 	set_variable = { extremely_wounded_recovery_weeks = 11 }	# Срок лечения очень тяжелых ранений (недели)
+
+	# Счётчики тысяч потерь, уже переведённых в пленных (сравниваются в casualties_inflicted_by)
+	set_variable = { next_casualties_k_by_UKR = 0 }
+	set_variable = { next_casualties_k_by_RUS = 0 }
 }
 
 calculate_healed_wounded = {
