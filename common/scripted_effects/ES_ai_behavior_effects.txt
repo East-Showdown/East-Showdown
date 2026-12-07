@@ -182,16 +182,33 @@ ES_ai_weekly_autoplan_ammunition = {
 					AND = { original_tag = UKR has_war_with = RUS }
 				}
 			}
+			# Weekly AI ammunition by difficulty (RUS / UKR, thousands): Normal 50/25, Hard 200/100, Very Hard 500/250; Very Easy and Easy: none
 			hidden_effect = {
 				if = {
-					limit = { original_tag = UKR }
-					add_to_variable = { ammunition_value_k = 250 }
+					limit = { difficulty > 3 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 500 }
+				}
+				else_if = {
+					limit = { difficulty > 2 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 200 }
+				}
+				else_if = {
+					limit = { difficulty > 1 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 50 }
 				}
 				else = {
-					add_to_variable = { ammunition_value_k = 500 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 0 }
 				}
-				ammunition_calculate_storage = yes
-				ammunition_update_display = yes
+				if = {
+					limit = { original_tag = UKR }
+					divide_temp_variable = { es_ai_weekly_ammo_k = 2 }
+				}
+				if = {
+					limit = { check_variable = { es_ai_weekly_ammo_k > 0 } }
+					add_to_variable = { ammunition_value_k = es_ai_weekly_ammo_k }
+					ammunition_calculate_storage = yes
+					ammunition_update_display = yes
+				}
 			}
 		}
 	}
