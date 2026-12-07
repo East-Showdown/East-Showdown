@@ -4,24 +4,6 @@
 # Autoplans and campaign stages
 # ============================================================================
 
-ES_UKR_initialize_ai_autoplan = {
-	if = {
-		limit = {
-			is_ai = yes
-			ES_is_september_2022_start = yes
-			date < 2022.09.07
-			NOT = { has_country_flag = UKR_ai_autumn_bookmark_initialized }
-			NOT = { has_idea = UKR_autumn_storm_spirit }
-			NOT = { has_idea = UKR_autumn_storm_spirit_ai }
-		}
-		set_country_flag = UKR_ai_autumn_bookmark_initialized
-		add_timed_idea = {
-			idea = UKR_autumn_storm_spirit_ai
-			days = 90
-		}
-	}
-}
-
 ES_RUS_update_ai_autoplan = {
 	ES_update_ai_preferred_equipment = yes
 	ES_RUS_update_summer_aifc_stages = yes
@@ -113,6 +95,20 @@ ES_UKR_update_ai_autoplan = {
 				}
 			}
 			set_country_flag = ES_UKR_summer_2023_aifc_priorities_finished
+		}
+	}
+	# Remove duplicate spirits from older saves without restarting the remaining timer.
+	if = {
+		limit = {
+			has_idea = UKR_autumn_storm_spirit
+			has_idea = UKR_autumn_storm_spirit_ai
+		}
+		if = {
+			limit = { is_ai = yes }
+			remove_ideas = UKR_autumn_storm_spirit
+		}
+		else = {
+			remove_ideas = UKR_autumn_storm_spirit_ai
 		}
 	}
 	if = {
