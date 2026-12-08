@@ -4,24 +4,6 @@
 # Autoplans and campaign stages
 # ============================================================================
 
-ES_UKR_initialize_ai_autoplan = {
-	if = {
-		limit = {
-			is_ai = yes
-			ES_is_september_2022_start = yes
-			date < 2022.09.07
-			NOT = { has_country_flag = UKR_ai_autumn_bookmark_initialized }
-			NOT = { has_idea = UKR_autumn_storm_spirit }
-			NOT = { has_idea = UKR_autumn_storm_spirit_ai }
-		}
-		set_country_flag = UKR_ai_autumn_bookmark_initialized
-		add_timed_idea = {
-			idea = UKR_autumn_storm_spirit_ai
-			days = 90
-		}
-	}
-}
-
 ES_RUS_update_ai_autoplan = {
 	ES_update_ai_preferred_equipment = yes
 	ES_RUS_update_summer_aifc_stages = yes
@@ -115,6 +97,20 @@ ES_UKR_update_ai_autoplan = {
 			set_country_flag = ES_UKR_summer_2023_aifc_priorities_finished
 		}
 	}
+	# Remove duplicate spirits from older saves without restarting the remaining timer.
+	if = {
+		limit = {
+			has_idea = UKR_autumn_storm_spirit
+			has_idea = UKR_autumn_storm_spirit_ai
+		}
+		if = {
+			limit = { is_ai = yes }
+			remove_ideas = UKR_autumn_storm_spirit
+		}
+		else = {
+			remove_ideas = UKR_autumn_storm_spirit_ai
+		}
+	}
 	if = {
 		limit = {
 			is_ai = yes
@@ -186,16 +182,33 @@ ES_ai_weekly_autoplan_ammunition = {
 					AND = { original_tag = UKR has_war_with = RUS }
 				}
 			}
+			# Weekly AI ammunition by difficulty (RUS / UKR, thousands): Normal 50/25, Hard 200/100, Very Hard 500/250; Very Easy and Easy: none
 			hidden_effect = {
 				if = {
-					limit = { original_tag = UKR }
-					add_to_variable = { ammunition_value_k = 250 }
+					limit = { difficulty > 3 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 500 }
+				}
+				else_if = {
+					limit = { difficulty > 2 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 200 }
+				}
+				else_if = {
+					limit = { difficulty > 1 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 50 }
 				}
 				else = {
-					add_to_variable = { ammunition_value_k = 500 }
+					set_temp_variable = { es_ai_weekly_ammo_k = 0 }
 				}
-				ammunition_calculate_storage = yes
-				ammunition_update_display = yes
+				if = {
+					limit = { original_tag = UKR }
+					divide_temp_variable = { es_ai_weekly_ammo_k = 2 }
+				}
+				if = {
+					limit = { check_variable = { es_ai_weekly_ammo_k > 0 } }
+					add_to_variable = { ammunition_value_k = es_ai_weekly_ammo_k }
+					ammunition_calculate_storage = yes
+					ammunition_update_display = yes
+				}
 			}
 		}
 	}
