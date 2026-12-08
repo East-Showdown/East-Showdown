@@ -1,0 +1,182 @@
+# Запрет для ИИ ЛНР, ДНР и ЧВК «Вагнер» выводить войска на границу Беларуси с Украиной
+# и рисовать там планы наступления, пока Беларусь не участвует в войне против Украины.
+# Действует во всех сценариях (до начала войны и во время войны).
+
+ES_allies_no_BLR_UKR_border = {
+	allowed = {
+		OR = {
+			original_tag = LPR
+			original_tag = DPR
+			original_tag = WGN
+		}
+	}
+	enable = {
+		is_ai = yes
+		country_exists = BLR
+		BLR = {
+			NOT = { has_war_with = UKR }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = dont_defend_ally_borders
+		id = BLR
+		value = 10000
+	}
+
+	ai_strategy = {
+		type = area_priority
+		id = belarus
+		value = -10000
+	}
+
+	# Запрещаем запрашивать дивизии на линии фронта со стороны Беларуси
+	ai_strategy = {
+		type = front_unit_request
+		area = belarus
+		value = -10000
+	}
+
+	# Запрещаем запрашивать дивизии против приграничных с Беларусью областей Украины,
+	# пока к ним нет выхода со стороны воюющего с Украиной союзника
+	ai_strategy = {
+		type = front_unit_request
+		state_trigger = {
+			OR = {
+				state = 62
+				state = 63
+				state = 64
+				state = 65
+				state = 67
+				state = 68
+				state = 952
+				state = 953
+			}
+			is_controlled_by = UKR
+			any_neighbor_state = {
+				is_controlled_by = BLR
+			}
+			NOT = {
+				any_neighbor_state = {
+					controller = {
+						has_war_with = UKR
+					}
+				}
+			}
+		}
+		value = -10000
+	}
+
+	# Запрещаем AIFC концентрировать ударные группы на белорусском участке
+	ai_strategy = {
+		type = force_concentration_front_factor
+		area = belarus
+		ratio = 0.0
+		value = -10000
+	}
+	ai_strategy = {
+		type = force_concentration_target_weight
+		area = belarus
+		value = -10000
+	}
+	ai_strategy = {
+		type = force_concentration_front_factor
+		state_trigger = {
+			OR = {
+				state = 62
+				state = 63
+				state = 64
+				state = 65
+				state = 67
+				state = 68
+				state = 952
+				state = 953
+			}
+			is_controlled_by = UKR
+			any_neighbor_state = {
+				is_controlled_by = BLR
+			}
+			NOT = {
+				any_neighbor_state = {
+					controller = {
+						has_war_with = UKR
+					}
+				}
+			}
+		}
+		ratio = 0.0
+		value = -10000
+	}
+	ai_strategy = {
+		type = force_concentration_target_weight
+		state_trigger = {
+			OR = {
+				state = 62
+				state = 63
+				state = 64
+				state = 65
+				state = 67
+				state = 68
+				state = 952
+				state = 953
+			}
+			is_controlled_by = UKR
+			any_neighbor_state = {
+				is_controlled_by = BLR
+			}
+			NOT = {
+				any_neighbor_state = {
+					controller = {
+						has_war_with = UKR
+					}
+				}
+			}
+		}
+		value = -10000
+	}
+
+	# Перекрываем общие front_control (priority = 20000 у ЛНР/ДНР), чтобы не запускались приказы с белорусской границы
+	ai_strategy = {
+		type = front_control
+		tag = UKR
+		area = belarus
+		ordertype = front
+		ratio = 0.5
+		priority = 50000
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = UKR
+		state_trigger = {
+			OR = {
+				state = 62
+				state = 63
+				state = 64
+				state = 65
+				state = 67
+				state = 68
+				state = 952
+				state = 953
+			}
+			is_controlled_by = UKR
+			any_neighbor_state = {
+				is_controlled_by = BLR
+			}
+			NOT = {
+				any_neighbor_state = {
+					controller = {
+						has_war_with = UKR
+					}
+				}
+			}
+		}
+		ordertype = front
+		ratio = 0.5
+		priority = 50000
+		execute_order = no
+		manual_attack = no
+	}
+}
