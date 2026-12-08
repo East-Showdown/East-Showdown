@@ -9,3 +9,132 @@ remove_SMO_information_war_ideas = {
 	remove_ideas = SMO_information_war_idea_7
 	remove_ideas = SMO_information_war_idea_8
 }
+
+# Information war (reworked 2026-12-08)
+#
+# global.iw_balance      -50..+50, + = Russia ahead. Every focus/decision/event/operation pushes it once.
+# global.iw_equilibrium  the middle point the balance drifts back to:
+#                        (RUS.RUS_monthly_increase_var_add - UKR.UKR_monthly_increase_var_add) x 35 / 6, clamped -35..+35.
+#                        One side with its full set (5.5 own points + 0.5 taken from the enemy = 6) and the other with none
+#                        puts the middle point at 85% / 15%; both sides with their full sets = 50% / 50%.
+#                        Those two country variables are the "information points" from focuses, stances and decisions
+#                        (they used to be weekly growth). Equal points on both sides = middle point 0 = no buffs.
+# Decay: every day the balance moves 0.615% of the gap toward the middle point, but at least 0.278 per day,
+#        so from the maximum (50) back to the middle takes ~180 days (bigger gaps move a little faster).
+# Display (loc only): global.rus_information_war_var_sum = 50 + balance, global.ukr_information_war_var_sum = 50 - balance,
+#                      global.iw_eq_rus_display / global.iw_eq_ukr_display = 50 +/- middle point.
+# Tiers (RUS idea, UKR gets 8 - N): <-40 0, <-25 1, <-12.5 2, <-2.5 3, <=2.5 4, <12.5 5, <25 6, <40 7, else 8.
+
+ES_iw_update_equilibrium = {
+	set_temp_variable = { iw_points = RUS.RUS_monthly_increase_var_add }
+	subtract_from_temp_variable = { iw_points = UKR.UKR_monthly_increase_var_add }
+	multiply_temp_variable = { iw_points = 35 }
+	divide_temp_variable = { iw_points = 6 }
+	clamp_temp_variable = { var = iw_points min = -35 max = 35 }
+	set_variable = { global.iw_equilibrium = iw_points }
+	# shown in localisation
+	set_variable = { global.iw_eq_rus_display = iw_points }
+	add_to_variable = { global.iw_eq_rus_display = 50 }
+	set_variable = { global.iw_eq_ukr_display = 50 }
+	subtract_from_variable = { global.iw_eq_ukr_display = iw_points }
+}
+
+ES_iw_daily_update = {
+	ES_iw_update_equilibrium = yes
+
+	# drift toward the middle point and tier ideas only once the information war has started
+	if = {
+		limit = { RUS = { has_completed_focus = RUS_Anti_Ukrainian_media_campaign } }
+		set_temp_variable = { iw_gap = global.iw_equilibrium }
+		subtract_from_temp_variable = { iw_gap = global.iw_balance }
+		set_temp_variable = { iw_step = iw_gap }
+		multiply_temp_variable = { iw_step = 0.0123 }
+		divide_temp_variable = { iw_step = 2 }
+		if = {
+			limit = { check_variable = { iw_gap > 0.278 } }
+			if = { limit = { check_variable = { iw_step < 0.278 } } set_temp_variable = { iw_step = 0.278 } }
+		}
+		else_if = {
+			limit = { check_variable = { iw_gap < -0.278 } }
+			if = { limit = { check_variable = { iw_step > -0.278 } } set_temp_variable = { iw_step = -0.278 } }
+		}
+		else = {
+			set_temp_variable = { iw_step = iw_gap }
+		}
+		add_to_variable = { var = global.iw_balance value = iw_step }
+		clamp_variable = { var = global.iw_balance min = -50 max = 50 }
+
+		ES_iw_update_tier = yes
+	}
+
+	ES_iw_update_display = yes
+}
+
+# Values for localisation and the bar in the info war decision category (interface/countries/RUS_decisions.gui).
+# Bar: 400 px at x = 45, Ukraine fills from the left, 4 px per balance point; markers are 14 px wide (-7 to centre).
+ES_iw_update_display = {
+	set_variable = { global.rus_information_war_var_sum = global.iw_balance }
+	add_to_variable = { global.rus_information_war_var_sum = 50 }
+	set_variable = { global.ukr_information_war_var_sum = 50 }
+	subtract_from_variable = { global.ukr_information_war_var_sum = global.iw_balance }
+
+	set_temp_variable = { iw_share = global.ukr_information_war_var_sum }
+	round_temp_variable = iw_share
+	clamp_temp_variable = { var = iw_share min = 0 max = 100 }
+
+	set_temp_variable = { iw_now_x = global.ukr_information_war_var_sum }
+	multiply_temp_variable = { iw_now_x = 4 }
+	round_temp_variable = iw_now_x
+	add_to_temp_variable = { iw_now_x = 38 }
+
+	set_temp_variable = { iw_mid_x = 50 }
+	subtract_from_temp_variable = { iw_mid_x = global.iw_equilibrium }
+	multiply_temp_variable = { iw_mid_x = 4 }
+	round_temp_variable = iw_mid_x
+	add_to_temp_variable = { iw_mid_x = 38 }
+
+	RUS = {
+		set_variable = { iw_gui_ukr_share = iw_share }
+		set_variable = { iw_gui_now_x = iw_now_x }
+		set_variable = { iw_gui_mid_x = iw_mid_x }
+	}
+	UKR = {
+		set_variable = { iw_gui_ukr_share = iw_share }
+		set_variable = { iw_gui_now_x = iw_now_x }
+		set_variable = { iw_gui_mid_x = iw_mid_x }
+	}
+}
+
+ES_iw_update_tier = {
+	if = { limit = { check_variable = { global.iw_balance < -40 } } set_temp_variable = { iw_new_tier = 0 } }
+	else_if = { limit = { check_variable = { global.iw_balance < -25 } } set_temp_variable = { iw_new_tier = 1 } }
+	else_if = { limit = { check_variable = { global.iw_balance < -12.5 } } set_temp_variable = { iw_new_tier = 2 } }
+	else_if = { limit = { check_variable = { global.iw_balance < -2.5 } } set_temp_variable = { iw_new_tier = 3 } }
+	else_if = { limit = { NOT = { check_variable = { global.iw_balance > 2.5 } } } set_temp_variable = { iw_new_tier = 4 } }
+	else_if = { limit = { check_variable = { global.iw_balance < 12.5 } } set_temp_variable = { iw_new_tier = 5 } }
+	else_if = { limit = { check_variable = { global.iw_balance < 25 } } set_temp_variable = { iw_new_tier = 6 } }
+	else_if = { limit = { check_variable = { global.iw_balance < 40 } } set_temp_variable = { iw_new_tier = 7 } }
+	else = { set_temp_variable = { iw_new_tier = 8 } }
+
+	if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = global.iw_tier }
+				NOT = { check_variable = { global.iw_tier = iw_new_tier } }
+			}
+		}
+		log = "[GetDateText]: info war tier [?iw_new_tier] (balance [?global.iw_balance|2], middle point [?global.iw_equilibrium|2])"
+		set_variable = { global.iw_tier = iw_new_tier }
+		RUS = { remove_SMO_information_war_ideas = yes }
+		UKR = { remove_SMO_information_war_ideas = yes }
+		if = { limit = { check_variable = { global.iw_tier = 0 } } RUS = { add_ideas = SMO_information_war_idea_0 } UKR = { add_ideas = SMO_information_war_idea_8 } }
+		else_if = { limit = { check_variable = { global.iw_tier = 1 } } RUS = { add_ideas = SMO_information_war_idea_1 } UKR = { add_ideas = SMO_information_war_idea_7 } }
+		else_if = { limit = { check_variable = { global.iw_tier = 2 } } RUS = { add_ideas = SMO_information_war_idea_2 } UKR = { add_ideas = SMO_information_war_idea_6 } }
+		else_if = { limit = { check_variable = { global.iw_tier = 3 } } RUS = { add_ideas = SMO_information_war_idea_3 } UKR = { add_ideas = SMO_information_war_idea_5 } }
+		else_if = { limit = { check_variable = { global.iw_tier = 4 } } RUS = { add_ideas = SMO_information_war_idea_4 } UKR = { add_ideas = SMO_information_war_idea_4 } }
+		else_if = { limit = { check_variable = { global.iw_tier = 5 } } RUS = { add_ideas = SMO_information_war_idea_5 } UKR = { add_ideas = SMO_information_war_idea_3 } }
+		else_if = { limit = { check_variable = { global.iw_tier = 6 } } RUS = { add_ideas = SMO_information_war_idea_6 } UKR = { add_ideas = SMO_information_war_idea_2 } }
+		else_if = { limit = { check_variable = { global.iw_tier = 7 } } RUS = { add_ideas = SMO_information_war_idea_7 } UKR = { add_ideas = SMO_information_war_idea_1 } }
+		else = { RUS = { add_ideas = SMO_information_war_idea_8 } UKR = { add_ideas = SMO_information_war_idea_0 } }
+	}
+}
