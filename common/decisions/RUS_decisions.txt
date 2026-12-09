@@ -4870,7 +4870,7 @@ RUS_information_war = {
 					limit = {
 						has_country_flag = RUS_psychological_operation
 					}
-					add_to_variable = { var = RUS_monthly_increase_var_add value = -1.5 }
+					add_to_variable = { var = RUS_monthly_increase_var_add value = -2 }
 					UKR = {
 						remove_dynamic_modifier = { modifier = RUS_propaganda_debuff }
 					}
@@ -4879,7 +4879,7 @@ RUS_information_war = {
 					limit = {
 						has_country_flag = RUS_internal_support
 					}
-					add_to_variable = { var = RUS_monthly_increase_var_add value = 1.5 }
+					add_to_variable = { var = RUS_monthly_increase_var_add value = 0 }
 				}
 				if = {
 					limit = {
@@ -4905,7 +4905,14 @@ RUS_information_war = {
 		}	
 	}
 	RUS_psychological_operation_bet = {
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# AI takes Psychological Operations once and keeps it.
+			modifier = {
+				factor = 0
+				has_country_flag = RUS_psychological_operation
+			}
+		}
 		icon = RUS_discrediting_Ukraine
 		fire_only_once = no
 		cost = 40
@@ -4927,7 +4934,7 @@ RUS_information_war = {
 					limit = {
 						has_country_flag = RUS_internal_support
 					}
-					add_to_variable = { var = RUS_monthly_increase_var_add value = 1.5 }
+					add_to_variable = { var = RUS_monthly_increase_var_add value = 0 }
 				}
 				if = {
 					limit = {
@@ -4946,7 +4953,7 @@ RUS_information_war = {
 				clear_variable = RUS_inf_war_making_bet_weekly_manpower
 				clear_variable = RUS_inf_war_making_bet_training_time_army_factor
 				clear_variable = RUS_inf_war_making_bet_command_power_gain_mult
-				add_to_variable = { var = RUS_monthly_increase_var_add value = 1.5 }
+				add_to_variable = { var = RUS_monthly_increase_var_add value = 2 }
 				UKR = { 
 					add_dynamic_modifier = { modifier = RUS_propaganda_debuff }
 					set_variable = { var = RUS_propaganda_debuff_political_power_factor value = -0.1 }
@@ -4977,7 +4984,7 @@ RUS_information_war = {
 					limit = {
 						has_country_flag = RUS_psychological_operation
 					}
-					add_to_variable = { var = RUS_monthly_increase_var_add value = -1.5 }
+					add_to_variable = { var = RUS_monthly_increase_var_add value = -2 }
 					UKR = {
 						remove_dynamic_modifier = { modifier = RUS_propaganda_debuff }
 					}
@@ -5001,7 +5008,7 @@ RUS_information_war = {
 				clear_variable = RUS_inf_war_making_bet_command_power_gain_mult
 				add_to_variable = { var = RUS_inf_war_making_bet_political_power_factor value = 0.1 }
 				add_to_variable = { var = RUS_inf_war_making_bet_stability_factor value = 0.05 }
-				add_to_variable = { var = RUS_monthly_increase_var_add value = -1.5 }
+				add_to_variable = { var = RUS_monthly_increase_var_add value = 0 }
 			}
 		}	
 	}
@@ -5028,7 +5035,7 @@ RUS_information_war = {
 					limit = {
 						has_country_flag = RUS_psychological_operation
 					}
-					add_to_variable = { var = RUS_monthly_increase_var_add value = -1.5 }
+					add_to_variable = { var = RUS_monthly_increase_var_add value = -2 }
 					UKR = {
 						remove_dynamic_modifier = { modifier = RUS_propaganda_debuff }
 					}
@@ -5037,7 +5044,7 @@ RUS_information_war = {
 					limit = {
 						has_country_flag = RUS_internal_support
 					}
-					add_to_variable = { var = RUS_monthly_increase_var_add value = 1.5 }
+					add_to_variable = { var = RUS_monthly_increase_var_add value = 0 }
 				}
 			    clr_country_flag = RUS_military_personnel
 				clr_country_flag = RUS_internal_support
@@ -5061,10 +5068,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 20
-		cost = 25
+		cost = 16
+		days_remove = 60
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5076,18 +5090,12 @@ RUS_information_war = {
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_discrediting_government_Ukraine"
-			add_to_variable = {	
-				var = global.ukr_information_war_var_sum
-				value = -2
-				tooltip = IW_2_ukr_minus_var_add_tt
-			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_discrediting_government_Ukraine"
+			add_to_variable = { var = global.iw_balance value = 1.6 tooltip = IW_1_6_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 2
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5095,10 +5103,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 31
-		cost = 30
+		cost = 16
+		days_remove = 60
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5110,11 +5125,10 @@ RUS_information_war = {
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_discrediting_AFU"
-			add_to_variable = {	
-				var = global.ukr_information_war_var_sum
-				value = -2
-				tooltip = IW_2_ukr_minus_var_add_tt
-			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_discrediting_AFU"
+			add_to_variable = { var = global.iw_balance value = 1.6 tooltip = IW_1_6_var_add_tt }
 			UKR = {
 			    add_command_power = -10
 			}
@@ -5133,12 +5147,7 @@ RUS_information_war = {
 				    	2 = { country_event = { id = re_event_r.6 days = 6 } }
 	                }
 				}
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 2
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5146,11 +5155,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 15
-		days_remove = 2
-		cost = 30
+		days_remove = 80
+		cost = 24
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5162,18 +5177,9 @@ RUS_information_war = {
 
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_manipulation_facts"
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3
-				tooltip = IW_3_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 2.4 tooltip = IW_2_4_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -3
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5181,11 +5187,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 15
-		days_remove = 10
-		cost = 30
+		days_remove = 120
+		cost = 36
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5197,21 +5209,12 @@ RUS_information_war = {
 
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_infiltration_media"
-			add_to_variable = {	
-				var = global.ukr_information_war_var_sum
-				value = -5
-				tooltip = IW_5_ukr_minus_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 4 tooltip = IW_4_var_add_tt }
 			UKR = {
 			    add_political_power = -20
 			}
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 5
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5219,10 +5222,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 10
 		cost = 20
+		days_remove = 70
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5235,18 +5245,12 @@ RUS_information_war = {
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_Fight_Fakes"
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 2.5
-				tooltip = IW_2_5_var_add_tt
-			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_Fight_Fakes"
+			add_to_variable = { var = global.iw_balance value = 2 tooltip = IW_2_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -2.5
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5254,10 +5258,16 @@ RUS_information_war = {
 		icon = GFX_RUS_IPSO
 
 		fire_only_once = yes
-		days_remove = 1
-		cost = 5
+		cost = 45
 
-		ai_will_do = { factor = 100 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5275,13 +5285,9 @@ RUS_information_war = {
 			}
 		}
 
-		remove_effect = {
+		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_hacker_attacks_BSMO"
-			add_to_variable = {	
-				var = global.ukr_information_war_var_sum
-				value = -5
-				tooltip = IW_5_ukr_minus_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 5 tooltip = IW_5_ukr_minus_var_add_tt }
 			effect_tooltip = {
 				UKR = {
 					country_event = {
@@ -5293,12 +5299,7 @@ RUS_information_war = {
 			increase_escalation_by_1 = yes
 			hidden_effect = {
 				set_country_flag = UKR_VZLOM_ANUSA
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 5
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5306,10 +5307,16 @@ RUS_information_war = {
 		icon = RUS_FSB
 
 		fire_only_once = yes
-		days_remove = 1
-		cost = 10
+		cost = 30
 
-		ai_will_do = { factor = 100 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5327,13 +5334,9 @@ RUS_information_war = {
 			}
 		}
 
-		remove_effect = {
+		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_shelling_border"
-			add_to_variable = {	
-				var = global.ukr_information_war_var_sum
-				value = -3
-				tooltip = IW_3_ukr_minus_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3 tooltip = IW_3_ukr_minus_var_add_tt }
 			UKR = {
 			    add_political_power = -20
 				add_stability = -0.015
@@ -5344,12 +5347,7 @@ RUS_information_war = {
 			}
 			increase_escalation_by_2_5 = yes
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 3
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5357,10 +5355,16 @@ RUS_information_war = {
 		icon = RUS_FSB
 
 		fire_only_once = yes
-		days_remove = 2
-		cost = 10
+		cost = 45
 
-		ai_will_do = { factor = 100 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5378,13 +5382,9 @@ RUS_information_war = {
 			}
 		}
 
-		remove_effect = {
+		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_DRG"
-			add_to_variable = {	
-				var = global.ukr_information_war_var_sum
-				value = -5
-				tooltip = IW_5_ukr_minus_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 5 tooltip = IW_5_ukr_minus_var_add_tt }
 			UKR = {
 			    add_political_power = -30
 				add_stability = -0.02
@@ -5395,12 +5395,7 @@ RUS_information_war = {
 			}
 			increase_escalation_by_2_5 = yes
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 5
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5408,10 +5403,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 60
-		cost = 90
+		cost = 36
+		days_remove = 120
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		visible = {
 			original_tag = RUS
@@ -5428,19 +5430,13 @@ RUS_information_war = {
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_biological_laboratories"
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 5
-				tooltip = IW_5_var_add_tt
-			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_biological_laboratories"
+			add_to_variable = { var = global.iw_balance value = 4 tooltip = IW_4_var_add_tt }
 			increase_escalation_by_1 = yes
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -5
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}	
 	}
@@ -5448,9 +5444,16 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = yes
-		cost = 50
+		cost = 35
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		visible = {
 			original_tag = RUS
@@ -5468,28 +5471,26 @@ RUS_information_war = {
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_preemptive_strike"
 		    add_war_support = 0.03
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 4
-				tooltip = IW_4_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 4 tooltip = IW_4_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -4
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}	
 	}
 	RUS_address_the_united_nations = {
 		icon = RUS_discrediting_Ukraine
 
-		cost = 85
-		days_re_enable = 50
+		cost = 36
+		days_remove = 120
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5506,19 +5507,13 @@ RUS_information_war = {
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_address_the_united_nations"
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_address_the_united_nations"
 			add_stability = 0.05
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 5
-				tooltip = IW_5_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 4 tooltip = IW_4_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -5
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 		}
 	}
@@ -5526,9 +5521,16 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = yes
-		cost = 30
+		cost = 35
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		visible = {
 	       original_tag = RUS
@@ -5548,18 +5550,9 @@ RUS_information_war = {
 			    id = rus.120
 				days = 0
 			}
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 4
-				tooltip = IW_4_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 4 tooltip = IW_4_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -4
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 				random_list = {
 			        70 = { }
 			        15 = { country_event = { id = re_event_r.7 days = 3 } }
@@ -5572,10 +5565,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 60
-		cost = 100
+		cost = 36
+		days_remove = 120
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5589,27 +5589,12 @@ RUS_information_war = {
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_Ukraine_crimes_international_level"
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 5
-				tooltip = IW_5_var_add_tt
-			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_Ukraine_crimes_international_level"
+			add_to_variable = { var = global.iw_balance value = 4 tooltip = IW_4_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -5
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
-				if = {
-					limit = {
-						check_variable = { global.ukr_information_war_var_sum < 0 }
-					}
-					set_variable = {	
-						var = global.ukr_information_war_var_sum
-						value = 0
-					}
-				}
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 			increase_escalation_by_1 = yes
 		}
@@ -5620,7 +5605,14 @@ RUS_information_war = {
 		cost = 90
 		fire_only_once = yes
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		visible = {
 	       original_tag = RUS
@@ -5640,32 +5632,29 @@ RUS_information_war = {
 				set_country_flag = RUS_dknn
 			}
 			add_war_support = 0.05
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3
-				tooltip = IW_3_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3 tooltip = IW_3_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -3
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 				add_to_variable = { var = RUS_monthly_increase_var_add value = 1 }
 			}
-			custom_effect_tooltip = IW_1_var_add_EM_tt
+			custom_effect_tooltip = IW_points_1_tt
 		}	
 	}
 	RUS_Throw_fakes_AFU = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 30
-		days_remove = 4
-		cost = 70
+		days_remove = 100
+		cost = 28
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5679,18 +5668,9 @@ RUS_information_war = {
 
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_Throw_fakes_AFU"
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 4
-				tooltip = IW_4_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3.2 tooltip = IW_3_2_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.ukr_information_war_var_sum
-					value = -4
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 				random_list = {
 			    	90 = { }
 			    	5 = { country_event = { id = re_event_r.8 days = 2 } }
@@ -5707,10 +5687,17 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = no
-		days_re_enable = 35
-		cost = 100
+		cost = 24
+		days_remove = 80
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		available = {
 			original_tag = RUS
@@ -5724,56 +5711,15 @@ RUS_information_war = {
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_minor_information_provocation"
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_minor_information_provocation"
 			random_list = {
 			    25 = { country_event = { id = re_event_r.8 days = 3 } }
 				25 = { country_event = { id = re_event_r.7 days = 3 } }
 				25 = { country_event = { id = re_event_r.2 days = 3 } }
 				25 = { country_event = { id = re_event_r.6 days = 3 } }
 	        }
-		}
-	}
-	RUS_monthly_increase_information_influence = {
-		activation = {
-		    OR = {
-				check_variable = { RUS_monthly_increase_var_add > 0 }
-				check_variable = { RUS_monthly_increase_var_add < 0 }
-			}
-		}
-		available = {
-			check_variable = { RUS_monthly_increase_var_add = 0 }
-		}
-		icon = RUS_discrediting_Ukraine
-		fire_only_once = no
-		days_mission_timeout = 7
-		timeout_effect = {
-			log = "[GetDateText]: [Root.GetName]: Decision RUS_monthly_increase_information_influence"
-		    add_to_variable = {
-				var = global.rus_information_war_var_sum
-				value = RUS_monthly_increase_var_add
-				tooltip = IW_monthly_increase_var_rus_add_tt
-			}
-			hidden_effect = {
-			    subtract_from_variable = {
-					var = global.ukr_information_war_var_sum
-					value = RUS_monthly_increase_var_add
-				}
-				if = {
-					limit = {
-						has_country_flag = RUS_psychological_operation
-					}
-					add_to_variable = {	
-						var = global.rus_information_war_var_sum
-						value = 1.5
-					}
-					add_to_variable = {	
-						var = global.ukr_information_war_var_sum
-						value = -1.5
-					}
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
-				activate_mission = RUS_monthly_increase_information_influence
-			}
 		}
 	}
 	RUS_oleg_gazmanov_concert_in_kyiv = {
@@ -5822,26 +5768,24 @@ RUS_information_war = {
 		icon = RUS_discrediting_Ukraine
 
 		fire_only_once = yes
-		cost = 25
+		cost = 20
 
-		ai_will_do = { factor = 0 }
+		ai_will_do = {
+			factor = 10000
+			# Stop at the top information war tier (SMO_information_war_idea_8 = our side holds the maximum bonus).
+			modifier = {
+				factor = 0
+				has_idea = SMO_information_war_idea_8
+			}
+		}
 
 		visible = { original_tag = RUS has_completed_focus = RUS_SMO has_global_flag = ukr_kicks_opfl NOT = { check_variable = { global.SCENARIO_SELECTED > 2 } } }
 
 		complete_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_kicks_opfl_ukr"
-			add_to_variable = {	
-				var = global.ukr_information_war_var_sum
-				value = -2
-				tooltip = IW_2_ukr_minus_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 2 tooltip = IW_2_ukr_minus_var_add_tt }
 			hidden_effect = {
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 2
-				}
-				clamp_variable = { var = global.ukr_information_war_var_sum  min = 0 max = 100 }
-				clamp_variable = { var = global.rus_information_war_var_sum  min = 0 max = 100 }
+				clamp_variable = { var = global.iw_balance min = -50 max = 50 }
 			}
 			clr_global_flag = ukr_kicks_opfl
 		}
@@ -23939,7 +23883,7 @@ RUS_real_man_business_categories = {
 			hidden_effect = { clear_variable = RUS_34_Guards_Artillery_reserved_manpower }
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_34_Guards_Artillery"
 			custom_effect_tooltip = 34_Guards_Artillery_tt
-			hidden_effect = {  load_oob =  RUS_34_Guards_Artillery }
+			hidden_effect = {  load_oob =  RUS_34_guards_artillery }
 			custom_effect_tooltip = RUS_no_add_eq
 		}
 	}
@@ -27319,11 +27263,7 @@ RUS_smo_polit = {
 					RUS_kt_initialize = yes
 				}
 			}
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3.5
-				tooltip = IW_3_5_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3.5 tooltip = IW_3_5_var_add_tt }
 			if = {
 				limit = { NOT = { has_idea = RUS_centralised_information_control } }
 				custom_effect_tooltip = RUS_fsb_risk_minus_8_tt
@@ -27364,11 +27304,7 @@ RUS_smo_polit = {
 					RUS_kt_initialize = yes
 				}
 			}
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3.5
-				tooltip = IW_3_5_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3.5 tooltip = IW_3_5_var_add_tt }
 			if = {
 				limit = { NOT = { has_idea = RUS_centralised_information_control } }
 				custom_effect_tooltip = RUS_fsb_risk_minus_10_tt
@@ -27409,11 +27345,7 @@ RUS_smo_polit = {
 					RUS_kt_initialize = yes
 				}
 			}
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3.5
-				tooltip = IW_3_5_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3.5 tooltip = IW_3_5_var_add_tt }
 			if = {
 				limit = { NOT = { has_idea = RUS_centralised_information_control } }
 				custom_effect_tooltip = RUS_fsb_risk_minus_15_tt
@@ -27454,11 +27386,7 @@ RUS_smo_polit = {
 					RUS_kt_initialize = yes
 				}
 			}
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3.5
-				tooltip = IW_3_5_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3.5 tooltip = IW_3_5_var_add_tt }
 			if = {
 				limit = { NOT = { has_idea = RUS_centralised_information_control } }
 				custom_effect_tooltip = RUS_fsb_risk_minus_10_tt
@@ -27503,11 +27431,7 @@ RUS_smo_polit = {
 					RUS_kt_initialize = yes
 				}
 			}
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3.5
-				tooltip = IW_3_5_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3.5 tooltip = IW_3_5_var_add_tt }
 			if = {
 				limit = { NOT = { has_idea = RUS_centralised_information_control } }
 				custom_effect_tooltip = RUS_fsb_risk_minus_10_tt
@@ -27549,11 +27473,7 @@ RUS_smo_polit = {
 					RUS_kt_initialize = yes
 				}
 			}
-			add_to_variable = {	
-				var = global.rus_information_war_var_sum
-				value = 3.5
-				tooltip = IW_3_5_var_add_tt
-			}
+			add_to_variable = { var = global.iw_balance value = 3.5 tooltip = IW_3_5_var_add_tt }
 			hidden_effect = {
 				set_variable = { RUS_political_crisis_risk = 0 }
 				RUS_recalculate_crisis_pressure = yes
@@ -27677,52 +27597,8 @@ RUS_smo_polit = {
 		    add_war_support = 0.05
 			if = {
 				limit = { has_completed_focus = RUS_Anti_Ukrainian_media_campaign }
-				add_to_variable = {	
-					var = global.rus_information_war_var_sum
-					value = 2.5
-					tooltip = IW_2_5_var_add_tt
-				}
+				add_to_variable = { var = global.iw_balance value = 2.5 tooltip = IW_2_5_var_add_tt }
 				hidden_effect = {
-					add_to_variable = {	
-						var = global.ukr_information_war_var_sum
-						value = -2.5
-					}
-					if = {
-						limit = {
-							check_variable = { global.rus_information_war_var_sum > 100 }
-						}
-						set_variable = {	
-							var = global.rus_information_war_var_sum
-							value = 100
-						}
-					}
-					if = {
-						limit = {
-							check_variable = { global.ukr_information_war_var_sum > 100 }
-						}
-						set_variable = {	
-							var = global.ukr_information_war_var_sum
-							value = 100
-						}
-					}
-					if = {
-						limit = {
-							check_variable = { global.rus_information_war_var_sum < 0 }
-						}
-						set_variable = {	
-							var = global.rus_information_war_var_sum
-							value = 0
-						}
-					}
-					if = {
-						limit = {
-							check_variable = { global.ukr_information_war_var_sum < 0 }
-						}
-						set_variable = {	
-							var = global.ukr_information_war_var_sum
-							value = 0
-						}
-					}
 				}
 			}
 		}
