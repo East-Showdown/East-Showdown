@@ -629,6 +629,7 @@ on_actions = {
 			}
 
 			if = { limit = { check_variable = { global.SCENARIO_SELECTED = 3 } }
+				RUS = { set_variable = { RUS_strengthening_the_front_line_var = 2 } }
 				68 = {
 					damage_building = { type = rail_way damage = 1 }
 					damage_building = { type = supply_node damage = 1 }
@@ -1919,6 +1920,22 @@ on_actions = {
 				}
 			}
 
+			RUS = {
+				if = {
+					limit = {
+						OR = {
+							check_variable = { global.SCENARIO_SELECTED = 3 }
+							check_variable = { global.SCENARIO_SELECTED = 4 }
+						}
+						NOT = { has_country_flag = RUS_starting_recruitment_measures_applied }
+					}
+					# Contract payments (+125), regional bonuses (+75), and industry deferments (-20).
+					add_to_variable = { var = RUS_recruitment_of_volunteers_weekly_manpower value = 180 }
+					add_to_variable = { RUS_Vpk_dynamic_mod_production_factory_max_efficiency_factor = 0.035 }
+					set_country_flag = RUS_starting_recruitment_measures_applied
+				}
+			}
+
 			UKR = {
 				if = {
 					limit = {
@@ -2099,7 +2116,10 @@ on_actions = {
 						AND = { tag = UKR FROM = { tag = RUS } }
 					}
 				}
-				UKR = { UKR_disrupt_cross_border_fuel_supplies = yes }
+				UKR = {
+					set_stability = 0
+					UKR_disrupt_cross_border_fuel_supplies = yes
+				}
 			}
 		}
 	}
