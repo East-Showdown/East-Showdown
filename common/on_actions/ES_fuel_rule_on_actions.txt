@@ -1,0 +1,35 @@
+# Game rule es_fuel_consumption_rule: hidden fuel consumption ideas for every country (player and AI).
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { has_game_rule = { rule = es_fuel_consumption_rule option = ES_FUEL_CONSUMPTION_RULE_75 } }
+				every_country = { add_ideas = ES_fuel_rule_consumption_75 }
+			}
+			else_if = {
+				limit = { has_game_rule = { rule = es_fuel_consumption_rule option = ES_FUEL_CONSUMPTION_RULE_50 } }
+				every_country = { add_ideas = ES_fuel_rule_consumption_50 }
+			}
+		}
+	}
+
+	# Runs for every country: countries that appear after the start (released, created by events) get the idea too
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					has_game_rule = { rule = es_fuel_consumption_rule option = ES_FUEL_CONSUMPTION_RULE_75 }
+					NOT = { has_idea = ES_fuel_rule_consumption_75 }
+				}
+				add_ideas = ES_fuel_rule_consumption_75
+			}
+			else_if = {
+				limit = {
+					has_game_rule = { rule = es_fuel_consumption_rule option = ES_FUEL_CONSUMPTION_RULE_50 }
+					NOT = { has_idea = ES_fuel_rule_consumption_50 }
+				}
+				add_ideas = ES_fuel_rule_consumption_50
+			}
+		}
+	}
+}
