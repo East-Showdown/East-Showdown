@@ -6,7 +6,15 @@ es_ai_stabilize = {
 		is_ai = yes
 		has_capitulated = no
 		es_ai_at_war = yes
-		check_variable = { es_ai_phase = 3 }
+		OR = {
+			check_variable = { es_ai_phase = 3 }
+			# Also cover the first strategy evaluation if it precedes on_startup.
+			AND = {
+				es_ai_bookmark_window = yes
+				es_ai_bookmark_initiative = no
+				NOT = { has_variable = es_ai_phase }
+			}
+		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
@@ -31,28 +39,11 @@ es_ai_RUS_careful = {
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		tag = UKR
+		country_trigger = { has_war_with = FROM }
 		ordertype = front
 		priority = 140
 		execution_type = careful
-		manual_attack = no
-	}
-}
-
-es_ai_RUS_active = {
-	allowed = { original_tag = RUS }
-	enable = {
-		is_ai = yes
-		has_war_with = UKR
-		check_variable = { es_ai_phase = 4 }
-	}
-	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_control
-		tag = UKR
-		ordertype = front
-		priority = 140
-		execution_type = balanced
+		execute_order = no
 		manual_attack = yes
 	}
 }
@@ -70,7 +61,7 @@ es_ai_RUS_hold = {
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		tag = UKR
+		country_trigger = { has_war_with = FROM }
 		ordertype = front
 		priority = 140
 		execution_type = careful
@@ -92,28 +83,11 @@ es_ai_UKR_careful = {
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		tag = RUS
+		country_trigger = { has_war_with = FROM }
 		ordertype = front
 		priority = 140
 		execution_type = careful
-		manual_attack = no
-	}
-}
-
-es_ai_UKR_active = {
-	allowed = { original_tag = UKR }
-	enable = {
-		is_ai = yes
-		has_war_with = RUS
-		check_variable = { es_ai_phase = 4 }
-	}
-	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_control
-		tag = RUS
-		ordertype = front
-		priority = 140
-		execution_type = balanced
+		execute_order = no
 		manual_attack = yes
 	}
 }
@@ -131,7 +105,7 @@ es_ai_UKR_hold = {
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		tag = RUS
+		country_trigger = { has_war_with = FROM }
 		ordertype = front
 		priority = 140
 		execution_type = careful

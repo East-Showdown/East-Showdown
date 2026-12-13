@@ -17,7 +17,7 @@ NDefines.NAI.PLAN_ACTIVATION_SUPERIORITY_AGGRO = 10 --default 1.0		-- How aggres
 
 NDefines.NAI.PLAN_VALUE_TO_EXECUTE = 0.0	---0.15			-- AI will typically avoid carrying out a plan it below this value (0.0 is considered balanced).
 
-NDefines.NAI.MIN_PLAN_VALUE_TO_MICRO_INACTIVE = 0.0 --default 0.2				-- The AI will not consider members of groups which plan is not activated AND evaluates lower than this.
+NDefines.NAI.MIN_PLAN_VALUE_TO_MICRO_INACTIVE = 0.0 -- Allow local evaluation on paused orders with a nonnegative score.
 	
 NDefines.NAI.MAX_UNITS_FACTOR_AREA_ORDER = 1.5 --- 2.0 --default 1.0					-- Factor for max number of units to assign to area defense orders
 NDefines.NAI.DESIRED_UNITS_FACTOR_AREA_ORDER = 0.75	--default^			-- Factor for desired number of units to assign to area defense orders
@@ -133,6 +133,8 @@ NDefines.NAI.COMMAND_POWER_BEFORE_SPEND_ON_TRAITS = 65.0
 --------------------------------------------------------------------------------------------------------------
 
 NDefines.NAI.MAX_DEPLOYED_ARMY_HQS = 20 -- vanilla 5; maximum number of Army HQs the AI may have deployed at once
+NDefines.NAI.AIFC_MAX_NR_FRONTS = 2 -- Consider the two highest-ranked fronts for concentration.
+NDefines.NAI.AIFC_UNIT_RATIO_BASE = 0.15 -- ES_ai_autoplan adds 10 points or subtracts 15 for RUS and UKR.
 NDefines.NAI.AIFC_UPDATE_FREQUENCY_DAYS = 5 -- vanilla 5; frequency of AIFC decision updates; lower values cost more performance
 NDefines.NAI.AIFC_FRESHNESS_BASE_VALUE = 20.0 -- Начальная актуальность плана AIFC; при истощении движок пересматривает цель (ваниль: 45).
 NDefines.NAI.AIFC_REFRESH_NEED_PER_DAY = 1.0 -- vanilla 1.0; daily AIFC freshness decay
@@ -462,7 +464,7 @@ NDefines.NAI.DIPLOMACY_ACCEPT_ATTACHE_OPINION_TRASHHOLD = 0
 
 -- BATTLEPLAN ACTIVATION
 	
-	NDefines.NAI.MAX_MICRO_ATTACKS_PER_ORDER = 8					-- affects performance; AI goes through its orders and checks if there are situations to take advantage of
+	NDefines.NAI.MAX_MICRO_ATTACKS_PER_ORDER = 3 -- Local attempts per order and evaluation, not a daily country cap.
 
 	NDefines.NAI.FRONT_EVAL_UNIT_SUPPLY_AND_ORG_LACK_IMPACT = 10			-- scale how painful the AI thinks a combined lack of supply and organization is for units
 

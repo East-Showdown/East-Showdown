@@ -1,2 +1,37 @@
-# January execution is selected per plan in ES_ai_plans.txt.
-# ES_adaptive_ai handles all subsequent phases and the other three starts.
+# AIFC ranks fronts and selects objectives. Do not force the ordinary
+# battle plan for every division against the same enemy tag.
+es_ai_strike_groups = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_at_war = yes
+		es_ai_use_strike_groups = yes
+	}
+	abort_when_not_enabled = yes
+	# 15 base + 10 = 25% of the surplus above the front minimum.
+	ai_strategy = { type = force_concentration_factor value = 10 }
+	ai_strategy = {
+		type = front_control
+		country_trigger = { has_war_with = FROM }
+		ordertype = front
+		priority = 140
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+}
+
+# Cancel the 15% base allocation when there is no offensive phase.
+# This governs new allocations, not the fate of existing orders.
+es_ai_no_new_groups = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_at_war = yes
+		es_ai_use_strike_groups = no
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_factor value = -15 }
+}

@@ -282,15 +282,64 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(actions.count("es_ai_bz_tick = yes"), 2)
         choose = block(script("scripted_effects/ES_adaptive_ai.txt"), "es_ai_choose")
         self.assertLess(choose.index("es_ai_emergency"), choose.index("es_ai_posture_start"))
-        self.assertIn("tag = RUS ES_is_april_2022_start = yes", choose)
-        self.assertIn("tag = UKR ES_is_september_2022_start = yes", choose)
-        self.assertIn("tag = UKR es_ai_summer_2023_start = yes", choose)
+        self.assertIn("es_ai_bookmark_initiative = yes", choose)
+        initiative = block(script("scripted_triggers/ES_ai_bookmarks.txt"), "es_ai_bookmark_initiative")
+        self.assertIn("tag = RUS ES_is_april_2022_start = yes", initiative)
+        self.assertIn("tag = UKR ES_is_september_2022_start = yes", initiative)
+        self.assertIn("tag = UKR es_ai_summer_2023_start = yes", initiative)
         self.assertIn("es_ai_war_days = 1", block(script("scripted_triggers/ES_ai_bookmarks.txt"), "es_ai_posture_start"))
         south = block(script("ai_strategy/ES_ai_bookmarks.txt"), "ES_ai_bookmark_ukr_south")
         self.assertIn("es_ai_summer_2023_start = yes", block(south, "allowed"))
         self.assertIn("es_ai_phase = 4", block(south, "enable"))
-        self.assertNotIn("front_control", script("ai_strategy/ES_ai_autoplan.txt"))
         self.assertNotIn("add_ideas = ES_ai_autoplan_paused", script("scripted_effects/ES_ai_behavior_effects.txt"))
+
+    def test_wartime_bookmarks_prime_before_daily_updates_without_aging_the_campaign(self):
+        startup = block(script("on_actions/ES_adaptive_ai.txt"), "on_startup")
+        for side in ("RUS", "UKR"):
+            self.assertIn("es_ai_prime_bookmark = yes", block(startup, side))
+        self.assertNotIn("es_ai_tick = yes", startup)
+        prime = block(script("scripted_effects/ES_adaptive_ai.txt"), "es_ai_prime_bookmark")
+        for condition in ("is_ai = yes", "has_capitulated = no", "es_ai_bookmark_window = yes",
+                          "NOT = { has_country_flag = es_ai_running }",
+                          "NOT = { has_country_flag = es_ai_opening_closed }",
+                          "NOT = { has_variable = es_ai_phase }"):
+            self.assertIn(condition, block(prime, "limit"))
+        self.assertLess(prime.index("es_ai_emergency = yes"), prime.index("es_ai_bookmark_initiative = yes"))
+        self.assertIn("es_ai_previous = 1", prime)
+        self.assertIn("es_ai_phase = 4", block(prime, "else_if"))
+        self.assertIn("es_ai_phase = 3", block(prime, "else"))
+        self.assertNotRegex(prime, "es_ai_(war_days|review_in|phase_days|review_reserve)")
+        fallback = block(block(script("ai_strategy/ES_adaptive_ai.txt"), "es_ai_stabilize"), "enable")
+        self.assertIn("es_ai_bookmark_initiative = no", fallback)
+        self.assertIn("NOT = { has_variable = es_ai_phase }", fallback)
+
+    def test_strike_groups_use_only_surplus_and_leave_ordinary_orders_local(self):
+        strategy = script("ai_strategy/ES_ai_autoplan.txt")
+        active = block(strategy, "es_ai_strike_groups")
+        paused = block(strategy, "es_ai_no_new_groups")
+        for policy, enabled, weight in ((active, "yes", 10), (paused, "no", -15)):
+            for key in ("is_ai = yes", "has_capitulated = no", "es_ai_at_war = yes",
+                        "es_ai_use_strike_groups = " + enabled):
+                self.assertIn(key, block(policy, "enable"))
+            self.assertIn(f"type = force_concentration_factor value = {weight} ", policy)
+            self.assertIn("abort_when_not_enabled = yes", policy)
+        gate = block(script("scripted_triggers/ES_adaptive_ai.txt"), "es_ai_use_strike_groups")
+        self.assertEqual(re.findall(r"es_ai_phase = (\d)", gate), ["4", "2"])
+        self.assertIn("tag = RUS", block(gate, "AND"))
+        for key in ("country_trigger = { has_war_with = FROM }", "execution_type = careful",
+                    "execute_order = no", "manual_attack = yes"):
+            self.assertIn(key, active)
+        for name in ("RUS", "UKR", "ES_ai_plans", "ES_adaptive_ai", "ES_ai_autoplan", "ES_ai_bookmarks"):
+            rule = script(f"ai_strategy/{name}.txt")
+            self.assertNotRegex(rule, r"execute_order\s*=\s*yes", name)
+            if name != "ES_ai_autoplan":
+                self.assertNotRegex(rule, r"type\s*=\s*force_concentration_factor\b", name)
+        defines = script("defines/aI_front.lua")
+        self.assertRegex(defines, r"NAI\.AIFC_UNIT_RATIO_BASE\s*=\s*0\.15\b")
+        self.assertRegex(defines, r"NAI\.MIN_PLAN_VALUE_TO_MICRO_INACTIVE\s*=\s*0\.0\b")
+        self.assertNotIn("NAI.MIN_PLAN_VALUE_TO_MICRO_INACTIVE", script("defines/ES_defines.lua"))
+        self.assertRegex(defines, r"NAI\.AIFC_MAX_NR_FRONTS\s*=\s*2\b")
+        self.assertRegex(defines, r"NAI\.MAX_MICRO_ATTACKS_PER_ORDER\s*=\s*3\b")
 
     def test_summer_south_only_during_first_ukrainian_activity(self):
         policy = block(script("ai_strategy/ES_ai_bookmarks.txt"), "ES_ai_bookmark_ukr_south")
@@ -310,19 +359,22 @@ class ScenarioTests(unittest.TestCase):
         self.assertIn("NOT = { check_variable = { es_ai_phase = es_ai_next } }", transition)
         self.assertIn("set_variable = { es_ai_previous = es_ai_phase }", transition)
 
-    def test_summer_front_orders_cover_targets_without_a_country_wide_veto(self):
+    def test_summer_weights_cover_targets_and_leave_other_fronts_local(self):
         policy = block(script("ai_strategy/ES_ai_bookmarks.txt"), "ES_ai_bookmark_ukr_south")
         orders = re.findall(r"ai_strategy\s*=\s*\{\s*type = front_control([^{}]+)\}", policy)
-        self.assertEqual(len(orders), 2)
-        attack, hold = (next(o for o in orders if f"execute_order = {v}" in o) for v in ("yes", "no"))
+        self.assertEqual(len(orders), 1)
+        attack = orders[0]
+        self.assertIn("execute_order = no", attack)
         self.assertIn("manual_attack = yes", attack)
-        self.assertIn("manual_attack = no", hold)
+        self.assertNotIn("manual_attack = no", policy)
+        self.assertIn("ordertype = front", attack)
+        self.assertGreater(int(re.search(r"priority = (\d+)", attack)[1]), 140)
+        hold, = re.findall(r"ai_strategy\s*=\s*\{\s*type = force_concentration_front_factor([^{}]+)\}", policy)
+        self.assertIn("value = -100", hold)
         self.assertIn("area = lygansk", hold)
         areas = script("ai_areas/default.txt")
         def regions(order):
             self.assertNotRegex(order, r"\btag\s*=")
-            self.assertIn("ordertype = front", order)
-            self.assertGreater(int(re.search(r"priority = (\d+)", order)[1]), 140)
             self.assertIn("ratio = 0.50", order)
             result = set(map(int, re.findall(r"strategic_region = (\d+)", order)))
             for name in re.findall(r"area = (\w+)", order):
@@ -350,7 +402,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertNotIn("execute_order = yes", order)
         for side in ("RUS", "UKR"):
             self.assertNotIn("es_ai_phase = 3", block(policies, f"es_ai_{side}_careful"))
-            self.assertIn("manual_attack = yes", block(policies, f"es_ai_{side}_active"))
+            self.assertIn("execute_order = no", block(policies, f"es_ai_{side}_careful"))
             hold = block(policies, f"es_ai_{side}_hold")
             self.assertNotIn("es_ai_phase = 3", block(hold, "enable"))
             self.assertIn("execute_order = no", block(hold, "ai_strategy"))

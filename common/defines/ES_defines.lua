@@ -302,7 +302,6 @@ NDefines.NAI.WANTED_CARRIER_PLANES_PER_CARRIER_CAPACITY_FACTOR = 1					-- Scales
 NDefines.NAI.UPGRADE_PERCENTAGE_OF_FORCES = 0				-- How big part of the army that should be considered for upgrading
 NDefines.NAI.MISSING_CONVOYS_BOOST_FACTOR = 18.0					-- The more convoys a country is missing the more resources it diverts to cover this.
 NDefines.NAI.HOUR_BAD_COMBAT_REEVALUATE = 100                   -- if we are in combat for this amount and it goes shitty then try skipping it
-NDefines.NAI.MIN_PLAN_VALUE_TO_MICRO_INACTIVE = 0.2				-- The AI will not consider members of groups which plan is not activated AND evaluates lower than this.
 NDefines.NAI.LAND_DEFENSE_AA_IMPORTANCE_FACTOR = 0.7			-- Factor of AA influence on strategic importance ( 0.0 - 1.0 )
 NDefines.NAI.STR_BOMB_AA_IMPORTANCE_FACTOR = 0.25				-- Factor of AA influence on strategic importance ( 0.0 - 1.0 )
 NDefines.NAI.ASSIGN_TANKS_TO_WAR_FRONT = 4.0                            -- Scoring factor for assigning tank divisions to active war fronts

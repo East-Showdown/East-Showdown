@@ -1,3 +1,29 @@
+# Publish the opening posture before the first staggered country tick.
+# Do not count a day, run the economy, or overwrite a loaded campaign.
+es_ai_prime_bookmark = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_capitulated = no
+			es_ai_bookmark_window = yes
+			NOT = { has_country_flag = es_ai_running }
+			NOT = { has_country_flag = es_ai_opening_closed }
+			NOT = { has_variable = es_ai_phase }
+		}
+		set_variable = { es_ai_previous = 1 }
+		if = {
+			limit = { es_ai_emergency = yes }
+			set_variable = { es_ai_phase = 6 }
+		}
+		else_if = {
+			limit = { es_ai_bookmark_initiative = yes }
+			set_variable = { es_ai_phase = 4 }
+		}
+		else = { set_variable = { es_ai_phase = 3 } }
+		log = "[GetDateText] ES-AI [This.GetTag] startup phase=[?es_ai_phase]"
+	}
+}
+
 # Country scope. 0 off, 1 preparation, 2 opening, 3 stabilization,
 # 4 active, 5 recovery, 6 crisis. Escalations can interrupt a review cycle.
 es_ai_tick = {
@@ -305,13 +331,7 @@ es_ai_choose = {
 		# Seed once. The normal 14-day posture and early recovery rules take over.
 		limit = { es_ai_posture_start = yes }
 		if = {
-			limit = {
-				OR = {
-					AND = { tag = RUS ES_is_april_2022_start = yes }
-					AND = { tag = UKR ES_is_september_2022_start = yes }
-					AND = { tag = UKR es_ai_summer_2023_start = yes }
-				}
-			}
+			limit = { es_ai_bookmark_initiative = yes }
 			set_variable = { es_ai_next = 4 }
 		}
 		else = { set_variable = { es_ai_next = 3 } }

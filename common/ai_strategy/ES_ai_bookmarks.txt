@@ -17,8 +17,8 @@ ES_ai_bookmark_ukr_south = {
 	ai_strategy = { type = front_unit_request area = left_zaporozie area = left_kherson value = 220 }
 	ai_strategy = { type = force_concentration_target_weight area = left_zaporozie area = left_kherson value = 300 }
 
-	# Only launch an existing plan if most of its front matches the southern
-	# theatre. Include the outlying objectives of the four summer AIFC stages.
+	# Keep the staged AIFC objectives. Let local moves use balanced execution
+	# here, without launching the entire front alongside the strike group.
 	ai_strategy = {
 		type = front_control
 		ordertype = front
@@ -30,22 +30,33 @@ ES_ai_bookmark_ukr_south = {
 		ratio = 0.50
 		priority = 160
 		execution_type = balanced
-		execute_order = yes
+		execute_order = no
 		manual_attack = yes
 	}
 
-	# Eastern orders keep their defenders. Do not use a country-wide veto:
-	# manual_attack = no cannot be undone by a higher-priority yes.
+	# Leave local moves and defenders available on the other fronts.
 	ai_strategy = {
-		type = front_control
-		ordertype = front
+		type = force_concentration_front_factor
 		area = lygansk
 		strategic_region = 118
 		strategic_region = 121
 		ratio = 0.50
-		priority = 160
-		execution_type = careful
-		execute_order = no
-		manual_attack = no
+		value = -100
 	}
+}
+
+# Match the April bookmark's existing campaign theme only for its opening.
+# After that, leave the ranking to the engine and the current front situation.
+ES_ai_bookmark_rus_spring = {
+	allowed = { original_tag = RUS ES_is_april_2022_start = yes }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		has_war_with = UKR
+		check_variable = { es_ai_phase = 4 }
+		check_variable = { es_ai_previous = 1 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_front_factor area = donbass value = 120 }
+	ai_strategy = { type = force_concentration_target_weight area = donbass value = 160 }
 }
