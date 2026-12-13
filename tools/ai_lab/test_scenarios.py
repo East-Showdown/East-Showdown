@@ -334,7 +334,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertFalse(south & east)
         self.assertEqual(set(re.findall(r"\bstate = (\d+)", attack)), {"714", "213"})
 
-    def test_stabilization_stops_plans_and_pokes_even_on_mixed_fronts(self):
+    def test_stabilization_pauses_plans_but_allows_careful_local_moves(self):
         policies = script("ai_strategy/ES_adaptive_ai.txt")
         stable = block(policies, "es_ai_stabilize")
         self.assertIn("original_tag = RUS", block(stable, "allowed"))
@@ -344,11 +344,17 @@ class ScenarioTests(unittest.TestCase):
         self.assertIn("abort_when_not_enabled = yes", stable)
         order = block(stable, "ai_strategy")
         for key in ("type = front_control", "ordertype = front", "country_trigger = { has_war_with = FROM }",
-                    "execute_order = no", "manual_attack = no"):
+                    "execution_type = careful", "execute_order = no", "manual_attack = yes"):
             self.assertIn(key, order)
+        self.assertNotIn("manual_attack = no", order)
+        self.assertNotIn("execute_order = yes", order)
         for side in ("RUS", "UKR"):
             self.assertNotIn("es_ai_phase = 3", block(policies, f"es_ai_{side}_careful"))
             self.assertIn("manual_attack = yes", block(policies, f"es_ai_{side}_active"))
+            hold = block(policies, f"es_ai_{side}_hold")
+            self.assertNotIn("es_ai_phase = 3", block(hold, "enable"))
+            self.assertIn("execute_order = no", block(hold, "ai_strategy"))
+            self.assertIn("manual_attack = no", block(hold, "ai_strategy"))
         border = script("ai_strategy/ES_ai_border.txt")
         reclaim = block(block(border, "es_ai_border_reclaim"), "ai_strategy")
         self.assertIn("ratio = 0.50", reclaim)
