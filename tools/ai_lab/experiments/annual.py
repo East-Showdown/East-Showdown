@@ -22,6 +22,38 @@ from experiments.prepare_probe import prepare
 from series import check_bookmark, check_loaded_mods, queue_lock
 
 BOOKMARK = "common/bookmarks/EAST_SHOWDOWN_2022_01_01.txt"
+PRESETS = ("normal", "fast", "monthly", "sparse", "forward", "lite", "lite_monthly")
+LITE_SETTINGS = """graphics={
+    size={ x=1280 y=720 }
+    min_gui={ x=1280 y=720 }
+    fullScreen=no
+    borderless=no
+    shadows=no
+    disable_3d_model_viewer=yes
+    multi_sampling=0
+    maxanisotropy=0
+    vsync=no
+}
+mapRenderingOptions={
+    draw_trees=no
+    draw_postfx=no
+    draw_sky=no
+    draw_bloom=no
+    draw_hires_terrain=no
+    draw_citysprawl=no
+    draw_shadows=no
+    draw_weather_effects=no
+    draw_water_reflections=no
+    draw_units=no
+    draw_buildings=no
+    high_gfx_shaders=no
+    draw_map_full_res=no
+    texture_quality=2
+}
+master_volume=0.000000
+music_volume=0.000000
+autosave_tocloud=no
+"""
 DIRS = "common events gfx history interface localisation map music portraits sound tutorial".split()
 BASE_FILES = (
     "common/ai_areas/default.txt", "common/ai_strategy/RUS.txt", "common/ai_strategy/UKR.txt",
@@ -39,9 +71,11 @@ BASE_FILES = (
     "history/units/RUS_bars.txt",
     "common/ai_strategy/ES_ai_autoplan.txt", "common/scripted_effects/ES_ai_behavior_effects.txt",
     "common/scripted_effects/ES_ai_production_effects.txt", "common/scripted_triggers/ES_ai_triggers.txt",
+    "common/scripted_effects/ammo_scripted_effects.txt",
 )
 SCRIPTS = {
     "ES_ai_bookmarks": ("ai_strategy", "scripted_triggers"),
+    "ES_ai_losses": ("ai_strategy", "scripted_effects"),
     "ES_adaptive_ai": ("ai_strategy", "on_actions", "scripted_effects", "scripted_triggers"),
     "ES_ai_border": ("ai_strategy", "scripted_effects", "scripted_triggers"),
     "ES_ai_industry": ("ai_strategy", "scripted_effects"),
@@ -66,6 +100,33 @@ def name(value):
     if not re.fullmatch(r"[A-Za-z0-9_]{1,40}", value):
         raise argparse.ArgumentTypeError("Use a short alphanumeric identifier")
     return value
+
+
+def reserve_counters(tag):
+    """Observe the weekly inputs and flags in the disposable profile without advancing recruitment."""
+    if tag not in ("RUS", "UKR"):
+        raise ValueError(tag)
+    return f'''    on_weekly_{tag} = {{
+        effect = {{
+            set_temp_variable = {{ lab_short = num_target_equipment_in_armies@infantry_equipment }}
+            subtract_from_temp_variable = {{ lab_short = num_equipment_in_armies@infantry_equipment }}
+            clamp_temp_variable = {{ var = lab_short min = 0 }}
+            set_temp_variable = {{ lab_spare = num_equipment@infantry_equipment }}
+            subtract_from_temp_variable = {{ lab_spare = lab_short }}
+            set_temp_variable = {{ lab_short = num_target_equipment_in_armies@support_equipment }}
+            subtract_from_temp_variable = {{ lab_short = num_equipment_in_armies@support_equipment }}
+            clamp_temp_variable = {{ var = lab_short min = 0 }}
+            set_temp_variable = {{ lab_support = num_equipment@support_equipment }}
+            subtract_from_temp_variable = {{ lab_support = lab_short }}
+            set_temp_variable = {{ lab_watch = 0 }}
+            set_temp_variable = {{ lab_ready = 0 }}
+            set_temp_variable = {{ lab_brake = 0 }}
+            if = {{ limit = {{ has_country_flag = es_ai_training_watch }} set_temp_variable = {{ lab_watch = 1 }} }}
+            if = {{ limit = {{ has_country_flag = es_ai_training_ready }} set_temp_variable = {{ lab_ready = 1 }} }}
+            if = {{ limit = {{ has_country_flag = es_ai_local_brake }} set_temp_variable = {{ lab_brake = 1 }} }}
+            log = "ES-TRAIN {tag} audit=1 wanted=[?ai_wants_divisions] divs=[?num_divisions] mp=[?manpower_k] spare=[?lab_spare] support=[?lab_support] phase=[?es_ai_phase] brake=[?lab_brake] watch=[?lab_watch] ready=[?lab_ready]"
+        }}
+    }}'''
 
 
 def freeze(root, version, base):
@@ -159,7 +220,7 @@ def run(root, cfg, variant, run_id, end, resume=None, preset="normal", timeout=7
             archived.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(target, archived)
         data["overlay"] = hashes
-    if preset=="forward" and resume is not None:
+    if preset == "lite_monthly" or (preset == "forward" and resume is not None):
         # Read existing daily country counters in both branches, without adding
         # orders, changing scopes in the main mod or overriding game rules.
         telemetry=profile/"mod/ai_lab_probe/common/on_actions/zz_annual_counters.txt"
@@ -167,12 +228,21 @@ def run(root, cfg, variant, run_id, end, resume=None, preset="normal", timeout=7
         for tag in ("RUS","UKR"):
             signals.append(f'''    on_daily_{tag} = {{
         effect = {{
-            log = "ES-OBS {tag} off=[?ammunition_divisions_off] def=[?ammunition_divisions_def] all=[?ammunition_divisions]"
+            log = "ES-OBS {tag} off=[?ammunition_divisions_off] def=[?ammunition_divisions_def] all=[?ammunition_divisions] phase=[?es_ai_phase] divs=[?num_divisions] loss=[?casualties_k] mp=[?manpower_k] queue=[?amount_manpower_in_deployment_queue]"
         }}
     }}''')
+            if preset == "lite_monthly":
+                signals.append(reserve_counters(tag))
         telemetry.write_text("\n".join(signals+["}",""]),encoding="utf8")
         data["counters_sha256"]=sha(telemetry)
-    data.update(profile=str(profile), snapshot=sha(manifest), end=end, speed=4, preset=preset)
+        shutil.copyfile(telemetry, result / "counters.txt")
+    # The command-line speed index is zero-based. 5 wraps to 0 in 1.20.2.
+    if preset in ("lite", "lite_monthly"):
+        with (profile / "settings.txt").open("x", encoding="utf-8") as f:
+            f.write(LITE_SETTINGS)
+        data["graphics_sha256"] = sha(profile / "settings.txt")
+    data.update(profile=str(profile), snapshot=sha(manifest), end=end, speed=4, preset=preset,
+                bookmark=bookmark, variant=variant)
     dump(result/"settings.json", data)
     print("Starting", run_id, variant, result, flush=True)
     archive = result / "saves"
@@ -184,7 +254,7 @@ def run(root, cfg, variant, run_id, end, resume=None, preset="normal", timeout=7
         command += ["-DisplayHelperPython",sys.executable]
     if preset=="forward":
         command += ["-FastForward"]
-    if preset in ("sparse","monthly"):
+    if preset in ("sparse","monthly","lite_monthly"):
         command += ["-AutosaveInterval","MONTHLY"]
     with (result / "runner.log").open("w",encoding="utf-8") as log:
         proc = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
@@ -213,7 +283,7 @@ def main():
     ap.add_argument("--runs",nargs="+",help="VERSION:RUN_ID ...")
     ap.add_argument("--end",default="2023.1.1")
     ap.add_argument("--resume",type=Path,help="Start each variant with this same uncompressed January campaign save")
-    ap.add_argument("--preset",choices=("normal","fast","monthly","sparse","forward"),default="normal")
+    ap.add_argument("--preset",choices=PRESETS,default="normal")
     args = ap.parse_args()
     root = args.root.resolve()
     cfg = json.loads((LAB / "series.json").read_text(encoding="utf-8"))

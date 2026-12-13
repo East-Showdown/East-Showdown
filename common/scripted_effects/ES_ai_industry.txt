@@ -13,6 +13,7 @@ es_ai_industry_week = {
 			UKR_calculate_ai_exclusive_equipment_pool = yes
 		}
 		set_variable = { es_ai_electronic = resource@electronic }
+		es_ai_training_week = yes
 		set_variable = { es_ai_steel = resource@steel }
 		set_variable = { es_ai_aluminium = resource@aluminium }
 		if = {
@@ -50,6 +51,69 @@ es_ai_industry_week = {
 		else_if = {
 			limit = { check_variable = { es_ai_steel > -1 } check_variable = { es_ai_aluminium > -1 } }
 			clr_country_flag = es_ai_metals_tight
+		}
+	}
+}
+
+# Only expand the existing recruitment role. Avoid reducing a cap under
+# deployed units, replacing a template or restarting a partially trained line.
+es_ai_training_week = {
+	if = {
+		limit = {
+			has_country_flag = es_ai_can_train_reserve
+			OR = {
+				AND = { tag = RUS has_template = "Rezervnyy batalion" }
+				AND = { tag = UKR has_template = "Rezervnyi batalion" }
+			}
+		}
+		if = {
+			limit = { NOT = { has_variable = es_ai_reserve_cap } }
+			set_variable = { es_ai_reserve_cap = 4 }
+		}
+		# Reserve enough of both stockpiles to cover outstanding field demand.
+		set_temp_variable = { es_gap = num_target_equipment_in_armies@infantry_equipment }
+		subtract_from_temp_variable = { es_gap = num_equipment_in_armies@infantry_equipment }
+		clamp_temp_variable = { var = es_gap min = 0 }
+		set_temp_variable = { es_spare_inf = num_equipment@infantry_equipment }
+		subtract_from_temp_variable = { es_spare_inf = es_gap }
+		set_temp_variable = { es_gap = num_target_equipment_in_armies@support_equipment }
+		subtract_from_temp_variable = { es_gap = num_equipment_in_armies@support_equipment }
+		clamp_temp_variable = { var = es_gap min = 0 }
+		set_temp_variable = { es_spare_support = num_equipment@support_equipment }
+		subtract_from_temp_variable = { es_spare_support = es_gap }
+		set_temp_variable = { es_demand = ai_wants_divisions }
+		subtract_from_temp_variable = { es_demand = num_divisions }
+		if = {
+			limit = {
+				check_variable = { es_ai_phase > 1 }
+				check_variable = { es_ai_phase < 5 }
+				NOT = { has_country_flag = es_ai_local_brake }
+				has_manpower > 80000
+				check_variable = { es_spare_inf > 20000 }
+				check_variable = { es_spare_support > 4000 }
+				check_variable = { es_demand > 7 }
+			}
+			if = {
+				limit = { has_country_flag = es_ai_training_watch }
+				if = {
+					limit = { check_variable = { es_ai_reserve_cap < 8 } }
+					if = {
+						limit = { tag = RUS }
+						set_division_template_cap = { division_template = "Rezervnyy batalion" division_cap = 8 }
+					}
+					else = {
+						set_division_template_cap = { division_template = "Rezervnyi batalion" division_cap = 8 }
+					}
+					set_variable = { es_ai_reserve_cap = 8 }
+					log = "[GetDateText] ES-TRAIN [This.GetTag] cap=8 need=[?es_demand] mp=[?manpower_k] spare=[?es_spare_inf] support=[?es_spare_support]"
+				}
+				set_country_flag = { flag = es_ai_training_ready value = 1 days = 9 }
+			}
+			set_country_flag = { flag = es_ai_training_watch value = 1 days = 9 }
+		}
+		else = {
+			clr_country_flag = es_ai_training_watch
+			clr_country_flag = es_ai_training_ready
 		}
 	}
 }

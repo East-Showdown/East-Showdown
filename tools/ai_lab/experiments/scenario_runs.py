@@ -5,9 +5,9 @@ import re
 from pathlib import Path
 
 if __package__:
-    from .annual import LAB, REPO, name, queue_lock, run, sha
+    from .annual import LAB, REPO, PRESETS, name, queue_lock, run, sha
 else:
-    from annual import LAB, REPO, name, queue_lock, run, sha
+    from annual import LAB, REPO, PRESETS, name, queue_lock, run, sha
 
 RULES = "common/game_rules/ES_game_rules.txt"
 OPTIONS = ("OFF", "KIYEV", "KIYEVFULLBACK", "FULLBACK", "BORDER", "NOVOROS",
@@ -68,7 +68,7 @@ def main():
     p.add_argument("--extra", type=Path, help="directory with additional probe files")
     p.add_argument("--end", required=True)
     p.add_argument("--start", choices=STARTS, default="jan")
-    p.add_argument("--preset", choices=("normal", "fast", "monthly", "sparse", "forward"), default="normal")
+    p.add_argument("--preset", choices=PRESETS, default="normal")
     p.add_argument("--resume", type=Path)
     a = p.parse_args()
     root = a.root.resolve()

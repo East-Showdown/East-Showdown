@@ -1,0 +1,55 @@
+# A first warning halves the active surplus budget from 25 to 13 points.
+# Only the escalated response cancels new groups altogether.
+es_ai_local_caution = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_at_war = yes
+		es_ai_use_strike_groups = yes
+		has_country_flag = es_ai_local_caution
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_factor value = -12 }
+}
+
+es_ai_local_brake = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = { is_ai = yes es_ai_at_war = yes has_country_flag = es_ai_local_brake }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		country_trigger = { has_war_with = FROM }
+		ordertype = front
+		priority = 220
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+# Only a majority match should stop local moves on a mixed front. Preserve
+# defensive requests, including those on the same state as a failed attack.
+es_ai_pause_south = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = { is_ai = yes es_ai_at_war = yes has_country_flag = es_ai_pause_south }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_control area = right_kherson_and_coridor ratio = 0.50 ordertype = front priority = 201 execution_type = careful execute_order = no manual_attack = no }
+	ai_strategy = { type = force_concentration_front_factor area = right_kherson_and_coridor ratio = 0.50 value = -100 }
+}
+
+es_ai_pause_east = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = { is_ai = yes es_ai_at_war = yes has_country_flag = es_ai_pause_east }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_control area = donbass ratio = 0.50 ordertype = front priority = 201 execution_type = careful execute_order = no manual_attack = no }
+	ai_strategy = { type = force_concentration_front_factor area = donbass ratio = 0.50 value = -100 }
+}
+
+es_ai_pause_north = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = { is_ai = yes es_ai_at_war = yes has_country_flag = es_ai_pause_north }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_control area = kharkov area = sumskaya_obl ratio = 0.50 ordertype = front priority = 201 execution_type = careful execute_order = no manual_attack = no }
+	ai_strategy = { type = force_concentration_front_factor area = kharkov area = sumskaya_obl ratio = 0.50 value = -100 }
+}

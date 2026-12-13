@@ -1,4 +1,32 @@
 on_actions = {
+	# ROOT is the leader, FROM its country, FROM.FROM the combatant.
+	# A defensive defeat must not count as a failed offensive.
+	on_army_leader_lost_combat = {
+		effect = {
+			if = {
+				limit = {
+					FROM = { is_ai = yes has_country_flag = es_ai_running }
+					FROM.FROM = { is_attacker = yes }
+				}
+				FROM = { add_to_variable = { es_ai_attack_losses = 1 } }
+				set_temp_variable = { es_ai_result = 1 }
+				es_ai_note_attack_sector = yes
+			}
+		}
+	}
+	on_army_leader_won_combat = {
+		effect = {
+			if = {
+				limit = {
+					FROM = { is_ai = yes has_country_flag = es_ai_running }
+					FROM.FROM = { is_attacker = yes }
+				}
+				FROM = { add_to_variable = { es_ai_attack_wins = 1 } }
+				set_temp_variable = { es_ai_result = -2 }
+				es_ai_note_attack_sector = yes
+			}
+		}
+	}
 	on_startup = {
 		effect = {
 			RUS = { es_ai_prime_bookmark = yes }

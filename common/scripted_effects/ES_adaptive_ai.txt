@@ -62,6 +62,12 @@ es_ai_tick = {
 			add_to_variable = { es_ai_units = ammunition_divisions }
 			add_to_variable = { es_ai_attacks = ammunition_divisions_off }
 			add_to_variable = { es_ai_defenses = ammunition_divisions_def }
+			if = {
+				limit = { check_variable = { ammunition_divisions_off > 0 } has_variable = es_ai_daily_progress }
+				add_to_variable = { es_ai_local_days = 1 }
+				add_to_variable = { es_ai_status_sum = es_ai_daily_progress }
+				add_to_variable = { es_ai_status_units = ammunition_divisions_off }
+			}
 		}
 		if = {
 			limit = {
@@ -98,6 +104,9 @@ es_ai_tick = {
 			clr_country_flag = es_ai_electronics_watch
 			clr_country_flag = es_ai_metals_tight
 			clr_country_flag = es_ai_rest_cooldown
+			es_ai_clear_loss_memory = yes
+			clr_country_flag = es_ai_training_ready
+			clr_country_flag = es_ai_training_watch
 			set_country_flag = es_ai_opening_closed
 			set_variable = { es_ai_phase = 0 }
 			log = "[GetDateText] ES-AI [This.GetTag] off"
@@ -154,6 +163,14 @@ es_ai_reset_samples = {
 	set_variable = { es_ai_units = 0 }
 	set_variable = { es_ai_attacks = 0 }
 	set_variable = { es_ai_defenses = 0 }
+	set_variable = { es_ai_local_days = 0 }
+	set_variable = { es_ai_status_sum = 0 }
+	set_variable = { es_ai_status_units = 0 }
+	set_variable = { es_ai_attack_wins = 0 }
+	set_variable = { es_ai_attack_losses = 0 }
+	set_variable = { es_ai_balance_south = 0 }
+	set_variable = { es_ai_balance_east = 0 }
+	set_variable = { es_ai_balance_north = 0 }
 }
 
 es_ai_start_observation = {
@@ -205,6 +222,7 @@ es_ai_begin_rest = {
 
 es_ai_review = {
 	es_ai_measure = yes
+	es_ai_review_local_cost = yes
 	es_ai_score = yes
 	es_ai_choose = yes
 	if = {
@@ -315,6 +333,37 @@ es_ai_score = {
 	}
 	if = { limit = { check_variable = { es_ai_phase = 3 } } add_to_variable = { es_ai_stable = 5 } }
 	if = { limit = { check_variable = { es_ai_phase = 4 } } add_to_variable = { es_ai_active = 5 } }
+	# Old attacks may still be running during recovery. When the week ends
+	# with no wins and the same poor signal, resume local moves before AIFC.
+	if = {
+		limit = {
+			check_variable = { es_ai_phase = 5 }
+			check_variable = { es_ai_phase_days > 6 }
+			check_variable = { es_ai_samples > 5 }
+			check_variable = { es_ai_local_memory > 0 }
+			check_variable = { es_ai_delta < 1 }
+			check_variable = { es_ai_attack_wins = 0 }
+			check_variable = { es_ai_attack_losses > 2 }
+			check_variable = { es_ai_local_days > 2 }
+			check_variable = { es_ai_local_cost > 2.5 }
+			check_variable = { es_ai_local_status < 0.45 }
+		}
+		add_to_variable = { es_ai_stable = 50 }
+		log = "[GetDateText] ES-LESSON [This.GetTag] return=careful after_recovery"
+	}
+	# A small group can be exhausted even below the general 8% activity floor.
+	# Respect the existing recovery cooldown and the June scenario lock.
+	if = {
+		limit = {
+			check_variable = { es_ai_phase = 4 }
+			check_variable = { es_ai_local_bad = 2 }
+		}
+		add_to_variable = { es_ai_stable = 30 }
+		if = {
+			limit = { NOT = { has_country_flag = es_ai_rest_cooldown } }
+			add_to_variable = { es_ai_recover = 110 }
+		}
+	}
 }
 
 es_ai_choose = {

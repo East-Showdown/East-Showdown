@@ -37,3 +37,23 @@ es_ai_train_reserve = {
 	ai_strategy = { type = role_ratio id = es_reserve value = 1 }
 	ai_strategy = { type = template_prio id = es_reserve value = 15 }
 }
+
+# Remove only the additional weight when demand or available stocks fall.
+es_ai_training_extra = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_at_war = yes
+		has_country_flag = es_ai_can_train_reserve
+		has_country_flag = es_ai_training_ready
+		NOT = { has_country_flag = es_ai_local_brake }
+		check_variable = { es_ai_phase > 1 }
+		check_variable = { es_ai_phase < 5 }
+		has_manpower > 80000
+		has_equipment = { infantry_equipment > 20000 }
+		has_equipment = { support_equipment > 4000 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = es_reserve value = 4 }
+}

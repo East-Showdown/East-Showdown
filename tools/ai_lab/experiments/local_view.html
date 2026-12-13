@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>East Showdown · Дневник решений ИИ</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f5f6f4,#121b21);--panel:light-dark(white,#1a272f);--ink:light-dark(#162f38,#f1f5f6);--muted:light-dark(#465e67,#b4c4cd);--line:light-dark(#d5e0e3,#40545f);--a:light-dark(#136784,#80d9f2);--b:light-dark(#ac4719,#ffac78);--soft:light-dark(#e9eff1,#23353e)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:clamp(14px,3vw,38px)}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);line-height:1.17;letter-spacing:-.025em}
+h2{font-size:19px}small,.note,label{font-size:14px;color:var(--muted)}
+header{display:grid;gap:8px;margin-bottom:22px}header small{letter-spacing:.12em;font-weight:600}
+.controls{display:grid;grid-template-columns:1.5fr .72fr 1fr;gap:12px}
+label{display:grid;gap:5px;min-width:0}select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%;padding:9px;font:inherit;font-size:16px;min-height:44px}
+section{background:var(--panel);border-radius:14px;border:1px solid var(--line);padding:clamp(12px,2vw,22px);margin-top:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.key{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.a,.b{font-weight:600}.a{color:var(--a)}.b{color:var(--b)}
+#chart{display:block;width:100%;height:245px;touch-action:pan-y;cursor:crosshair}
+svg text{font:12px "Segoe UI",sans-serif;fill:var(--muted)}
+input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--ink);height:35px}
+.range{display:flex;align-items:center;gap:12px}.range button{background:var(--soft);color:var(--ink);border:0;border-radius:8px;min-width:44px;height:44px;font-size:22px}
+#date{font-weight:600}#source{margin:10px 0 0}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{margin:14px 0 0;min-width:0;background:var(--soft);border-radius:10px;padding:14px;overflow-wrap:anywhere}
+dl{margin:10px 0;display:grid;grid-template-columns:1fr auto;gap:5px 12px}dt{font-size:14px}dd{margin:0;text-align:right;font-weight:600}
+.event{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.event p+p{margin-top:6px}footer{display:grid;gap:7px;padding:16px 0}
+@media(max-width:680px){.controls,.panels{grid-template-columns:1fr;gap:8px}.row{gap:4px}.key{gap:6px 18px}#chart{height:215px}article{margin-top:8px}}
+</style>
+<main>
+<header><small>EAST SHOWDOWN · AI LAB</small><h1>Дневник решений ИИ</h1>
+<p class="note">Две партии на общих игровых датах. Выберите день, чтобы сопоставить бои, режим ИИ и последнюю оценку потерь.</p></header>
+<div class="controls">
+<label>Сравнение<select id="pair"></select></label>
+<label>Сторона<select id="side"><option value="UKR">Украина</option><option value="RUS">Россия</option></select></label>
+<label>Показатель<select id="metric"></select></label>
+</div>
+<section>
+<div class="row"><h2 id="heading"></h2><span id="period" class="note"></span></div>
+<div class="key"><span id="keyA" class="a"></span><span id="keyB" class="b"></span></div>
+<svg id="chart" role="img" aria-label="Динамика по датам"></svg>
+<div class="range"><button id="prev" aria-label="Предыдущий снимок">←</button>
+<input id="index" type="range" aria-label="Дата снимка" min="0" step="1" value="0">
+<button id="next" aria-label="Следующий снимок">→</button></div>
+<p id="source" class="note"></p>
+</section>
+<section>
+<div class="row"><h2 id="date"></h2><span id="sample" class="note"></span></div>
+<div id="cards" class="panels" aria-live="polite"></div>
+</section>
+<footer class="note">
+<p>В ежедневной серии атаки и оборона учитываются по дивизиям в бою на момент снимка. В длительном бою одна дивизия может попасть в несколько снимков. Потери и повторы взяты из завершившихся боёв основной игровой пары за предыдущие сутки.</p>
+<p>Повтор означает ещё одну победу обороны на той же провинции в течение 72 игровых часов. Индекс риска объединяет потери страны и долю дивизий в бою. Он не показывает точные потери ударной группы. События командиров покрывают лишь часть боёв. Местная пауза отражает выбор ИИ на дату проверки. Уже начатые бои могут продолжаться.</p>
+<p>В месячной серии численность резерва получена по идентификатору шаблона в сохранении. Изменения между снимками могут остаться незамеченными. Все значения относятся к симуляции HOI4.</p>
+</footer>
+</main>
+<script type="application/json" id="pack"><!--DATA--></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const {pairs,runs}=JSON.parse(el('pack').textContent);
+const phases=['Выключен','Подготовка','Начальная кампания','Стабилизация','Активность','Восстановление','Кризис'];
+const sectors={north:'север',south:'юг',east:'восток'};
+const reasons={demand:'нет запроса ещё на восемь частей',people:'недостаточно людей',spare:'мало основного снаряжения',support:'мало вспомогательного снаряжения',phase:'режим ИИ',brake:'временное ограничение атак'};
+const daily={attack:'Дивизии в атаке',failed_loss:'Потери в отбитых атаках',attack_loss:'Потери в атаках',repeat:'Повторные неудачи',defend:'Дивизии в обороне',fresh:'В атаках до суток',land:'Контроль провинций',fc_targets:'Цели ударных групп',reserve_active:'Резерв в поле',reserve_lines:'Линии обучения резерва'};
+const monthly={reserve_active:'Резерв в поле',reserve_lines:'Линии обучения резерва',cap:'Лимит шаблона',army:'Всего дивизий',total:'Потери в паре за войну'};
+const pulse={attack:'В атаке под командованием',defend:'В обороне под командованием',army:'Всего дивизий',loss:'Все потери, тыс.',mp:'Свободный резерв, тыс.',queue:'Люди в очереди'};
+const option=(text,v)=>new Option(text,v);
+const format=(v)=>v==null?'—':v.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const human=(d,full=false)=>new Date(d+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:full?'long':'short',year:full?'numeric':undefined,timeZone:'UTC'});
+const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
+pairs.forEach((p,i)=>el('pair').add(option(p.title,i)));
+let pair,series,days,values,xValues,fields;
+function selectPair(){
+  pair=pairs[Number(el('pair').value)];days=pair.days;series=[runs[pair.a],runs[pair.b]];
+  fields=series[0].pulse?pulse:series[0].monthly?monthly:daily;
+  const metric=el('metric'),old=metric.value;
+  metric.replaceChildren(...Object.entries(fields).map(([k,v])=>option(v,k)));
+  if(old in fields)metric.value=old;
+  const side=el('side').value;
+  const at=d=>series[1].observations[side][d].review;
+  let i=days.findIndex(d=>at(d)?.careful);
+  if(i<0)i=days.findIndex(d=>at(d)?.bad===2);
+  if(i<0)i=days.findIndex(d=>at(d)?.pauses?.some(p=>p[1]));
+  el('index').max=days.length-1;el('index').value=i<0?((series[0].monthly && !series[0].pulse)?days.length-1:0):i;
+  el('period').textContent=human(days[0])+' — '+human(days.at(-1),true);
+  const context=series[0].seed?'Обе ветки загружены из одного сохранения.':'Два отдельных старта. Случайные события могут различаться.';
+  el('source').textContent=context+' '+(pair.note||'');
+  el('sample').textContent=series[0].pulse?'Суточный журнал командиров':(series[0].monthly?'Ежемесячно':'Ежедневно')+' · 02:00';
+  draw();
+}
+function svg(tag,attrs,text){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));
+  if(text!=null)n.textContent=text;
+  el('chart').append(n);return n;
+}
+function draw(){
+  const name=el('metric').value,side=el('side').value;
+  values=series.map(run=>days.map(d=>run.observations[side][d]));
+  const chart=el('chart'),w=chart.clientWidth,h=chart.clientHeight;
+  chart.replaceChildren();el('heading').textContent=fields[name];
+  chart.setAttribute('aria-label',fields[name]+' по датам. '+el('period').textContent);
+  const data=values.map(rows=>rows.map(r=>r[name])),top=Math.max(...data.flat(),1);
+  const base=['land','army'].includes(name)?Math.max(0,Math.min(...data.flat())-1):0;
+  const peak=base+Math.max(4,Math.ceil((top-base)/4)*4);
+  const left=w<380?48:66,right=w-16,high=17,low=h-36;
+  const times=days.map(d=>Date.parse(d));xValues=times.map(t=>left+(right-left)*(t-times[0])/Math.max(1,times.at(-1)-times[0]));
+  const y=v=>low-(low-high)*(v-base)/(peak-base);
+  for(let i=0;i<5;i++){
+    const v=base+(peak-base)*i/4;
+    svg('line',{x1:left,y1:y(v),x2:right,y2:y(v),stroke:'var(--line)'});
+    svg('text',{x:left-7,y:y(v)+4,'text-anchor':'end'},format(v));
+  }
+  const ticks=Math.max(2,Math.min(days.length,Math.floor((right-left)/90)));
+  for(let i=0;i<ticks;i++){
+    const t=Math.round(i*(days.length-1)/(ticks-1));
+    svg('text',{x:xValues[t],y:h-10,'text-anchor':i===0?'start':i===ticks-1?'end':'middle'},human(days[t]));
+  }
+  series.forEach((run,i)=>{
+    const key=i?'B':'A',color=i?'var(--b)':'var(--a)';
+    const line=data[i].map((v,j)=>v==null?'':((j===0||data[i][j-1]==null?'M':'L')+xValues[j]+','+y(v))).join(' ');
+    svg('path',{d:line,fill:'none',stroke:color,'stroke-width':2.4,'stroke-dasharray':i?'6 4':'none'});
+    el('key'+key).textContent=(i?'B ┄ ':'A ━ ')+run.id+' · '+run.build;
+  });
+  const j=Number(el('index').value),x=xValues[j];
+  svg('line',{x1:x,x2:x,y1:high-4,y2:low+4,stroke:'var(--muted)','stroke-dasharray':'2 3'});
+  data.forEach((items,i)=>{
+    const v=items[j],color=i?'var(--b)':'var(--a)';
+    if(v!=null)svg('circle',{cx:x,cy:y(v),r:i?3.6:6,fill:color});
+    el('key'+(i?'B':'A')).textContent+=' · '+format(v);
+  });
+  el('date').textContent=human(days[j],true);
+  el('index').setAttribute('aria-valuetext',el('date').textContent);
+  el('prev').disabled=j===0; el('next').disabled=j===days.length-1;
+  el('cards').replaceChildren(...series.map((run,i)=>{
+    const r=values[i][j],card=node('article',''),dl=node('dl','');
+    card.append(node('strong',(i?'B · ':'A · ')+run.id+' · '+(phases[r.phase]||'Нет данных'),i?'b':'a'));
+    const start=run.startup.find(entry=>entry[1]===side);
+    if(start)card.append(node('p','Старт в '+start[0].split('.').at(-1)+':00 · '+phases[Number(start[2])],'note'));
+    const keys=run.monthly?Object.keys(fields):['attack','defend','attack_loss','failed_loss','repeat','land','reserve_active'];
+    keys.forEach(k=>dl.append(node('dt',fields[k]),node('dd',format(r[k]))));
+    if(!run.monthly){
+      const sum=k=>values[i].slice(0,j+1).reduce((z,v)=>z+v[k],0);
+      dl.append(node('dt','Потери в отбитых атаках с начала сравнения'),node('dd',format(sum('failed_loss'))));
+      dl.append(node('dt','Повторы с начала сравнения'),node('dd',format(sum('repeat'))));
+    }
+    card.append(dl);
+    if(!run.monthly||run.pulse){
+      const detail=node('div','','event');
+      const latest=values[i].slice(0,j+1).findLastIndex(d=>d.review);
+      if(latest<0)detail.append(node('p','Нет записи о полной проверке потерь.'));
+      else {
+        const s=values[i][latest].review;
+        const action=s.careful?'Осторожный выход из восстановления':s.bad===0&&s.pauses?'Местная пауза':['Без предупреждения','Предупреждение','Ограничение атак'][s.bad];
+        detail.append(node('strong',human(s.day)+' · '+String(s.hour).padStart(2,'0')+':00 · '+action));
+        for(const [area,again,duration] of s.pauses||[]){
+          detail.append(node('p',(again?'Повторная пауза':'Пауза')+' на '+duration+' дн. · '+sectors[area]));
+        }
+        detail.append(node('p','Индекс риска '+format(s.cost)+' · Память '+format(s.memory)+' из 3'));
+        detail.append(node('p','Состояние атак '+(s.days?format(s.status*100)+'%':'—')+' · Дней с атаками '+format(s.days)));
+        detail.append(node('p','Результаты командиров в атаке — побед '+format(s.wins)+', поражений '+format(s.lost)+'.'));
+        detail.append(node('p','В атаках '+format(s.off)+'%, в обороне '+format(s.def)+'%, потери армии '+format(s.strain)+'%. Изменение числа штатов '+format(s.delta)+'.'));
+      }
+      card.append(detail);
+    }
+    if(run.pulse){
+      const week=values[i].slice(0,j+1).findLast(d=>d.training)?.training;
+      if(week){
+        const note=node('div','','event');
+        note.append(node('strong',human(week.day)+' · Набор резервов'));
+        note.append(node('p','Движок запрашивает '+format(week.wanted)+' дивизий. В поле '+format(week.divs)+'.'));
+        const status=week.ready?'Включён повышенный приоритет набора.':week.watch?'Пройдена первая проверка.':week.blocked?'Набор не расширяется. Причина — '+week.blocked.split(' ').map(s=>reasons[s]).join(', ')+'.':'Дополнительный приоритет выключен.';
+        note.append(node('p',status));
+        card.append(note);
+      }
+    }
+    return card;
+  }));
+}
+function step(n){el('index').value=Number(el('index').value)+n;draw()}
+el('index').oninput=draw;el('pair').onchange=selectPair;el('side').onchange=draw;el('metric').onchange=draw;
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('chart').onclick=e=>{const x=e.clientX-el('chart').getBoundingClientRect().left;el('index').value=xValues.reduce((j,v,i)=>Math.abs(v-x)<Math.abs(xValues[j]-x)?i:j,0);draw()};
+selectPair();new ResizeObserver(draw).observe(el('chart'));
+</script>
+</html>

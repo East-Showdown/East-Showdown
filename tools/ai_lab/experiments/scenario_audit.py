@@ -14,12 +14,12 @@ from experiments.annual_metrics import payload, saves, section, stamp
 from experiments.scenario_metrics import data, geography, summarize
 
 RELEVANT = re.compile(
-    r"zz_es_formation_test|create_unit -- division string was not parsed correctly|"
+    r"zz_es_formation_test|zz_annual_counters|zz_es_lab|ammo_scripted_effects.txt|create_unit -- division string was not parsed correctly|"
     r"Not a valid compare token.*common/decisions/UKR_decisions\.txt.*11776|"
     r"RUS_historical_strategy_plan|ES_ai_|ES_adaptive_ai|ES_training_ai|es_reserve|ES_bz_breakthrough_scripted_effects|ai_templates/(?:RUS|UKR)\.txt|"
     r"ai_strategy/(?:RUS|WGN|UKR)\.txt|BZ_raid_decisions|WGN_conquest_missions_decisions|zz_es_test",
     re.IGNORECASE)
-TRACE = re.compile(r"ES-(?:PLAN|WGN|BZ|RESERVE|IND|AI |TEST|FORM)|bz_initiate_breakthrough|"
+TRACE = re.compile(r"ES-(?:PLAN|WGN|BZ|RESERVE|IND|AI |COST|LESSON|TRAIN|OBS|TEST|FORM)|bz_initiate_breakthrough|"
                    r"rus\.91\.a executed|WGN_kproject|Decision RUS_SMO_zeki_zakon|Decision UKR_(?:Form_49|disband_49|Form_11[678]|Form_47_mekhanizovana)\b|"
                    r"Focus RUS_(?:Reorganize_BARS|Start_covert_mobilization|forced_measures|amendments_to_the_Law_on_Mobilization|begin_partial_mobilization|general_mobilization|mobilize_MVD)|"
                    r"Decision (?:RUS_gp_SMO|RUS_(?:leftt?|right)bank_Dnieper|"
@@ -62,9 +62,11 @@ def verify(folder):
     for rel, expected in settings.get("overlay", {}).items():
         if digest(folder / "overlay" / rel) != expected:
             raise ValueError(f"Changed overlay in {folder.name}: {rel}")
+    if settings.get("preset") == "lite_monthly" and digest(folder / "counters.txt") != settings["counters_sha256"]:
+        raise ValueError(f"Changed daily observation script in {folder.name}")
     header = raw[:8192]
     days = [date(*stamp(ts)[:3]) for ts, _ in series]
-    cadence = "monthly" if settings.get("preset") in ("monthly", "sparse") else "daily"
+    cadence = "monthly" if settings.get("preset") in ("monthly", "sparse", "lite_monthly") else "daily"
     # A fast January run may miss the very first autosaves. Check the
     # bookmark to distinguish this from a resumption or a later scenario.
     expected_start = None

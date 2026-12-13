@@ -1,0 +1,244 @@
+# Called on an attacking leader's result. Each win offsets two losses.
+# These are observed leader results, not exact AIFC casualties or division IDs.
+es_ai_note_attack_sector = {
+	if = {
+		limit = {
+			FROM.FROM = {
+				OR = {
+					is_fighting_in_strategic_region = 27
+					is_fighting_in_strategic_region = 56
+					is_fighting_in_strategic_region = 57
+					is_fighting_in_strategic_region = 106
+					is_fighting_in_strategic_region = 107
+					is_fighting_in_strategic_region = 108
+					is_fighting_in_strategic_region = 109
+					is_fighting_in_strategic_region = 110
+					is_fighting_in_strategic_region = 111
+					is_fighting_in_strategic_region = 112
+				}
+			}
+		}
+		FROM = { add_to_variable = { es_ai_balance_south = es_ai_result } }
+	}
+	else_if = {
+		limit = {
+			FROM.FROM = {
+				OR = {
+					is_fighting_in_strategic_region = 31
+					is_fighting_in_strategic_region = 63
+					is_fighting_in_strategic_region = 116
+					is_fighting_in_strategic_region = 117
+					is_fighting_in_strategic_region = 118
+					is_fighting_in_strategic_region = 119
+					is_fighting_in_strategic_region = 120
+				}
+			}
+		}
+		FROM = { add_to_variable = { es_ai_balance_east = es_ai_result } }
+	}
+	else_if = {
+		limit = {
+			FROM.FROM = {
+				OR = {
+					is_fighting_in_strategic_region = 44
+					is_fighting_in_strategic_region = 65
+					is_fighting_in_strategic_region = 121
+					is_fighting_in_strategic_region = 122
+					is_fighting_in_strategic_region = 150
+				}
+			}
+		}
+		FROM = { add_to_variable = { es_ai_balance_north = es_ai_result } }
+	}
+}
+
+es_ai_clear_loss_memory = {
+	clr_country_flag = es_ai_local_caution
+	clr_country_flag = es_ai_local_brake
+	clr_country_flag = es_ai_pause_south
+	clr_country_flag = es_ai_pause_east
+	clr_country_flag = es_ai_pause_north
+	clr_country_flag = es_ai_recent_south
+	clr_country_flag = es_ai_recent_east
+	clr_country_flag = es_ai_recent_north
+	set_variable = { es_ai_local_memory = 0 }
+	set_variable = { es_ai_local_bad = 0 }
+}
+
+# Compare national strain to the average share in combat. Include defenders
+# in the denominator and require independent offensive evidence. The 2.5%
+# floor keeps one skirmish from magnifying the entire country's losses.
+es_ai_review_local_cost = {
+	set_variable = { es_ai_local_bad = 0 }
+	set_variable = { es_ai_local_cost = 0 }
+	set_variable = { es_ai_local_status = 0 }
+	set_variable = { es_ai_local_exposure = es_ai_tempo }
+	add_to_variable = { es_ai_local_exposure = es_ai_pressure }
+	if = { limit = { NOT = { has_variable = es_ai_local_memory } } set_variable = { es_ai_local_memory = 0 } }
+	if = {
+		limit = { check_variable = { es_ai_status_units > 0 } }
+		set_variable = { es_ai_local_status = { value = es_ai_status_sum divide = es_ai_status_units } }
+	}
+	if = {
+		limit = { check_variable = { es_ai_samples > 5 } }
+		set_temp_variable = { es_exposed = es_ai_local_exposure }
+		clamp_temp_variable = { var = es_exposed min = 2.5 }
+		set_variable = { es_ai_local_cost = { value = es_ai_strain multiply = 100 divide = es_exposed } }
+		set_temp_variable = { es_margin = es_ai_attack_losses }
+		subtract_from_temp_variable = { es_margin = { value = es_ai_attack_wins multiply = 2 } }
+		set_temp_variable = { es_ai_repeat = 0 }
+
+		# Successful results clear the memory of that sector independently.
+		if = {
+			limit = { check_variable = { es_ai_balance_south < -1 } }
+			clr_country_flag = es_ai_recent_south
+			clr_country_flag = es_ai_pause_south
+		}
+		if = {
+			limit = { check_variable = { es_ai_balance_east < -1 } }
+			clr_country_flag = es_ai_recent_east
+			clr_country_flag = es_ai_pause_east
+		}
+		if = {
+			limit = { check_variable = { es_ai_balance_north < -1 } }
+			clr_country_flag = es_ai_recent_north
+			clr_country_flag = es_ai_pause_north
+		}
+
+		# A local pause is allowed even if a different part of the map improved.
+		# Never credit defensive wins as successful attacks.
+		if = {
+			limit = {
+				check_variable = { es_ai_phase > 1 }
+				check_variable = { es_ai_phase < 5 }
+				check_variable = { es_ai_local_days > 2 }
+				check_variable = { es_ai_strain > 0.08 }
+				check_variable = { es_ai_local_cost > 2.5 }
+			}
+			# Repeated setbacks in the same sector require fewer fresh losses.
+			# A running pause cannot renew itself. Timers belong to this country.
+			if = {
+				limit = {
+					NOT = { has_country_flag = es_ai_pause_south }
+					check_variable = { es_ai_balance_south > 1 }
+					has_country_flag = es_ai_recent_south
+				}
+				set_country_flag = { flag = es_ai_pause_south value = 1 days = 9 }
+				set_temp_variable = { es_ai_repeat = 1 }
+				set_country_flag = { flag = es_ai_recent_south value = 1 days = 28 }
+				log = "[GetDateText] ES-LESSON [This.GetTag] sector=south repeat=1 days=9"
+			}
+			else_if = {
+				limit = {
+					NOT = { has_country_flag = es_ai_pause_south }
+					check_variable = { es_ai_balance_south > 3 }
+				}
+				set_country_flag = { flag = es_ai_pause_south value = 1 days = 5 }
+				set_country_flag = { flag = es_ai_recent_south value = 1 days = 28 }
+				log = "[GetDateText] ES-LESSON [This.GetTag] sector=south repeat=0 days=5"
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = es_ai_pause_east }
+					check_variable = { es_ai_balance_east > 1 }
+					has_country_flag = es_ai_recent_east
+				}
+				set_country_flag = { flag = es_ai_pause_east value = 1 days = 9 }
+				set_temp_variable = { es_ai_repeat = 1 }
+				set_country_flag = { flag = es_ai_recent_east value = 1 days = 28 }
+				log = "[GetDateText] ES-LESSON [This.GetTag] sector=east repeat=1 days=9"
+			}
+			else_if = {
+				limit = {
+					NOT = { has_country_flag = es_ai_pause_east }
+					check_variable = { es_ai_balance_east > 3 }
+				}
+				set_country_flag = { flag = es_ai_pause_east value = 1 days = 5 }
+				set_country_flag = { flag = es_ai_recent_east value = 1 days = 28 }
+				log = "[GetDateText] ES-LESSON [This.GetTag] sector=east repeat=0 days=5"
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = es_ai_pause_north }
+					check_variable = { es_ai_balance_north > 1 }
+					has_country_flag = es_ai_recent_north
+				}
+				set_country_flag = { flag = es_ai_pause_north value = 1 days = 9 }
+				set_temp_variable = { es_ai_repeat = 1 }
+				set_country_flag = { flag = es_ai_recent_north value = 1 days = 28 }
+				log = "[GetDateText] ES-LESSON [This.GetTag] sector=north repeat=1 days=9"
+			}
+			else_if = {
+				limit = {
+					NOT = { has_country_flag = es_ai_pause_north }
+					check_variable = { es_ai_balance_north > 3 }
+				}
+				set_country_flag = { flag = es_ai_pause_north value = 1 days = 5 }
+				set_country_flag = { flag = es_ai_recent_north value = 1 days = 28 }
+				log = "[GetDateText] ES-LESSON [This.GetTag] sector=north repeat=0 days=5"
+			}
+			# Under pressure, casualties alone cannot justify a retreat. Require
+			# a second setback in the same sector AND independent attack evidence.
+			set_temp_variable = { es_ai_confirmed = 0 }
+			if = {
+				limit = {
+					check_variable = { es_ai_repeat = 1 }
+					check_variable = { es_ai_phase = 4 }
+					check_variable = { es_ai_attack_losses > 3 }
+					check_variable = { es_ai_attack_wins = 0 }
+					check_variable = { es_ai_local_days > 3 }
+					check_variable = { es_ai_status_units > 9 }
+					check_variable = { es_ai_local_status < 0.40 }
+				}
+				set_temp_variable = { es_ai_confirmed = 1 }
+			}
+			if = {
+				limit = {
+					check_variable = { es_ai_delta < 1 }
+					check_variable = { es_ai_tempo > 0.3 }
+					OR = {
+						check_variable = { es_ai_tempo > es_ai_pressure }
+						check_variable = { es_ai_confirmed = 1 }
+					}
+					OR = {
+						check_variable = { es_margin > 2 }
+						AND = {
+							check_variable = { es_ai_status_units > 9 }
+							# A leader result is not emitted for every battle. Use a sustained
+							# below-midpoint reading only when confirmed wins are scarce.
+							check_variable = { es_ai_local_days > 3 }
+							check_variable = { es_ai_local_status < 0.45 }
+							check_variable = { es_ai_attack_wins < 2 }
+						}
+					}
+				}
+				set_variable = { es_ai_local_bad = 1 }
+				# Repetition within the next few reviews warrants a longer break.
+				if = {
+					limit = {
+						OR = {
+							check_variable = { es_ai_confirmed = 1 }
+							check_variable = { es_ai_local_memory > 0 }
+							AND = { check_variable = { es_ai_local_cost > 8 } check_variable = { es_margin > 5 } }
+						}
+					}
+					set_variable = { es_ai_local_bad = 2 }
+					set_country_flag = { flag = es_ai_local_brake value = 1 days = 7 }
+				}
+				add_to_variable = { es_ai_local_memory = 2 }
+				clamp_variable = { var = es_ai_local_memory max = 3 }
+				set_country_flag = { flag = es_ai_local_caution value = 1 days = 14 }
+			}
+		}
+		if = {
+			limit = { check_variable = { es_ai_local_bad = 0 } check_variable = { es_ai_local_memory > 0 } }
+			if = {
+				limit = { OR = { check_variable = { es_ai_delta > 0 } check_variable = { es_margin < -2 } } }
+				set_variable = { es_ai_local_memory = 0 }
+				clr_country_flag = es_ai_local_caution
+			}
+			else = { subtract_from_variable = { es_ai_local_memory = 1 } }
+		}
+		log = "[GetDateText] ES-COST [This.GetTag] phase=[?es_ai_phase] off=[?es_ai_tempo] def=[?es_ai_pressure] days=[?es_ai_local_days] strain=[?es_ai_strain] cost=[?es_ai_local_cost] status=[?es_ai_local_status] wins=[?es_ai_attack_wins] lost=[?es_ai_attack_losses] delta=[?es_ai_delta] south=[?es_ai_balance_south] east=[?es_ai_balance_east] north=[?es_ai_balance_north] bad=[?es_ai_local_bad] memory=[?es_ai_local_memory]"
+	}
+}

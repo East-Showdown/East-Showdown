@@ -256,6 +256,7 @@ ammunition_calculate_need = {
 	set_temp_variable = { ammunition_divisions_sum = 0 }
 	set_temp_variable = { ammunition_divisions_off_sum = 0 }
 	set_temp_variable = { ammunition_divisions_def_sum = 0 }
+	set_temp_variable = { es_ai_offensive_progress = 0 }
 	set_temp_variable = { ammunition_need_sum_k = 0 }
 	set_temp_variable = { ammunition_factor_off_temp = ammunition_factor_off }
 	set_temp_variable = { ammunition_factor_def_temp = ammunition_factor_def }
@@ -278,6 +279,11 @@ ammunition_calculate_need = {
 			add_to_temp_variable = { ammunition_divisions_sum = num_units }
 			add_to_temp_variable = { ammunition_divisions_off_sum = num_units_offensive_combats }
 			add_to_temp_variable = { ammunition_divisions_def_sum = num_units_defensive_combats }
+			# Reuse the leader pass to observe ongoing attacks, even without a completed battle.
+			if = {
+				limit = { check_variable = { num_units_offensive_combats > 0 } }
+				add_to_temp_variable = { es_ai_offensive_progress = { value = avg_offensive_combat_status multiply = num_units_offensive_combats } }
+			}
 
 			ammunition_calculate_base_consumption = yes
 			add_to_temp_variable = {
@@ -295,6 +301,10 @@ ammunition_calculate_need = {
 	set_variable = { ammunition_divisions = ammunition_divisions_sum }
 	set_variable = { ammunition_divisions_off = ammunition_divisions_off_sum }
 	set_variable = { ammunition_divisions_def = ammunition_divisions_def_sum }
+	if = {
+		limit = { is_ai = yes OR = { tag = RUS tag = UKR } }
+		set_variable = { es_ai_daily_progress = es_ai_offensive_progress }
+	}
 	set_variable = { ammunition_need_level_1_k = ammunition_need_sum_k }
 
 	if = {
