@@ -1,0 +1,334 @@
+# Country scope. 0 off, 1 preparation, 2 opening, 3 stabilization,
+# 4 active, 5 recovery, 6 crisis. Escalations can interrupt a review cycle.
+es_ai_tick = {
+	if = {
+		limit = { is_ai = yes has_capitulated = no es_ai_at_war = yes }
+		if = {
+			limit = { NOT = { has_country_flag = es_ai_running } }
+			set_country_flag = es_ai_running
+			set_variable = { es_ai_war_days = 0 }
+			set_variable = { es_ai_phase_days = 0 }
+			set_variable = { es_ai_phase = 1 }
+			es_ai_start_observation = yes
+		}
+		else_if = {
+			# Upgrade a v1 save without interpreting the change of measurement as a gain.
+			limit = { NOT = { has_variable = es_ai_last_losses } }
+			es_ai_start_observation = yes
+		}
+		add_to_variable = { es_ai_war_days = 1 }
+		add_to_variable = { es_ai_phase_days = 1 }
+		subtract_from_variable = { es_ai_review_in = 1 }
+		if = { limit = { tag = UKR } es_ai_update_kyiv = yes }
+		# Reuse the mod's daily leader totals. Do not enumerate divisions a second time.
+		if = {
+			limit = { has_variable = ammunition_divisions check_variable = { ammunition_divisions > 0 } }
+			add_to_variable = { es_ai_samples = 1 }
+			add_to_variable = { es_ai_units = ammunition_divisions }
+			add_to_variable = { es_ai_attacks = ammunition_divisions_off }
+			add_to_variable = { es_ai_defenses = ammunition_divisions_def }
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { es_ai_review_in < 1 }
+					AND = { es_ai_emergency = yes NOT = { check_variable = { es_ai_phase = 6 } } }
+					AND = { check_variable = { es_ai_phase = 5 } check_variable = { es_ai_phase_days > 6 } }
+					AND = {
+						check_variable = { es_ai_phase = 2 }
+						OR = { es_ai_first_campaign = no date > 2022.4.14 check_variable = { es_ai_war_days > 42 } }
+					}
+				}
+			}
+			es_ai_review = yes
+			set_variable = { es_ai_review_in = 7 }
+		}
+	}
+	else = {
+		if = {
+			limit = { has_country_flag = es_ai_running }
+			clr_country_flag = es_ai_running
+			clr_country_flag = es_ai_kyiv_pressure
+			clr_country_flag = es_ai_kyiv_heavy
+			clr_country_flag = es_ai_shortage
+			clr_country_flag = es_ai_rest_cooldown
+			set_country_flag = es_ai_opening_closed
+			set_variable = { es_ai_phase = 0 }
+			log = "[GetDateText] ES-AI [This.GetTag] off"
+		}
+		if = {
+			limit = { is_ai = yes has_capitulated = no es_ai_prewar = yes }
+			set_variable = { es_ai_phase = 1 }
+		}
+		else_if = {
+			limit = { check_variable = { es_ai_phase = 1 } }
+			set_variable = { es_ai_phase = 0 }
+		}
+	}
+}
+
+es_ai_update_kyiv = {
+	if = {
+		limit = { es_ai_kyiv_contact = yes }
+		set_variable = { es_ai_quiet_days = 0 }
+		if = {
+			limit = { NOT = { has_country_flag = es_ai_kyiv_pressure } }
+			set_country_flag = es_ai_kyiv_pressure
+			set_variable = { es_ai_review_in = 0 }
+			log = "[GetDateText] ES-AI UKR Kyiv contact"
+		}
+		if = {
+			limit = { RUS = { num_divisions_in_states = { count > 11 states = { 73 83 86 87 94 95 98 } } } }
+			if = {
+				limit = { NOT = { has_country_flag = es_ai_kyiv_heavy } }
+				set_country_flag = es_ai_kyiv_heavy
+				log = "[GetDateText] ES-AI UKR Kyiv reinforcement"
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = es_ai_kyiv_heavy RUS = { num_divisions_in_states = { count < 6 states = { 73 83 86 87 94 95 98 } } } }
+			clr_country_flag = es_ai_kyiv_heavy
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = es_ai_kyiv_pressure }
+		add_to_variable = { es_ai_quiet_days = 1 }
+		if = {
+			limit = { check_variable = { es_ai_quiet_days > 4 } }
+			clr_country_flag = es_ai_kyiv_pressure
+			clr_country_flag = es_ai_kyiv_heavy
+			set_variable = { es_ai_review_in = 0 }
+			log = "[GetDateText] ES-AI UKR Kyiv clear"
+		}
+	}
+}
+
+es_ai_reset_samples = {
+	set_variable = { es_ai_samples = 0 }
+	set_variable = { es_ai_units = 0 }
+	set_variable = { es_ai_attacks = 0 }
+	set_variable = { es_ai_defenses = 0 }
+}
+
+es_ai_start_observation = {
+	set_variable = { es_ai_review_in = 0 }
+	set_variable = { es_ai_last_control = num_controlled_states }
+	set_variable = { es_ai_last_losses = casualties_k }
+	es_ai_reset_samples = yes
+}
+
+es_ai_measure = {
+	set_variable = { es_ai_control = num_controlled_states }
+	set_variable = { es_ai_delta = es_ai_control }
+	subtract_from_variable = { es_ai_delta = es_ai_last_control }
+	set_variable = { es_ai_last_control = es_ai_control }
+
+	# Strain is the change in the game loss counter as a percent of the current fielded army.
+	set_variable = { es_ai_losses = casualties_k }
+	subtract_from_variable = { es_ai_losses = es_ai_last_losses }
+	clamp_variable = { var = es_ai_losses min = 0 }
+	set_variable = { es_ai_last_losses = casualties_k }
+	set_variable = { es_ai_capacity = deployed_army_manpower_k }
+	set_variable = { es_ai_reserves = manpower_k }
+	set_variable = { es_ai_strain = 0 }
+	set_variable = { es_ai_tempo = 0 }
+	set_variable = { es_ai_pressure = 0 }
+	if = {
+		limit = { check_variable = { es_ai_capacity > 0 } }
+		set_variable = { es_ai_strain = { value = es_ai_losses multiply = 100 divide = es_ai_capacity } }
+	}
+	if = {
+		limit = { check_variable = { es_ai_units > 0 } }
+		set_variable = { es_ai_tempo = { value = es_ai_attacks multiply = 100 divide = es_ai_units } }
+		set_variable = { es_ai_pressure = { value = es_ai_defenses multiply = 100 divide = es_ai_units } }
+	}
+	if = {
+		limit = { has_equipment = { infantry_equipment < 1000 } }
+		set_country_flag = es_ai_shortage
+	}
+	else_if = {
+		limit = { has_equipment = { infantry_equipment > 1999 } }
+		clr_country_flag = es_ai_shortage
+	}
+}
+
+es_ai_begin_rest = {
+	# Timed flags without a value are saved with value=0 in this build.
+	set_country_flag = { flag = es_ai_rest_cooldown value = 1 days = 21 }
+}
+
+es_ai_review = {
+	es_ai_measure = yes
+	es_ai_score = yes
+	es_ai_choose = yes
+	if = {
+		limit = { NOT = { check_variable = { es_ai_phase = es_ai_next } } }
+		set_variable = { es_ai_previous = es_ai_phase }
+		set_variable = { es_ai_phase = es_ai_next }
+		set_variable = { es_ai_phase_days = 0 }
+		if = {
+			limit = { check_variable = { es_ai_phase = 5 } }
+			es_ai_begin_rest = yes
+		}
+		log = "[GetDateText] ES-AI [This.GetTag] phase [?es_ai_previous] -> [?es_ai_phase] active=[?es_ai_active] stabilize=[?es_ai_stable] recovery=[?es_ai_recover] delta=[?es_ai_delta] reserves_k=[?es_ai_reserves] tempo=[?es_ai_tempo] pressure=[?es_ai_pressure] strain=[?es_ai_strain]"
+	}
+	if = {
+		limit = { check_variable = { es_ai_phase > 2 } }
+		set_country_flag = es_ai_opening_closed
+	}
+	es_ai_reset_samples = yes
+}
+
+# The opening has its own override. Thereafter no calendar date grants initiative.
+es_ai_score = {
+	set_variable = { es_ai_stable = 45 }
+	set_variable = { es_ai_recover = 15 }
+	if = {
+		limit = { tag = RUS }
+		set_variable = { es_ai_active = 55 }
+		if = {
+			limit = { has_country_flag = RUS_failure_of_SMO check_variable = { es_ai_phase = 2 } }
+			add_to_variable = { es_ai_stable = 40 }
+		}
+	}
+	else = {
+		set_variable = { es_ai_active = 38 }
+		if = {
+			# Mobilization and recovery are independent of the start date.
+			limit = {
+				check_variable = { es_ai_capacity > 0 }
+				check_variable = { es_ai_reserves > 40 }
+				check_variable = { es_ai_strain < 1.6 }
+				NOT = { has_idea = ukr_unexpected_strike_singleplayer }
+				NOT = { has_idea = ukr_unexpected_strike }
+				NOT = { has_idea = ukr_unexpected_strike_ai }
+				NOT = { has_country_flag = es_ai_shortage }
+			}
+			add_to_variable = { es_ai_active = 18 }
+		}
+		if = {
+			limit = { has_country_flag = es_ai_kyiv_pressure }
+			add_to_variable = { es_ai_stable = 35 }
+		}
+	}
+
+	if = {
+		limit = { check_variable = { es_ai_delta < 0 } }
+		add_to_variable = { es_ai_stable = 14 }
+	}
+	else_if = {
+		limit = { check_variable = { es_ai_delta > 0 } }
+		add_to_variable = { es_ai_active = 16 }
+	}
+	if = {
+		limit = { has_country_flag = es_ai_shortage }
+		add_to_variable = { es_ai_recover = 30 }
+		subtract_from_variable = { es_ai_active = 10 }
+	}
+	if = {
+		limit = { check_variable = { es_ai_reserves < 20 } }
+		add_to_variable = { es_ai_recover = 20 }
+		subtract_from_variable = { es_ai_active = 12 }
+	}
+
+	# Only a full observation interval can qualify as a stalled, expensive effort.
+	if = {
+		limit = {
+			check_variable = { es_ai_samples > 5 }
+			check_variable = { es_ai_tempo > 12 }
+			check_variable = { es_ai_strain > 1.6 }
+			check_variable = { es_ai_delta < 1 }
+		}
+		add_to_variable = { es_ai_recover = 80 }
+		# During cooldown the country can still reconsider an unproductive active plan.
+		add_to_variable = { es_ai_stable = 15 }
+	}
+	# A stock shortage still directs production. It cannot renew a pause on its own.
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = es_ai_rest_cooldown
+				check_variable = { es_ai_phase = 5 }
+				AND = { check_variable = { es_ai_phase > 2 } check_variable = { es_ai_tempo < 8 } }
+			}
+		}
+		set_variable = { es_ai_recover = 0 }
+	}
+	# Retain local initiative after a quiet week under pressure, unless losses are high.
+	if = {
+		limit = {
+			check_variable = { es_ai_phase > 2 }
+			check_variable = { es_ai_samples > 5 }
+			check_variable = { es_ai_pressure > 12 }
+			check_variable = { es_ai_tempo < 8 }
+			check_variable = { es_ai_strain < 1.6 }
+			NOT = { has_country_flag = es_ai_kyiv_heavy }
+		}
+		add_to_variable = { es_ai_active = 25 }
+	}
+	if = { limit = { check_variable = { es_ai_phase = 3 } } add_to_variable = { es_ai_stable = 5 } }
+	if = { limit = { check_variable = { es_ai_phase = 4 } } add_to_variable = { es_ai_active = 5 } }
+}
+
+es_ai_choose = {
+	if = {
+		limit = { es_ai_emergency = yes }
+		set_variable = { es_ai_next = 6 }
+	}
+	else_if = {
+		# Seed once. The normal 14-day posture and early recovery rules take over.
+		limit = { es_ai_posture_start = yes }
+		if = {
+			limit = {
+				OR = {
+					AND = { tag = RUS ES_is_april_2022_start = yes }
+					AND = { tag = UKR ES_is_september_2022_start = yes }
+					AND = { tag = UKR es_ai_summer_2023_start = yes }
+				}
+			}
+			set_variable = { es_ai_next = 4 }
+		}
+		else = { set_variable = { es_ai_next = 3 } }
+	}
+	else_if = {
+		limit = {
+			es_ai_first_campaign = yes
+			check_variable = { es_ai_war_days < 43 }
+			NOT = { date > 2022.4.14 }
+			OR = {
+				NOT = { has_country_flag = es_ai_shortage }
+				check_variable = { es_ai_reserves > 19.999 }
+			}
+		}
+		set_variable = { es_ai_next = 2 }
+	}
+	else_if = {
+		# Ordinary posture changes need two weeks. Costly stalls can interrupt
+		# after one full week. Rest and crisis keep their own exit conditions.
+		limit = {
+			OR = { check_variable = { es_ai_phase = 3 } check_variable = { es_ai_phase = 4 } }
+			check_variable = { es_ai_phase_days < 14 }
+			OR = {
+				check_variable = { es_ai_phase_days < 7 }
+				check_variable = { es_ai_recover < 90 }
+			}
+		}
+		set_variable = { es_ai_next = es_ai_phase }
+	}
+	else_if = {
+		limit = { check_variable = { es_ai_phase = 5 } check_variable = { es_ai_phase_days < 7 } }
+		set_variable = { es_ai_next = 5 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { es_ai_active > es_ai_stable }
+			check_variable = { es_ai_active > es_ai_recover }
+		}
+		set_variable = { es_ai_next = 4 }
+	}
+	else_if = {
+		limit = { check_variable = { es_ai_recover > es_ai_stable } }
+		set_variable = { es_ai_next = 5 }
+	}
+	else = { set_variable = { es_ai_next = 3 } }
+}

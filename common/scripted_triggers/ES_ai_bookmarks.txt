@@ -1,35 +1,51 @@
-# Initial posture for campaigns which start at war. Only the corresponding
-# bookmark qualifies, so an older campaign cannot switch by passing the date.
-ES_ai_bookmark_spring = {
-	ES_is_april_2022_start = yes
-	date < 2022.04.29
+es_ai_first_campaign = {
+	check_variable = { global.SCENARIO_SELECTED = 1 }
+	NOT = { has_start_date > 2022.4.14 }
+	NOT = { RUS = { has_country_flag = RUS_failure_of_SMO } }
+	NOT = { has_country_flag = es_ai_opening_closed }
 }
 
-ES_ai_bookmark_summer = {
-	NOT = { has_start_date < 2023.06.01 }
-	has_start_date < 2023.06.02
+es_ai_summer_2023_start = {
+	NOT = { has_start_date < 2023.6.1 }
+	has_start_date < 2023.6.2
 }
 
-ES_ai_bookmark_ukr_initiative = {
+es_ai_posture_start = {
+	check_variable = { es_ai_war_days = 1 }
+	NOT = { has_country_flag = es_ai_opening_closed }
 	OR = {
-		AND = { ES_is_september_2022_start = yes date < 2022.09.20 }
-		AND = { ES_ai_bookmark_summer = yes date < 2023.06.15 }
+		AND = { ES_is_april_2022_start = yes date < 2022.4.17 }
+		AND = { ES_is_september_2022_start = yes date < 2022.9.8 }
+		AND = { es_ai_summer_2023_start = yes date < 2023.6.3 }
 	}
 }
 
-ES_ai_bookmark_ready = {
-	is_ai = yes
-	has_capitulated = no
-	NOT = { surrender_progress > 0.55 }
-	NOT = { ES_RUS_UKR_invasion_response_active = yes }
+es_ai_at_war = {
 	OR = {
-		AND = { original_tag = RUS has_war_with = UKR controls_state = 14 }
-		AND = { original_tag = UKR has_war_with = RUS controls_state = 94 }
+		AND = { tag = UKR has_war_with = RUS }
+		AND = { tag = RUS has_war_with = UKR }
 	}
 }
 
-ES_ai_bookmark_ukr_ready = {
-	NOT = { has_idea = UKR_exhausted_army_idea_ai }
-	NOT = { has_idea = UKR_exhausted_army_idea }
-	NOT = { has_country_flag = ES_UKR_summer_2023_aifc_priorities_finished }
+es_ai_prewar = {
+	es_ai_first_campaign = yes
+	es_ai_at_war = no
+	NOT = { RUS = { has_country_flag = RUS_start_SMO } }
+}
+
+es_ai_emergency = {
+	OR = {
+		surrender_progress > 0.55
+		AND = { tag = UKR NOT = { controls_state = 94 } }
+		AND = { tag = RUS NOT = { controls_state = 14 } }
+	}
+}
+
+es_ai_kyiv_contact = {
+	RUS = {
+		num_divisions_in_states = {
+			count > 0
+			states = { 73 83 86 87 94 95 98 }
+		}
+	}
 }

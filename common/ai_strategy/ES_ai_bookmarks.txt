@@ -1,58 +1,15 @@
-# The regular autoplan uses priority 2000 and the invasion response 3000.
-# Return control to those rules after the first fortnight.
-ES_ai_bookmark_active = {
-	allowed = { OR = { original_tag = RUS original_tag = UKR } }
-	enable = {
-		ES_ai_bookmark_ready = yes
-		OR = {
-			AND = { original_tag = RUS ES_ai_bookmark_spring = yes }
-			AND = { original_tag = UKR ES_ai_bookmark_ukr_initiative = yes ES_ai_bookmark_ukr_ready = yes }
-		}
-	}
-	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_control
-		country_trigger = { OR = { tag = RUS tag = UKR } has_war_with = FROM }
-		ordertype = front
-		priority = 2100
-		execution_type = balanced
-		execute_order = yes
-		manual_attack = yes
-	}
-}
-
-ES_ai_bookmark_stabilize = {
-	allowed = { OR = { original_tag = RUS original_tag = UKR } }
-	enable = {
-		ES_ai_bookmark_ready = yes
-		OR = {
-			AND = { original_tag = UKR ES_ai_bookmark_spring = yes }
-			AND = { original_tag = RUS ES_ai_bookmark_ukr_initiative = yes }
-		}
-	}
-	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_control
-		country_trigger = { OR = { tag = RUS tag = UKR } has_war_with = FROM }
-		ordertype = front
-		priority = 2100
-		execution_type = careful
-		manual_attack = no
-	}
-}
-
-# Existing ES_AIFC_summer_2023 stages select the targets. Reinforce the
-# southern request for UKR only, without creating another target list.
+# ES_AIFC_summer_2023 selects the targets. This additional request follows
+# active phases only and never applies to a campaign started in 2022.
 ES_ai_bookmark_ukr_south = {
-	allowed = { original_tag = UKR ES_ai_bookmark_summer = yes }
+	allowed = { original_tag = UKR es_ai_summer_2023_start = yes }
 	enable = {
-		ES_ai_bookmark_ready = yes
-		ES_ai_bookmark_ukr_ready = yes
+		is_ai = yes
+		has_war_with = RUS
+		check_variable = { es_ai_phase = 4 }
 		date < 2023.07.13
-		OR = {
-			ES_ai_bookmark_ukr_initiative = yes
-			NOT = { has_idea = ES_ai_autoplan_paused }
-		}
+		NOT = { has_idea = UKR_exhausted_army_idea_ai }
+		NOT = { has_idea = UKR_exhausted_army_idea }
+		NOT = { has_country_flag = ES_UKR_summer_2023_aifc_priorities_finished }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = front_unit_request area = left_zaporozie area = left_kherson value = 220 }

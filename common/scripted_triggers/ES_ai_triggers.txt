@@ -1,19 +1,8 @@
 # AI conditions
 
 # ============================================================================
-# Autoplan modes
+# Regional response and weekly support
 # ============================================================================
-
-ES_RUS_january_2022_autoplan = {
-	ES_is_january_2022_start = yes
-}
-
-ES_RUS_post_mobilization_autoplan = {
-	OR = {
-		has_idea = RUS_disruption_of_the_operation_3_singleplayer
-		has_completed_focus = RUS_begin_partial_mobilization
-	}
-}
 
 # Activated by the alternative Ukrainian invasion focus; also recognizes existing saves.
 ES_RUS_UKR_invasion_response_active = {
@@ -38,6 +27,40 @@ ES_UKR_early_balanced_autoplan_window = {
 		AND = {
 			NOT = { has_country_flag = ES_UKR_ai_autumn_storm_seen }
 			NOT = { has_completed_focus = UKR_launch_autumn_campaign }
+		}
+	}
+}
+
+# Keep the historical weekly grant rules separate from order execution.
+ES_ai_weekly_support_excluded = {
+	OR = {
+		AND = {
+			original_tag = RUS
+			NOT = { ES_RUS_UKR_invasion_response_active = yes }
+			is_ai = yes
+			has_war_with = UKR
+			date < 2023.10.01
+			OR = {
+				has_idea = RUS_disruption_of_the_operation_3_singleplayer
+				has_completed_focus = RUS_begin_partial_mobilization
+			}
+		}
+		AND = {
+			original_tag = UKR
+			is_ai = yes
+			has_war_with = RUS
+			OR = {
+				has_idea = UKR_exhausted_army_idea_ai
+				AND = {
+					OR = { has_completed_focus = UKR_positional_deadlock has_completed_focus = UKR_rf_positional_deadlock }
+					has_idea = UKR_exhausted_army_idea
+				}
+				AND = {
+					NOT = { OR = { has_completed_focus = UKR_positional_deadlock has_completed_focus = UKR_rf_positional_deadlock } }
+					NOT = { has_country_flag = UKR_ai_final_push_started }
+					NOT = { ES_UKR_early_balanced_autoplan_window = yes }
+				}
+			}
 		}
 	}
 }

@@ -1,127 +1,139 @@
-ES_ai_pause_general_battleplans = {
-	allowed = {
-		OR = {
-			original_tag = RUS
-			original_tag = UKR
-		}
+# Only the initial campaign forces execution. Later phases leave activation
+# to the engine, except during a short recovery or the first week of crisis.
+es_ai_RUS_opening = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR check_variable = { es_ai_phase = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = UKR
+		ordertype = front
+		priority = 140
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
 	}
+}
+
+es_ai_RUS_careful = {
+	allowed = { original_tag = RUS }
 	enable = {
-		NOT = { ES_RUS_UKR_invasion_response_active = yes }
 		is_ai = yes
-		has_idea = ES_ai_autoplan_paused
+		has_war_with = UKR
 		OR = {
-			AND = { original_tag = RUS has_war_with = UKR }
-			AND = { original_tag = UKR has_war_with = RUS }
+			check_variable = { es_ai_phase = 3 }
+			AND = { check_variable = { es_ai_phase = 6 } check_variable = { es_ai_phase_days > 6 } }
 		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		country_trigger = { has_war_with = FROM }
+		tag = UKR
 		ordertype = front
-		priority = 2000
+		priority = 140
+		execution_type = careful
+		manual_attack = no
+	}
+}
+
+es_ai_RUS_active = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		has_war_with = UKR
+		check_variable = { es_ai_phase = 4 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = UKR
+		ordertype = front
+		priority = 140
+		execution_type = balanced
+		manual_attack = yes
+	}
+}
+
+es_ai_RUS_hold = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		has_war_with = UKR
+		OR = {
+			check_variable = { es_ai_phase = 5 }
+			AND = { check_variable = { es_ai_phase = 6 } check_variable = { es_ai_phase_days < 7 } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = UKR
+		ordertype = front
+		priority = 140
+		execution_type = careful
 		execute_order = no
 		manual_attack = no
 	}
 }
 
-ES_ai_execute_general_battleplans_careful = {
-	allowed = {
-		OR = {
-			original_tag = RUS
-			original_tag = UKR
-		}
-	}
+es_ai_UKR_careful = {
+	allowed = { original_tag = UKR }
 	enable = {
-		NOT = { ES_RUS_UKR_invasion_response_active = yes }
 		is_ai = yes
-		NOT = { has_idea = ES_ai_autoplan_paused }
+		has_war_with = RUS
 		OR = {
-			AND = {
-				original_tag = RUS
-				has_war_with = UKR
-				OR = {
-					AND = { ES_RUS_january_2022_autoplan = yes ES_RUS_post_mobilization_autoplan = yes }
-					AND = { NOT = { ES_RUS_january_2022_autoplan = yes } UKR = { is_ai = yes } }
-				}
-			}
-			AND = { original_tag = UKR has_war_with = RUS NOT = { ES_UKR_early_balanced_autoplan_window = yes } RUS = { is_ai = yes } }
+			check_variable = { es_ai_phase = 2 }
+			check_variable = { es_ai_phase = 3 }
+			AND = { check_variable = { es_ai_phase = 6 } check_variable = { es_ai_phase_days > 6 } }
 		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		country_trigger = { has_war_with = FROM }
+		tag = RUS
 		ordertype = front
-		priority = 2000
+		priority = 140
 		execution_type = careful
-		execute_order = yes
-		manual_attack = yes
+		manual_attack = no
 	}
 }
 
-ES_ai_execute_general_battleplans_balanced = {
-	allowed = {
-		OR = {
-			original_tag = RUS
-			original_tag = UKR
-		}
-	}
+es_ai_UKR_active = {
+	allowed = { original_tag = UKR }
 	enable = {
-		NOT = { ES_RUS_UKR_invasion_response_active = yes }
 		is_ai = yes
-		NOT = { has_idea = ES_ai_autoplan_paused }
-		OR = {
-			AND = { original_tag = RUS has_war_with = UKR NOT = { ES_RUS_january_2022_autoplan = yes } UKR = { is_ai = no } }
-			AND = { original_tag = UKR has_war_with = RUS OR = { ES_UKR_early_balanced_autoplan_window = yes RUS = { is_ai = no } } }
-		}
+		has_war_with = RUS
+		check_variable = { es_ai_phase = 4 }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		country_trigger = { has_war_with = FROM }
+		tag = RUS
 		ordertype = front
-		priority = 2000
+		priority = 140
 		execution_type = balanced
-		execute_order = yes
 		manual_attack = yes
 	}
 }
 
-ES_RUS_execute_january_2022_battleplans_aggressive = {
-	allowed = { original_tag = RUS }
+es_ai_UKR_hold = {
+	allowed = { original_tag = UKR }
 	enable = {
-		NOT = { ES_RUS_UKR_invasion_response_active = yes }
 		is_ai = yes
-		has_war_with = UKR
-		ES_RUS_january_2022_autoplan = yes
-		NOT = { ES_RUS_post_mobilization_autoplan = yes }
-		NOT = { has_idea = ES_ai_autoplan_paused }
+		has_war_with = RUS
+		OR = {
+			check_variable = { es_ai_phase = 5 }
+			AND = { check_variable = { es_ai_phase = 6 } check_variable = { es_ai_phase_days < 7 } }
+		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		country_trigger = { has_war_with = FROM }
+		tag = RUS
 		ordertype = front
-		priority = 2000
-		execution_type = rush
-		execute_order = yes
-		manual_attack = yes
+		priority = 140
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
 	}
-}
-
-# Aggressive counteroffensive after Ukraine invades Russian territory.
-ES_RUS_execute_invasion_response_battleplans_aggressive = {
-    allowed = { original_tag = RUS }
-    enable = { ES_RUS_UKR_invasion_response_active = yes }
-    abort_when_not_enabled = yes
-    ai_strategy = {
-        type = front_control
-        tag = UKR
-        ordertype = front
-        priority = 3000
-        execution_type = rush
-        execute_order = yes
-        manual_attack = yes
-    }
 }
