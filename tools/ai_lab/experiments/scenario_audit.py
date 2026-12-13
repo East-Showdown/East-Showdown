@@ -17,9 +17,10 @@ RELEVANT = re.compile(
     r"zz_es_formation_test|zz_annual_counters|zz_es_lab|ammo_scripted_effects.txt|create_unit -- division string was not parsed correctly|"
     r"Not a valid compare token.*common/decisions/UKR_decisions\.txt.*11776|"
     r"RUS_historical_strategy_plan|ES_ai_|ES_adaptive_ai|ES_training_ai|es_reserve|ES_bz_breakthrough_scripted_effects|ai_templates/(?:RUS|UKR)\.txt|"
+    r"ES_assault_recruitment|zz_ES_recruitment|es_train_(?:line|mobile|heavy)|"
     r"ai_strategy/(?:RUS|WGN|UKR)\.txt|BZ_raid_decisions|WGN_conquest_missions_decisions|zz_es_test",
     re.IGNORECASE)
-TRACE = re.compile(r"ES-(?:PLAN|WGN|BZ|RESERVE|IND|AI |COST|LESSON|TRAIN|OBS|TEST|FORM)|bz_initiate_breakthrough|"
+TRACE = re.compile(r"ES-(?:PLAN|WGN|BZ|RESERVE|IND|AI |COST|LESSON|TRAIN|GROW|OBS|TEST|FORM)|bz_initiate_breakthrough|"
                    r"rus\.91\.a executed|WGN_kproject|Decision RUS_SMO_zeki_zakon|Decision UKR_(?:Form_49|disband_49|Form_11[678]|Form_47_mekhanizovana)\b|"
                    r"Focus RUS_(?:Reorganize_BARS|Start_covert_mobilization|forced_measures|amendments_to_the_Law_on_Mobilization|begin_partial_mobilization|general_mobilization|mobilize_MVD)|"
                    r"Decision (?:RUS_gp_SMO|RUS_(?:leftt?|right)bank_Dnieper|"

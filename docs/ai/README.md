@@ -1,5 +1,7 @@
 # Сухопутный ИИ HOI4
 
+[Как ИИ набирает дивизии](recruitment.md) · [Сравнить старую и новую очередь](recruitment.html)
+
 [Маркеры World Ablaze и приказы охраны](marker-trials.md) · [Сравнить размещение по дням](marker-trials.html)
 
 [Потери ударных групп и проверка стартов](local-review.md) · [Дневник решений ИИ](local-review.html) · [Перенос на четыре сценария](integration.md) · [Стартовые режимы](scenarios.md#стартовая-инициатива)

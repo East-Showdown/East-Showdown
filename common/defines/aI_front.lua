@@ -35,6 +35,9 @@ NDefines.NAI.FRONT_UNITS_CAP_FACTOR = 10.0 ----15.0 mad test here too 		--defaul
 NDefines.NAI.MAX_DIST_PORT_RUSH = 25.0	--default 20.0			-- If a unit is in enemy territory with no supply it will consider nearby ports within this distance.
 	
 NDefines.NAI.MIN_FIELD_STRENGTH_TO_BUILD_UNITS = 0.9	--default 0.7		-- Cancel unit production if below this to get resources out to units in the field
+-- ES counts battalions as divisions. Keep the global supply check, with
+-- less headroom in its estimate. RUS/UKR also gate intake on actual stock.
+NDefines.NAI.MAX_SUPPLY_DIVISOR = 0.75
 NDefines.NAI.MIN_MANPOWER_TO_BUILD_UNITS = 0.9	--default 0.7				-- Cancel unit production if below this to get resources out to units in the field
 
 NDefines.NMilitary.PLAN_SPREAD_ATTACK_WEIGHT = 300 -- 1.0 -- (was 12.0)	-- The higher the value, the less it should crowd provinces with multiple attacks.		#WICHTIG

@@ -56,7 +56,8 @@ autosave_tocloud=no
 """
 DIRS = "common events gfx history interface localisation map music portraits sound tutorial".split()
 BASE_FILES = (
-    "common/ai_areas/default.txt", "common/ai_strategy/RUS.txt", "common/ai_strategy/UKR.txt",
+    "common/ai_areas/default.txt", "common/ai_strategy/default.txt", "common/ai_strategy/RUS.txt", "common/ai_strategy/UKR.txt",
+    "common/ai_strategy/ES_assault_recruitment.txt", "common/ai_templates/ES_assault_recruitment.txt",
     "common/ai_strategy/WGN.txt", "common/ai_templates/RUS.txt", "common/ai_templates/UKR.txt",
     "common/on_actions/ES_ai_on_actions.txt", "common/on_actions/es_on_actions.txt",
     "common/decisions/RUS_decisions.txt", "common/decisions/WGN_conquest_missions_decisions.txt",
@@ -82,6 +83,8 @@ SCRIPTS = {
     "ES_ai_plans": ("ai_strategy", "scripted_effects"),
     "ES_ai_wgn": ("scripted_effects", "scripted_triggers"),
     "ES_training_ai": ("ai_strategy", "on_actions"),
+    "ES_ai_recruitment": ("ai_strategy", "ai_templates", "dynamic_modifiers", "on_actions", "scripted_effects"),
+    "zz_ES_recruitment": ("synchronized_dynamic_tokens",),
 }
 ADDED = tuple(f"common/{d}/{filename}.txt" for filename, dirs in SCRIPTS.items() for d in dirs)
 AI = BASE_FILES + ADDED
@@ -142,11 +145,19 @@ def freeze(root, version, base):
     else:
         source = snapshots / "v1"
         cached = json.loads((snapshots / "v1.json").read_text(encoding="utf-8"))["files"]
+    revision = None
+    selected = set(AI)
     if version == "old":
-        revision = subprocess.check_output(["git", "rev-parse", "--verify", base + "^{commit}"],
+        revision = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"],
                                            cwd=REPO, text=True).strip()
-    else:
-        revision = None
+        # A recent baseline may already contain some or all optional AI modules.
+        # Omitting them would compare the new policy to an unrelated older AI.
+        tracked = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", revision, "--", *AI],
+                                          cwd=REPO, text=True)
+        selected.intersection_update(tracked.splitlines())
+        missing = set(BASE_FILES) - selected
+        if missing:
+            raise ValueError(f"Missing baseline scripts: {sorted(missing)}")
     files = {}
     for folder in [source / d for d in DIRS] + [source / "descriptor.mod"]:
         items = folder.rglob("*") if folder.is_dir() else (folder,)
@@ -155,7 +166,7 @@ def freeze(root, version, base):
                 continue
             rel = path.relative_to(source).as_posix()
             out = dest / rel
-            if revision and rel in ADDED:
+            if revision and rel in AI and rel not in selected:
                 continue
             out.parent.mkdir(exist_ok=True, parents=True)
             if rel in AI and revision:
@@ -172,13 +183,15 @@ def freeze(root, version, base):
                 continue
             files[rel] = sha(out)
     # A frozen baseline can predate one of the scripts under test.
-    if not revision:
-        for rel in set(ADDED) - files.keys():
-            out = dest / rel
-            out.parent.mkdir(exist_ok=True, parents=True)
+    for rel in sorted(selected - files.keys()):
+        out = dest / rel
+        out.parent.mkdir(exist_ok=True, parents=True)
+        if revision:
+            out.write_bytes(subprocess.check_output(["git", "show", f"{revision}:{rel}"], cwd=REPO))
+        else:
             shutil.copyfile(REPO / rel, out)
-            files[rel] = sha(out)
-    assert set(BASE_FILES if revision else AI) <= files.keys()
+        files[rel] = sha(out)
+    assert set(AI).intersection(files) == selected
     dump(snapshots / (version + ".json"), dict(version=version, revision=revision, files=files))
     print(version, len(files), "files frozen", flush=True)
 
