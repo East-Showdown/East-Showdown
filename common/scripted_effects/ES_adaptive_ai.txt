@@ -32,6 +32,13 @@ es_ai_tick = {
 			limit = {
 				OR = {
 					check_variable = { es_ai_review_in < 1 }
+					# Resume normal reviews on 1 October even between weekly ticks.
+					AND = {
+						tag = RUS
+						es_ai_summer_2023_start = yes
+						NOT = { date < 2023.10.1 }
+						date < 2023.10.2
+					}
 					AND = { es_ai_emergency = yes NOT = { check_variable = { es_ai_phase = 6 } } }
 					AND = { check_variable = { es_ai_phase = 5 } check_variable = { es_ai_phase_days > 6 } }
 					AND = {
@@ -51,6 +58,10 @@ es_ai_tick = {
 			clr_country_flag = es_ai_kyiv_pressure
 			clr_country_flag = es_ai_kyiv_heavy
 			clr_country_flag = es_ai_shortage
+			clr_country_flag = es_ai_electronics_tight
+			clr_country_flag = es_ai_electronics_severe
+			clr_country_flag = es_ai_electronics_watch
+			clr_country_flag = es_ai_metals_tight
 			clr_country_flag = es_ai_rest_cooldown
 			set_country_flag = es_ai_opening_closed
 			set_variable = { es_ai_phase = 0 }
@@ -175,6 +186,7 @@ es_ai_review = {
 	if = {
 		limit = { check_variable = { es_ai_phase > 2 } }
 		set_country_flag = es_ai_opening_closed
+		es_ai_review_reserve = yes
 	}
 	es_ai_reset_samples = yes
 }
@@ -274,6 +286,11 @@ es_ai_choose = {
 	if = {
 		limit = { es_ai_emergency = yes }
 		set_variable = { es_ai_next = 6 }
+	}
+	else_if = {
+		# The June bookmark alone holds Russia in stabilization until October.
+		limit = { tag = RUS es_ai_summer_2023_start = yes date < 2023.10.1 }
+		set_variable = { es_ai_next = 3 }
 	}
 	else_if = {
 		# Seed once. The normal 14-day posture and early recovery rules take over.

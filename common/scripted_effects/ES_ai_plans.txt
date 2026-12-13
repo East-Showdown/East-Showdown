@@ -1,0 +1,93 @@
+# The numbers match SMO_military_objectives_variable. Keep the original plan
+# across rus.158, which clears the scenario flags before the withdrawal.
+es_ai_choose_plan = {
+	if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_FULLBACK } }
+		set_variable = { es_ai_plan = 1 }
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_KIYEV } }
+		set_variable = { es_ai_plan = 2 }
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_KIYEVFULLBACK } }
+		set_variable = { es_ai_plan = 3 }
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_BORDER } }
+		set_variable = { es_ai_plan = 4 }
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_NOVOROS } }
+		set_variable = { es_ai_plan = 5 }
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_DONBASS } }
+		set_variable = { es_ai_plan = 6 }
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_DNEPRR } }
+		set_variable = { es_ai_plan = 7 }
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = es_russian_operation_rule option = ES_OPERATION_OF_SMO_DNEPRL } }
+		set_variable = { es_ai_plan = 8 }
+	}
+	else_if = {
+		limit = { is_historical_focus_on = yes }
+		set_variable = { es_ai_plan = 2 }
+	}
+	else = {
+		# One draw per campaign. Splitting the Dnieper decision in two
+		# preserves its old aggregate weight relative to the other plans.
+		random_list = {
+			2 = { set_variable = { es_ai_plan = 1 } }
+			2 = { set_variable = { es_ai_plan = 2 } }
+			2 = { set_variable = { es_ai_plan = 3 } }
+			2 = { set_variable = { es_ai_plan = 4 } }
+			2 = { set_variable = { es_ai_plan = 5 } }
+			2 = { set_variable = { es_ai_plan = 6 } }
+			1 = { set_variable = { es_ai_plan = 7 } }
+			1 = { set_variable = { es_ai_plan = 8 } }
+		}
+	}
+	log = "[GetDateText] ES-PLAN RUS preference=[?es_ai_plan]"
+}
+
+# Use the actual decision for human RUS and migrated saves. A blank prewar
+# choice by a player must never activate the historical plan for UKR.
+es_ai_sync_plan = {
+	if = {
+		limit = {
+			es_ai_first_campaign = yes
+			NOT = { has_country_flag = es_ai_plan_selected }
+		}
+		set_temp_variable = { es_plan_confirmed = 0 }
+		if = { limit = { has_country_flag = SMO_full_scale_invasion } set_temp_variable = { es_plan_confirmed = 1 } }
+		else_if = { limit = { has_country_flag = SMO_offensive_on_kyiv } set_temp_variable = { es_plan_confirmed = 2 } }
+		else_if = { limit = { has_country_flag = SMO_concentrated_attack_on_kyiv } set_temp_variable = { es_plan_confirmed = 3 } }
+		else_if = { limit = { has_country_flag = SMO_from_border_to_border } set_temp_variable = { es_plan_confirmed = 4 } }
+		else_if = { limit = { has_country_flag = SMO_offensive_towards_novorossia } set_temp_variable = { es_plan_confirmed = 5 } }
+		else_if = { limit = { has_country_flag = SMO_send_troops_to_the_republic_of_donbass } set_temp_variable = { es_plan_confirmed = 6 } }
+		else_if = {
+			limit = { has_country_flag = SMO_offensive_on_the_dnieper }
+			if = { limit = { has_country_flag = SMO_rightbank_Dnieper_c } set_temp_variable = { es_plan_confirmed = 7 } }
+			else_if = { limit = { has_country_flag = SMO_leftbank_Dnieper_c } set_temp_variable = { es_plan_confirmed = 8 } }
+		}
+		if = {
+			limit = { check_variable = { es_plan_confirmed > 0 } }
+			set_variable = { es_ai_plan = es_plan_confirmed }
+			set_country_flag = es_ai_plan_selected
+			log = "[GetDateText] ES-PLAN RUS selected=[?es_ai_plan]"
+		}
+		else_if = {
+			limit = { is_ai = yes es_ai_prewar = yes }
+			if = { limit = { NOT = { has_variable = es_ai_plan } } es_ai_choose_plan = yes }
+			# An old save may be between the parent decision and its choice of bank.
+			if = {
+				limit = { has_country_flag = SMO_offensive_on_the_dnieper es_ai_dnieper_plan = no }
+				set_variable = { es_ai_plan = 7 }
+			}
+		}
+	}
+}

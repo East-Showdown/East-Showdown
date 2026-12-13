@@ -1,5 +1,6 @@
 bz_breakthrough_category = {
 	bz_enable_creation = {
+		ai_will_do = { base = 0 }
 		icon = GFX_bz_enable_creation
 		visible = { 
 			tag = RUS 
@@ -11,6 +12,7 @@ bz_breakthrough_category = {
 
 	}
 	bz_disable_creation = {
+		ai_will_do = { base = 0 }
 		icon = GFX_bz_disable_creation
 		visible = { 
 			tag = RUS 
@@ -43,11 +45,7 @@ bz_breakthrough_category = {
 		custom_cost_text = bz_start_planning_breakthrough_short_decision_cost
 
 		complete_effect = { 
-			set_country_flag = bz_is_planning_breakthrough_short
-			clr_country_flag = bz_is_selecting_breakthrough_states
-			set_variable = { bz_plan_breakthrough_duration = 15 }
-			add_command_power = -30
-			bz_start_preparing_breakthrough = yes
+			bz_begin_short_plan = yes
 		}	
 	}
 	bz_start_planning_breakthrough_medium = {
@@ -140,7 +138,7 @@ bz_breakthrough_category = {
 		}
 
 		ai_will_do = {
-			base = 500
+			base = 0 # AI selection runs in es_ai_bz_week. Never open a player picker and leave it pending.
 		}
 
 		complete_effect = { 
@@ -169,7 +167,8 @@ bz_breakthrough_category = {
 		cancel_trigger = { NOT = { has_country_flag = bz_is_planning_breakthrough_short } }
 		
 		timeout_effect = { 
-			bz_initiate_breakthrough = yes 
+			if = { limit = { has_country_flag = es_ai_bz_managed } es_ai_bz_finish = yes }
+			else = { bz_initiate_breakthrough = yes }
 			clr_country_flag = bz_is_planning_breakthrough_short
 		}
 	}
@@ -199,6 +198,7 @@ bz_breakthrough_category = {
 	}
 
 	bz_cancel_planing_offensive = {
+		ai_will_do = { base = 0 }
 		icon = GFX_bz_cancel_planing_offensive
 		visible = { 
 			OR = {

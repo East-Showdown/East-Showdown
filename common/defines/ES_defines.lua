@@ -309,7 +309,10 @@ NDefines.NAI.ASSIGN_TANKS_TO_WAR_FRONT = 4.0                            -- Scori
 NDefines.NAI.DESIGN_COMPANY_SCORE_MULTIPLIER = 2.0              -- score multiplier for hiring a design company
 NDefines.NAI.POLITICAL_ADVISOR_SCORE_MULTIPLIER = 1.0           -- score multiplier for hiring political advisors
 NDefines.NAI.DEPLOYED_UNIT_MANPOWER_RATIO_TO_BUFFER_WARTIME = 0.3 				-- deployment will try to buffer a ratio of deployed manpower (for reinforcements) during war time
-NDefines.NAI.UPGRADES_DEFICIT_LIMIT_DAYS = 50                           -- Ai will avoid upgrading units in the field to new templates if it takes longer than this to fullfill their equipment need
+-- On 1.20.2 the zero share above still leaves one candidate. The forecast starts
+-- at zero, so a negative ceiling blocks AI field conversions across all countries.
+-- Recruitment and scripted formations remain available. See docs/ai/template-selection.md.
+NDefines.NAI.UPGRADES_DEFICIT_LIMIT_DAYS = -1
 NDefines.NAI.MAX_SCREEN_TASKFORCES_FOR_MINE_SWEEPING = 0.15 -- maximum ratio of screens forces to be used in mine sweeping
 NDefines.NAI.MAX_SCREEN_TASKFORCES_FOR_MINE_LAYING = 0.15 -- maximum ratio of screens forces to be used in mine laying
 NDefines.NAI.MAX_SCREEN_FORCES_FOR_INVASION_SUPPORT = 0.2 -- max ratio of screens forces to be used in naval invasion missions

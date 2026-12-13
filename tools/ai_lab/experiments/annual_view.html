@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>East Showdown · Сравнение кампаний 2022</title>
+<style>
+:root{color-scheme:dark;--bg:#10191f;--ink:#edf1f2;--muted:#a2b3be;--border:#354650;--panel:#17242d;--uk:#79c9fa;--ru:#ed986d;--hold:#8b9d9f}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1280px;margin:auto;padding:22px 30px 40px}header,.bar,.between,.labels{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between,header{justify-content:space-between}.eyebrow{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:12px}h1{font-size:clamp(23px,3vw,33px);margin:3px 0 12px;font-weight:600;line-height:1.15}.uk{color:var(--uk)}.ru{color:var(--ru)}.small,small{color:var(--muted);font-size:13px}.labels{font-size:14px;gap:15px}.dot{display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:6px;background:currentColor}
+button,select,input{font:inherit;color:inherit}button,select{background:var(--panel);padding:7px 12px;border:1px solid var(--border);border-radius:6px;cursor:pointer}button:hover,select:hover{background:var(--border)}select{min-width:185px;max-width:100%;font-weight:600}input[type=range]{flex:1;accent-color:var(--ink);min-width:140px;cursor:pointer}input[type=date]{background:transparent;border:0;font-weight:600;font-size:17px;min-width:145px}
+.nav{padding:12px 0;border-top:1px solid var(--border)}.nav .bar{gap:7px}.jump{padding-bottom:13px;gap:8px}.jump button{font-size:13px;padding:4px 10px;background:transparent}.jump button:hover{background:var(--border)}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}article{min-width:0}.cap{margin:4px 0 10px}.map{position:relative;background:#0c141a;border:1px solid var(--border);border-radius:8px;overflow:hidden}.map canvas{display:block;width:100%;height:auto}.city{font:600 clamp(11px,1vw,13px) "Segoe UI",sans-serif;position:absolute;white-space:nowrap;color:#fff;pointer-events:none;text-shadow:0 1px 3px #020609,0 0 4px #000;transform:translate(-50%,-100%);padding-bottom:5px}.city:after{position:absolute;content:"";width:6px;height:6px;left:calc(50% - 3px);bottom:-3px;border:1px solid #071119;border-radius:50%;background:white}
+.hover{padding:6px 0;min-height:30px}.phase{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0;font-size:14px}.phase div:last-child{text-align:right}
+.counts{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 10px;padding:10px 0 8px;border-top:1px solid var(--border)}.counts span:nth-child(3n+2){text-align:center;color:var(--muted);font-size:13px}.counts span:nth-child(3n){text-align:right}.counts span{font-weight:500}
+.meter{display:flex;height:9px;overflow:hidden;border-radius:2px;background:var(--border)}.meter i:first-child{background:var(--uk)}.meter i:last-child{background:var(--ru)}.stat{margin:5px 0}.hist{display:block;width:100%;height:72px;cursor:crosshair;margin:4px 0 0}.months{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.handoffs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.handoffs button{padding:5px 9px;font-size:13px}.handoffs [aria-pressed=true]{border-color:currentColor}.handoffs .small{margin-right:3px}
+details{margin:18px 0 0;border-top:1px solid var(--border);padding-top:12px}summary{cursor:pointer}p{max-width:88ch}.notice{color:var(--muted);line-height:1.5;margin:10px 0}.event{color:#ffd390;min-height:20px}
+@media(max-width:780px){main{padding:12px}#views{grid-template-columns:1fr}.jump{display:none}.nav{position:sticky;top:0;background:var(--bg);z-index:2}header{padding-bottom:8px}.counts span:nth-child(3n+2){font-size:12px}.labels{gap:10px} .phase{font-size:13px}}
+@media(min-width:781px) and (max-width:1000px){.city[data-id="246"],.city[data-id="145"]{display:none}}
+@media(max-width:490px){.city[data-id="246"],.city[data-id="145"]{display:none}}
+</style></head>
+<body><main>
+<header>
+<div><div class="eyebrow">East Showdown · 2022 · Исторические фокусы</div><h1>Как менялась инициатива</h1></div>
+<div class="labels"><span class="uk"><i class="dot"></i>Украина</span><span class="ru"><i class="dot"></i>Россия и ДНР/ЛНР на карте</span></div>
+</header>
+<div class="bar nav">
+<input id="calendar" type="date" aria-label="Игровая дата" min="2022-01-02" max="2023-01-01">
+<div class="bar"><button id="prev" aria-label="На сутки назад">−1</button><button id="next" aria-label="На сутки вперёд">+1</button></div>
+<input id="scrub" type="range" min="0" max="364" aria-label="День кампании">
+<span class="small">02:00</span>
+</div>
+<div class="bar jump" id="jump"></div>
+<div id="views" aria-live="polite">Загрузка данных…</div>
+<template id="panel"><article>
+<div class="between cap"><select aria-label="Партия"></select><small class="seed"></small></div>
+<div class="map"><canvas role="img" aria-label="Игровой контроль провинций"></canvas></div>
+<div class="small hover"></div>
+<div class="phase"></div>
+<div class="counts"></div>
+<div class="between stat"><span class="uk"></span><span class="small">Доля в атаках за 14 дней</span><span class="ru"></span></div>
+<div class="meter"><i></i><i></i></div>
+<p class="notice small">Число дивизий в атаке · среднее за 7 дней</p>
+<canvas class="hist" role="img" aria-label="Активность в атаках за год"></canvas>
+<div class="months"></div><div class="small event"></div>
+<div class="handoffs" role="group" aria-label="Подтверждённые смены инициативы"></div>
+</article></template>
+<details><summary>Как читать сравнение</summary>
+<p>В каждой партии свой старт 1 января. Двигайте ползунок или нажимайте на график, чтобы сравнить одну дату. Карта показывает фрагмент игрового мира. Цвет провинции соответствует контролю в сохранении. Отметка Киева привязана к провинции 5220. Контроль центра не означает контроль всего города. Счётчик провинций охватывает всю карту.</p>
+<p>Слева в каждой паре чисел указаны показатели UKR, справа RUS. Учитываются уникальные ID дивизий на соответствующей стороне боя, включая поддержку. Доля в атаках вычисляется по суммам этих наблюдений за последние 14 суток. Долгий бой попадает в несколько снимков. Число записей в журнале подсчитывается отдельно по боям с обеими странами. Журнал ротируется.</p>
+<p>Потери — накопленные игровые счётчики прямой пары UKR и RUS. Отклонение по провинциям показано за 14 суток и включает передачи по событиям. Уход с севера может дать скачок без соответствующего количества выигранных боёв. Состояния подписаны по переменной es_ai_phase, старый ИИ её не использует.</p>
+<p>Даты смены инициативы отмечены с 10 апреля. За предыдущие 14 суток одна сторона должна набрать не менее 60% участий в атаке, обе стороны вместе — в среднем от десяти дивизий в сутки. Преимущество должно сохраняться на семи последовательных датах. Кнопка переводит обе карты на день подтверждения смены лидера. Окна с разрывом записи или сценарным отходом исключены.</p>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>n==null?'—':n.toLocaleString('ru-RU');
+const phases=['Вне войны','Подготовка','Начальная кампания','Стабилизация','Активность','Восстановление','Кризис'];
+const names={old:'Исходный',v1:'Первая версия',v2:'Вторая версия',v3:'Третья версия',v4:'Четвёртая версия',v5:'Сценарный ИИ v5',v6:'Сценарный ИИ v6',v7r:'Сценарный ИИ v7'};
+const base=Date.UTC(2022,0,2), diff=86400000, dayOf=s=>Math.round((Date.parse(s)-base)/diff);
+async function unpack(str){
+ const bin=Uint8Array.from(atob(str),x=>x.charCodeAt(0));
+ return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
+}
+async function start(){
+ const data=JSON.parse(new TextDecoder().decode(await unpack('DATA_HERE')));
+ const {runs,map}=data, {w,h}=map, ids=new Uint16Array(await unpack(map.grid));
+ const labels=r=>(names[r.variant]||r.variant)+' · '+r.name;
+ const sides=['UKR','RUS'],scaleColors=['#79c9fa','#ed986d'];
+ const months='янв фев мар апр май июн июл авг сен окт ноя дек'.split(' ');
+ let day=dayOf(runs.some(r=>r.name==='v7a'||r.name==='finalA')?'2022-03-10':'2022-09-15');
+ let max=0;
+ for(const r of runs){
+    r.activity=r.days.map((_,i)=>sides.map(t=>{
+       const window=r.days.slice(Math.max(0,i-6),i+1).filter(Boolean);
+       if(!r.days[i]||!window.length)return null;
+       const avg=window.reduce((s,d)=>s+d[t].attacking,0)/window.length;
+       max=Math.max(max,avg);return avg
+    }))
+ }
+ max=Math.max(50,Math.ceil(max/50)*50);
+ const colors=[[55,69,75],[41,109,146],[158,83,58],[17,35,46]];
+ const rgb=colors.map(c=>c[0]+(c[1]<<8)+(c[2]<<16)+(255<<24));
+ const edge=colors.map(c=>(c[0]*.71|0)+((c[1]*.71|0)<<8)+((c[2]*.71|0)<<16)+(255<<24));
+ const groups=new Uint8Array(w*h);
+ for(let i=0;i<ids.length;i++)groups[i]=ids[i]&&(i%w&&ids[i]!=ids[i-1]||i>=w&&ids[i]!=ids[i-w])?1:0;
+ $('views').textContent='';
+ const preferred=['v7a','finalA','v3b'].find(name=>runs.some(item=>item.name===name));
+ const suggested=runs.findIndex(r=>r.name===preferred);
+ const views=[0,suggested>0?suggested:runs.length-1].map((index,side)=>{
+    const el=$('panel').content.firstElementChild.cloneNode(true);
+    $('views').append(el);
+    const find=sel=>el.querySelector(sel);
+    const select=find('select'), screen=find('.map canvas'), hist=find('.hist');
+    select.setAttribute('aria-label',side?'Правая партия':'Левая партия');
+    for(let [i,r] of runs.entries())select.add(new Option(labels(r),i));
+    select.value=index;
+    select.onchange=draw;
+    screen.width=w;screen.height=h;
+    const ctx=screen.getContext('2d'),image=ctx.createImageData(w,h), px=new Uint32Array(image.data.buffer);
+    const control=new Uint8Array(65536);
+    for(const [x,y,label,id] of map.cities){
+       const span=document.createElement('span');span.className='city';span.dataset.id=id;
+       span.textContent=label;span.style.left=(100*x/w)+'%';span.style.top=(100*y/h)+'%';find('.map').append(span)
+    }
+    find('.months').innerHTML=months.map(t=>'<span>'+t+'</span>').join('');
+    const normal=()=>find('.hover').textContent=runs[select.value].days[day]?
+      $('calendar').value.split('-').reverse().join('.')+' · Центр Киева — '+(['другая сторона','UKR','RUS / DPR / LPR'][control[5220]]):'Снимок отсутствует';
+    screen.onpointerleave=normal;
+    screen.onpointermove=e=>{
+       const box=screen.getBoundingClientRect(), p=ids[Math.floor((e.clientY-box.top)*h/box.height)*w+Math.floor((e.clientX-box.left)*w/box.width)];
+       const state=map.states[p];
+       find('.hover').textContent=state?state[1]+' · '+(['другая сторона','UKR','RUS / DPR / LPR'][control[p]])+' · пров. '+p:''
+    };
+    hist.onclick=e=>go(Math.round((e.clientX-hist.getBoundingClientRect().left)*364/hist.clientWidth));
+    return ()=>{
+       const r=runs[select.value],d=r.days[day], recent=r.days.slice(Math.max(0,day-13),day+1).filter(Boolean);
+       find('.seed').textContent='Начальное зерно '+r.seed;
+       const links=find('.handoffs');
+       if(links.dataset.run!==r.name){
+          links.dataset.run=r.name;links.replaceChildren();
+          const title=document.createElement('span');title.className='small';
+          title.textContent=r.switches.length?'Смены инициативы':'Устойчивой смены инициативы не выявлено';
+          links.append(title);
+          for(const item of r.switches){
+             const button=document.createElement('button');
+             button.className=item.side==='UKR'?'uk':'ru';button.type='button';
+             button.dataset.date=item.confirmed;
+             button.textContent=item.confirmed.slice(5).split('-').reverse().join('.')+' · '+item.side;
+             button.onclick=()=>go(dayOf(item.confirmed));links.append(button);
+          }
+       }
+       for(const link of links.querySelectorAll('button'))link.setAttribute('aria-pressed',String(dayOf(link.dataset.date)===day));
+       for(const sel of ['.map','.phase','.counts','.stat','.meter','.notice','.hist','.months']){
+          find(sel).style.display=d?'':'none'
+       }
+       if(!d){normal();find('.event').textContent='Для этой даты нет данных. Значения не восстанавливались.';return}
+       const sum=(tag,key)=>recent.reduce((n,z)=>n+z[tag][key],0);
+       control.fill(0);
+       for(let i=0;i<=day;i++){
+          if(!r.days[i])continue;
+          const diff=r.days[i].diff;
+          for(let p of diff.UKR)control[p]=1;
+          for(let p of diff.RUS)control[p]=2;
+          for(let p of diff.other)control[p]=0
+       }
+       for(let i=0;i<ids.length;i++){
+          const p=ids[i],c=p?control[p]:3;
+          px[i]=groups[i]?edge[c]:rgb[c]
+       }
+       ctx.putImageData(image,0,0);normal();
+       find('.phase').innerHTML=sides.map((t,i)=>'<div class="'+(i?'ru':'uk')+'">'+t+' · '+(phases[d[t].es_ai_phase]||'Исходный ИИ')+'</div>').join('');
+       const delta=t=>r.days[Math.max(day-14,0)]?d[t].land-r.days[Math.max(day-14,0)][t].land:null;
+       const add=(label,fn)=>'<span>'+fn('UKR')+'</span><span>'+label+'</span><span>'+fn('RUS')+'</span>';
+       find('.counts').innerHTML=add('Дивизии в атаке',t=>fmt(d[t].attacking))+
+       add('В обороне',t=>fmt(d[t].defending))+
+       add('Бои за '+recent.length+' сут.',t=>fmt(sum(t,'logged')))+
+       add('Потери с начала войны',t=>fmt(d[t].total))+
+       add('Провинции за '+Math.min(day,14)+' сут.',t=>(delta(t)>0?'+':'')+fmt(delta(t)));
+       find('.stat .small').textContent='Доля в атаках за '+recent.length+' сут.';
+       const total=sum('UKR','attacking')+sum('RUS','attacking');
+       for(const [i,t] of sides.entries()){
+         const pct=total?100*sum(t,'attacking')/total:0;
+         find('.meter').children[i].style.width=pct+'%';
+         find(i?'.stat .ru':'.stat .uk').textContent=total?fmt(Math.round(pct))+'%':'—'
+       }
+       const width=hist.clientWidth,H=hist.clientHeight,ratio=window.devicePixelRatio||1;
+       hist.width=width*ratio;hist.height=H*ratio;
+       const c=hist.getContext('2d');c.scale(ratio,ratio);
+       const X=i=>i*(width-1)/364;
+       c.lineWidth=1;c.strokeStyle='#394a54';c.beginPath();
+       for(let m=0;m<12;m++){const x=X(Math.max(0,(Date.UTC(2022,m,1)-base)/diff));c.moveTo(x,2);c.lineTo(x,H)}
+       c.stroke();
+       for(let n=0;n<2;n++){
+          c.lineWidth=1.8;c.strokeStyle=scaleColors[n];c.beginPath();
+          r.activity.forEach((v,i)=>{
+             if(v[n]==null)return;
+             const y=H-3-v[n]/max*(H-8);
+             if(!i||r.activity[i-1][n]==null)c.moveTo(X(i),y);else c.lineTo(X(i),y)
+          });c.stroke()
+       }
+       c.fillStyle='#f5f5f5';c.fillRect(X(day),0,1,H);c.font='11px Segoe UI';c.fillText(max,3,11);
+       const jump=recent.some(z=>z.withdraw&&r.days[dayOf(z.date)-1]?.withdraw===0);
+       find('.event').textContent=jump?'В этом периоде был сценарный отход с севера':d.UKR.kyiv_pressure?'Активен запрос усиления у Киева':''
+    }
+ });
+ function draw(){for(let v of views)v()}
+ function go(i){
+    if(!Number.isFinite(i))return;
+    day=Math.min(364,Math.max(0,i));
+    $('calendar').value=new Date(base+day*diff).toISOString().slice(0,10);
+    $('scrub').value=day;
+    $('prev').disabled=day===0;$('next').disabled=day===364;draw()
+ }
+ $('prev').onclick=()=>go(day-1);$('next').onclick=()=>go(day+1);
+ $('scrub').oninput=()=>go(+$('scrub').value);
+ $('calendar').onchange=()=>go(dayOf($('calendar').value));
+ for(const [v,label] of [['2022-02-24','24 февраля'],['2022-03-10','10 марта'],['2022-03-28','28 марта'],['2022-04-09','9 апреля'],['2022-07-11','11 июля'],['2022-09-15','15 сентября'],['2022-11-15','15 ноября'],['2023-01-01','Конец года']]){
+    const b=document.createElement('button');b.textContent=label;b.onclick=()=>go(dayOf(v));$('jump').append(b)
+ }
+ window.addEventListener('resize',draw);go(day)
+}
+start().catch(e=>{$('views').textContent='Ошибка загрузки данных. '+e.message;console.error(e)});
+</script></body></html>

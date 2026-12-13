@@ -1,0 +1,200 @@
+# January bookmark only. Regions on a front_control are alternative matches,
+# so do not put the enemy tag in the same list as a local area.
+es_ai_crimea_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes has_variable = es_ai_plan }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request strategic_region = 28 value = 18 }
+}
+
+# Plan 2 only. Adjust prewar deployment without pulling units off the
+# active front or changing the target weights for Kyiv.
+es_ai_crimea_buffer_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes es_ai_prewar = yes check_variable = { es_ai_plan = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_unit_request
+		state = 399
+		state = 400
+		area = right_kyiv
+		value = -25
+	}
+	ai_strategy = {
+		type = put_unit_buffers
+		order_id = 62
+		ratio = 0.02
+		states = { 280 290 }
+		area = crimea
+		subtract_fronts_from_need = no
+	}
+}
+
+# Preserve the original opening on the full fronts. The separate local
+# directives outrank this rule, including the order to leave the north.
+es_ai_standard_execution_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes es_ai_opening = yes es_ai_standard_opening = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_control tag = UKR ordertype = front priority = 110 execution_type = rush_weak execute_order = yes manual_attack = yes }
+}
+
+es_ai_east_execution_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes es_ai_opening = yes check_variable = { es_ai_plan > 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_control area = donbass ordertype = front priority = 125 execution_type = balanced execute_order = yes manual_attack = yes }
+}
+
+es_ai_mainland_execution_RUS = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		es_ai_opening = yes
+		OR = { check_variable = { es_ai_plan = 4 } check_variable = { es_ai_plan = 5 } es_ai_dnieper_plan = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_control area = kharkov area = sumskaya_obl ordertype = front priority = 125 execution_type = balanced execute_order = yes manual_attack = yes }
+}
+
+es_ai_full_front_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes check_variable = { es_ai_plan = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = volinskaya_obl area = rovnenskaya_obl value = 35 }
+	ai_strategy = { type = force_concentration_target_weight area = chernigov area = kharkov value = 65 }
+}
+
+es_ai_full_front_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 1 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = volinskaya_obl area = rovnenskaya_obl area = chernigov value = 95 }
+}
+
+es_ai_limited_north_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes check_variable = { es_ai_plan = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = chernigov value = 40 }
+	ai_strategy = { type = force_concentration_target_weight area = left_kyiv value = 100 }
+}
+
+es_ai_limited_north_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 3 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = right_kyiv area = chernigov value = 110 }
+	ai_strategy = { type = front_unit_request area = donbass value = 70 }
+}
+
+es_ai_border_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes check_variable = { es_ai_plan = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = sumskaya_obl area = chernigov area = kharkov value = 50 }
+	ai_strategy = { type = force_concentration_target_weight area = sumskaya_obl area = kharkov value = 100 }
+}
+
+es_ai_border_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 4 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = sumskaya_obl area = chernigov area = kharkov value = 100 }
+	ai_strategy = { type = front_unit_request area = donbass value = 60 }
+}
+
+es_ai_novoros_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes check_variable = { es_ai_plan = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = kharkov area = left_zaporozie value = 85 }
+	ai_strategy = { type = force_concentration_target_weight area = nikolaev area = left_zaporozie area = kharkov value = 140 }
+}
+
+es_ai_novoros_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 5 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = kharkov area = right_kherson_and_coridor value = 145 }
+	ai_strategy = { type = front_unit_request area = donbass value = 75 }
+}
+
+es_ai_donbas_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes check_variable = { es_ai_plan = 6 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = donbass value = 160 }
+	ai_strategy = { type = force_concentration_front_factor area = donbass value = 120 }
+	ai_strategy = { type = force_concentration_target_weight area = donbass value = 160 }
+	ai_strategy = { type = front_unit_request area = crimea_coridor value = 25 }
+}
+
+es_ai_donbas_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 6 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = donbass value = 190 }
+	ai_strategy = { type = front_unit_request area = left_zaporozie value = 45 }
+}
+
+es_ai_donbas_reserve_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { is_ai = yes es_ai_prewar = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 6 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = put_unit_buffers
+		order_id = 61
+		ratio = 0.08
+		states = { 149 165 182 }
+		area = donbass
+		subtract_fronts_from_need = no
+	}
+}
+
+es_ai_dnieper_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes es_ai_dnieper_plan = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = kharkov area = sumskaya_obl value = 65 }
+	ai_strategy = { type = force_concentration_target_weight area = poltava area = left_dnepropetrovsk value = 105 }
+}
+
+es_ai_dnieper_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes es_ai_dnieper_plan = yes RUS = { has_country_flag = es_ai_plan_selected } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = kharkov area = sumskaya_obl area = poltava value = 85 }
+}
+
+es_ai_right_bank_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes check_variable = { es_ai_plan = 7 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = right_kherson_and_coridor value = 120 }
+	ai_strategy = { type = force_concentration_target_weight area = right_kherson area = right_dnepropetrovsk value = 150 }
+	ai_strategy = { type = front_control area = right_kherson area = crimea_coridor ordertype = front priority = 135 execution_type = rush_weak execute_order = yes manual_attack = yes }
+}
+
+es_ai_right_bank_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 7 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = right_kherson area = right_dnepropetrovsk area = nikolaev value = 140 }
+}
+
+es_ai_left_bank_RUS = {
+	allowed = { original_tag = RUS }
+	enable = { es_ai_deployment = yes check_variable = { es_ai_plan = 8 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = left_kherson area = left_zaporozie value = 120 }
+	ai_strategy = { type = force_concentration_target_weight area = left_zaporozie area = left_dnepropetrovsk value = 150 }
+	ai_strategy = { type = front_control area = left_kherson area = left_zaporozie ordertype = front priority = 135 execution_type = rush_weak execute_order = yes manual_attack = yes }
+}
+
+es_ai_left_bank_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 8 } } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = left_kherson area = left_zaporozie area = left_dnepropetrovsk value = 140 }
+}

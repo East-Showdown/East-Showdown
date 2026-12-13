@@ -1,0 +1,43 @@
+# Category weights, never hard factory counts. The base game owns the actual lines.
+es_ai_electronics = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = { is_ai = yes es_ai_at_war = yes has_country_flag = es_ai_electronics_tight }
+	abort_when_not_enabled = yes
+	# The mod groups the main electronic-consuming ground lines under armor.
+	ai_strategy = { type = equipment_production_factor id = armor value = -15 }
+	ai_strategy = { type = equipment_production_factor id = cas value = -15 }
+	ai_strategy = { type = equipment_production_factor id = fighter value = -15 }
+	ai_strategy = { type = equipment_production_factor id = tactical_bomber value = -20 }
+	ai_strategy = { type = equipment_production_factor id = strategic_bomber value = -25 }
+}
+
+es_ai_electronics_severe = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = { is_ai = yes es_ai_at_war = yes has_country_flag = es_ai_electronics_severe }
+	abort_when_not_enabled = yes
+	# With the RUS baseline (+40) this removes the extra preference.
+	ai_strategy = { type = equipment_production_factor id = armor value = -25 }
+}
+
+es_ai_electronics_substitution = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = {
+		is_ai = yes
+		es_ai_at_war = yes
+		has_country_flag = es_ai_electronics_tight
+		check_variable = { es_ai_steel > -1 }
+		check_variable = { es_ai_aluminium > -1 }
+		OR = { has_country_flag = es_ai_shortage has_equipment = { support_equipment < 1500 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 10 }
+	ai_strategy = { type = equipment_production_factor id = support value = 10 }
+}
+
+es_ai_metals = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = { is_ai = yes es_ai_at_war = yes has_country_flag = es_ai_metals_tight }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = armor value = -15 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = -10 }
+}

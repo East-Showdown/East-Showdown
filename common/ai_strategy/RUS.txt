@@ -16,22 +16,12 @@
 # 1. ПОДГОТОВКА К ВОЙНЕ С УКРАИНОЙ
 #######################################################
 RUS_prepare_war_UKR = {
-	allowed = {
-		original_tag = RUS
-	}
+	allowed = { original_tag = RUS }
 	enable = {
-		NOT = { 
-			has_war_with = UKR
-		}
-		check_variable = { global.SCENARIO_SELECTED = 1 }
+		is_ai = yes
+		es_ai_prewar = yes
 	}
-	abort = {
-		count_triggers = {
-			amount = 1
-			has_war_with = UKR
-			check_variable = { global.SCENARIO_SELECTED > 1 }
-		}
-	}
+	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = prepare_for_war
 		id = UKR
@@ -39,113 +29,112 @@ RUS_prepare_war_UKR = {
 	}
 }
 
-
-	
-
-
-
-##############################
-# 2. КРЫМ–ХЕРСОН
-##############################
-RUS_january_2022_kherson_front_requests = {
-	allowed = {
-		original_tag = RUS
-		ES_is_january_2022_start = yes
-	}
+RUS_more_army_crimea_kherson = {
+	allowed = { original_tag = RUS }
 	enable = {
-		is_ai = yes
-		has_war_with = UKR
-		NOT = {
-			AND = {
-				has_full_control_of_state = 644
-				has_full_control_of_state = 256
-				has_full_control_of_state = 253
-				has_full_control_of_state = 651
-				has_full_control_of_state = 231
-			}
-		}
+		es_ai_deployment = yes
+		OR = { es_ai_northern_plan = yes check_variable = { es_ai_plan = 4 } check_variable = { es_ai_plan = 5 } }
+		NOT = { has_global_flag = RUS_STOP_RUS_more_army_crimea_kherson_strategy }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_unit_request
-		state = 644
-		state = 256
-		state = 253
-		state = 651
-		state = 231
-		value = 1000
-	}
-}
-
-RUS_more_army_crimea_kherson = {
-	allowed = {
-		original_tag = RUS
-	}
-	enable = {
-		always = yes
-		check_variable = { global.SCENARIO_SELECTED = 1 }
-	}
-
-	ai_strategy = { type = theatre_distribution_demand_increase value = 20  id = 28 }  # Крым
-
-	ai_strategy = {
-		type = front_unit_request
 		area = crimea_coridor
-		value = 825
+		value = 180
 	}
 
 	ai_strategy = {
 		type = front_unit_request
 		area = right_kherson
-		value = 500
+		value = 120
 	}
-	
+
 	ai_strategy = {
 		type = front_unit_request
 		area = donbass
-		value = 400
-	}	
+		value = 100
+	}
 
-
-	abort = {
-    has_global_flag = RUS_STOP_RUS_more_army_crimea_kherson_strategy
+	ai_strategy = {
+		type  = force_concentration_front_factor
+		area = crimea_coridor
+		value = 100
 	}
 
 
 	ai_strategy = {
 		type  = force_concentration_front_factor
-		area = crimea_coridor        
-		value = 500
+		area = right_kherson
+		value = 100
 	}
 
-
+	# front_control (rush)
 	ai_strategy = {
-		type  = force_concentration_front_factor
-		area = right_kherson        
-		value = 500
-	}	
+		type = front_control
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+		priority = 240
+		area = crimea_coridor
+		area = right_kherson
+		area = left_zapo
+	}
+
+}
+
+RUS_more_army_gomel_kyiv = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		es_ai_opening = yes
+		es_ai_northern_plan = yes
+		NOT = { controls_province = 5220 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		priority = 245
+		ratio = 0.10
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+		area = right_kyiv
+		state = 399
+		state = 400
+	}
+	ai_strategy = { type = force_concentration_target_weight state = 94 value = 500 }
+	ai_strategy = { type = force_concentration_target_weight state = 73 state = 86 value = 230 }
+	ai_strategy = { type = force_concentration_front_factor area = right_kyiv value = 80 }
+}
+
+RUS_kyiv_main_direction = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		es_ai_opening = yes
+		OR = { check_variable = { es_ai_plan = 2 } check_variable = { es_ai_plan = 3 } }
+		NOT = { controls_province = 5220 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = right_kyiv value = 150 }
+	ai_strategy = { type = force_concentration_target_weight area = jitomir value = -90 }
+	ai_strategy = { type = front_unit_request area = jitomir value = -65 }
+	ai_strategy = { type = front_control area = jitomir ratio = 0.70 ordertype = front priority = 280 execution_type = careful manual_attack = no }
 }
 
 RUS_leave_north_after_failure = {
-	allowed = {
-		original_tag = RUS
-	}
+	allowed = { original_tag = RUS }
 	enable = {
+		is_ai = yes
 		has_war_with = UKR
 		has_country_flag = RUS_failure_of_SMO
-		check_variable = { global.SCENARIO_SELECTED = 1 }		
+		es_ai_northern_plan = yes
+		check_variable = { global.SCENARIO_SELECTED = 1 }
+		NOT = { has_global_flag = RUS_STOP_leave_north_after_failure_strategy }
 	}
-	abort = {
-	RUS = { 
-		OR = { 
-			has_global_flag = RUS_STOP_leave_north_after_failure_strategy
-			NOT = { 
-				has_war_with = UKR
-			}
-		}
-	}
-	}
-
+	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_unit_request
 		area = right_kyiv
@@ -196,21 +185,6 @@ RUS_leave_north_after_failure = {
 		manual_attack = no
 	}
 }
-
-
-
-#############################################
-# 7. ПОВЕДЕНИЕ ПРИ ПРОРЫВЕ ГРАНИЦЫ (russian_border_is_no_longer_safe)
-#############################################
-
-# При этом флаге, РФ должна:
-# - Подтянуть войска в места на территории РФ, где есть войска Украины, чтобы их выбить
-# - Держать небольшой резерв по всей границе (tag = RBZ ? погран.служба?)
-#   Предположим, theatre_distribution_demand_increase = 5, front_unit_request = 300
-
-
-
-
 
 ##############################
 # 9. ПРИНЦИП ИСПОЛЬЗОВАНИЯ ПОДРАЗДЕЛЕНИЙ
@@ -267,13 +241,12 @@ RUS_ignore_RBZ_border = {
 		original_tag = RUS
 	}
 	enable = {
-		always = yes
+		is_ai = yes
+		NOT = { has_country_flag = es_ai_bz_managed }
+		NOT = { has_country_flag = es_ai_bz_defending }
+		NOT = { has_country_flag = es_ai_bz_watch }
 	}
-	# Если хотим, можем сделать так, что  при первом прорыве
-	# эта стратегия прерывается (abort),чтобы больше не игнорировать RBZ
-	abort = {
-		has_country_flag = russian_border_is_no_longer_safe
-	}
+	abort_when_not_enabled = yes
 
 	# Игнорируем погранзону RBZ
 	ai_strategy = {

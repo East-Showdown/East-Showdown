@@ -1,0 +1,207 @@
+# Weekly country scope. resource@... is the balance after trade and demand.
+es_ai_industry_week = {
+	if = {
+		limit = { is_ai = yes has_capitulated = no es_ai_at_war = yes }
+		if = {
+			limit = { tag = RUS }
+			if = { limit = { NOT = { has_variable = ai_production_efficiency_cf } } set_variable = { ai_production_efficiency_cf = 0.2 } }
+			RUS_calculate_ai_exclusive_equipment_pool = yes
+		}
+		else_if = {
+			limit = { tag = UKR }
+			if = { limit = { NOT = { has_variable = ai_production_efficiency_cf } } set_variable = { ai_production_efficiency_cf = 0.6 } }
+			UKR_calculate_ai_exclusive_equipment_pool = yes
+		}
+		set_variable = { es_ai_electronic = resource@electronic }
+		set_variable = { es_ai_steel = resource@steel }
+		set_variable = { es_ai_aluminium = resource@aluminium }
+		if = {
+			limit = { check_variable = { es_ai_electronic < -99 } }
+			set_country_flag = es_ai_electronics_severe
+		}
+		else_if = {
+			limit = { check_variable = { es_ai_electronic > -50 } }
+			clr_country_flag = es_ai_electronics_severe
+		}
+		if = {
+			limit = { check_variable = { es_ai_electronic < -7 } }
+			if = {
+				limit = {
+					NOT = { has_country_flag = es_ai_electronics_tight }
+					OR = { has_country_flag = es_ai_electronics_watch check_variable = { es_ai_electronic < -39 } }
+				}
+				set_country_flag = es_ai_electronics_tight
+				log = "[GetDateText] ES-IND [This.GetTag] electronic=[?es_ai_electronic] steel=[?es_ai_steel] aluminium=[?es_ai_aluminium]"
+			}
+			set_country_flag = es_ai_electronics_watch
+		}
+		else = {
+			clr_country_flag = es_ai_electronics_watch
+			if = {
+				limit = { has_country_flag = es_ai_electronics_tight check_variable = { es_ai_electronic > -1 } }
+				clr_country_flag = es_ai_electronics_tight
+				log = "[GetDateText] ES-IND [This.GetTag] electronic balance restored"
+			}
+		}
+		if = {
+			limit = { OR = { check_variable = { es_ai_steel < -7 } check_variable = { es_ai_aluminium < -7 } } }
+			set_country_flag = es_ai_metals_tight
+		}
+		else_if = {
+			limit = { check_variable = { es_ai_steel > -1 } check_variable = { es_ai_aluminium > -1 } }
+			clr_country_flag = es_ai_metals_tight
+		}
+	}
+}
+
+# Only an uncovered field deficit above 2% qualifies. Pay at most 15% of the
+# gap, 1% of field requirements and the accumulated pool. Round down to avoid
+# overspending fractional production. No changes to units or combat modifiers.
+es_ai_reserve_amount = {
+	clamp_temp_variable = { var = es_stock min = 0 }
+	set_temp_variable = { es_issue = es_required }
+	subtract_from_temp_variable = { es_issue = es_field }
+	subtract_from_temp_variable = { es_issue = es_stock }
+	set_temp_variable = { es_limit = es_required }
+	multiply_temp_variable = { es_limit = 0.02 }
+	if = {
+		limit = { check_variable = { es_issue > es_limit } check_variable = { es_pool > 0.999 } }
+		multiply_temp_variable = { es_limit = 0.5 }
+		multiply_temp_variable = { es_issue = 0.15 }
+		clamp_temp_variable = { var = es_issue min = 0 max = es_limit }
+		clamp_temp_variable = { var = es_issue min = 0 max = es_pool }
+		subtract_from_temp_variable = { es_issue = 0.49999 }
+		round_temp_variable = es_issue
+	}
+	else = { set_temp_variable = { es_issue = 0 } }
+}
+
+es_ai_review_reserve = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_capitulated = no
+			es_ai_at_war = yes
+			NOT = { has_country_flag = es_ai_reserve_cooldown }
+			OR = {
+				check_variable = { es_ai_phase = 5 }
+				check_variable = { es_ai_phase = 6 }
+				AND = {
+					check_variable = { es_ai_phase = 3 }
+					OR = {
+						check_variable = { es_ai_delta < 0 }
+						check_variable = { es_ai_pressure > 12 }
+						check_variable = { es_ai_strain > 1.6 }
+					}
+				}
+			}
+		}
+		set_temp_variable = { es_issued = 0 }
+		es_ai_release_infantry = yes
+		es_ai_release_uniform = yes
+		es_ai_release_protection = yes
+		es_ai_release_support = yes
+		if = {
+			limit = { check_variable = { es_issued > 0 } }
+			set_country_flag = { flag = es_ai_reserve_cooldown value = 1 days = 28 }
+			add_to_variable = { es_ai_reserve_draws = 1 }
+			log = "[GetDateText] ES-RESERVE [This.GetTag] phase=[?es_ai_phase] infantry=[?es_inf] uniform=[?es_uni] protection=[?es_pro] support=[?es_sup]"
+		}
+	}
+}
+
+es_ai_release_infantry = {
+	set_temp_variable = { es_required = num_target_equipment_in_armies@infantry_equipment }
+	set_temp_variable = { es_field = num_equipment_in_armies@infantry_equipment }
+	set_temp_variable = { es_stock = num_equipment@infantry_equipment }
+	if = { limit = { tag = RUS } set_temp_variable = { es_pool = rus_hidden_rifle_pool } }
+	else = { set_temp_variable = { es_pool = ukr_hidden_rifle_pool } }
+	es_ai_reserve_amount = yes
+	set_temp_variable = { es_inf = es_issue }
+	if = {
+		limit = { check_variable = { es_issue > 0 } }
+		if = {
+			limit = { tag = RUS }
+			subtract_from_variable = { rus_hidden_rifle_pool = es_issue }
+			add_equipment_to_stockpile = { type = infantry_ak74_equipment amount = es_issue producer = RUS }
+		}
+		else = {
+			subtract_from_variable = { ukr_hidden_rifle_pool = es_issue }
+			add_equipment_to_stockpile = { type = infantry_ak74_equipment amount = es_issue producer = UKR }
+		}
+		add_to_temp_variable = { es_issued = es_issue }
+		add_to_variable = { es_ai_issued_infantry = es_issue }
+	}
+}
+
+es_ai_release_uniform = {
+	set_temp_variable = { es_required = num_target_equipment_in_armies@uniform_equipment }
+	set_temp_variable = { es_field = num_equipment_in_armies@uniform_equipment }
+	set_temp_variable = { es_stock = num_equipment@uniform_equipment }
+	if = { limit = { tag = RUS } set_temp_variable = { es_pool = rus_hidden_uniform_pool } }
+	else = { set_temp_variable = { es_pool = ukr_hidden_uniform_pool } }
+	es_ai_reserve_amount = yes
+	set_temp_variable = { es_uni = es_issue }
+	if = {
+		limit = { check_variable = { es_issue > 0 } }
+		if = {
+			limit = { tag = RUS }
+			subtract_from_variable = { rus_hidden_uniform_pool = es_issue }
+			add_equipment_to_stockpile = { type = uniform_emr_cifra_equipment amount = es_issue producer = RUS }
+		}
+		else = {
+			subtract_from_variable = { ukr_hidden_uniform_pool = es_issue }
+			add_equipment_to_stockpile = { type = infantry_uniform_mm14_equipment amount = es_issue producer = UKR }
+		}
+		add_to_temp_variable = { es_issued = es_issue }
+		add_to_variable = { es_ai_issued_uniform = es_issue }
+	}
+}
+
+es_ai_release_protection = {
+	set_temp_variable = { es_required = num_target_equipment_in_armies@body_armor_equipment }
+	set_temp_variable = { es_field = num_equipment_in_armies@body_armor_equipment }
+	set_temp_variable = { es_stock = num_equipment@body_armor_equipment }
+	if = { limit = { tag = RUS } set_temp_variable = { es_pool = rus_hidden_body_armor_pool } }
+	else = { set_temp_variable = { es_pool = ukr_hidden_body_armor_pool } }
+	es_ai_reserve_amount = yes
+	set_temp_variable = { es_pro = es_issue }
+	if = {
+		limit = { check_variable = { es_issue > 0 } }
+		if = {
+			limit = { tag = RUS }
+			subtract_from_variable = { rus_hidden_body_armor_pool = es_issue }
+			add_equipment_to_stockpile = { type = body_armor_6b23_equipment amount = es_issue producer = RUS }
+		}
+		else = {
+			subtract_from_variable = { ukr_hidden_body_armor_pool = es_issue }
+			add_equipment_to_stockpile = { type = infantry_body_armor_fort_equipment amount = es_issue producer = UKR }
+		}
+		add_to_temp_variable = { es_issued = es_issue }
+		add_to_variable = { es_ai_issued_protection = es_issue }
+	}
+}
+
+es_ai_release_support = {
+	set_temp_variable = { es_required = num_target_equipment_in_armies@support_equipment }
+	set_temp_variable = { es_field = num_equipment_in_armies@support_equipment }
+	set_temp_variable = { es_stock = num_equipment@support_equipment }
+	if = { limit = { tag = RUS } set_temp_variable = { es_pool = rus_hidden_support_eq_pool } }
+	else = { set_temp_variable = { es_pool = ukr_hidden_support_eq_pool } }
+	es_ai_reserve_amount = yes
+	set_temp_variable = { es_sup = es_issue }
+	if = {
+		limit = { check_variable = { es_issue > 0 } }
+		if = {
+			limit = { tag = RUS }
+			subtract_from_variable = { rus_hidden_support_eq_pool = es_issue }
+			add_equipment_to_stockpile = { type = support_equipment_1 amount = es_issue producer = RUS }
+		}
+		else = {
+			subtract_from_variable = { ukr_hidden_support_eq_pool = es_issue }
+			add_equipment_to_stockpile = { type = support_equipment_1 amount = es_issue producer = UKR }
+		}
+		add_to_temp_variable = { es_issued = es_issue }
+		add_to_variable = { es_ai_issued_support = es_issue }
+	}
+}

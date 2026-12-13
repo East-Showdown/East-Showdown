@@ -1,0 +1,163 @@
+# These state flags are attached to the selected zone and its actual neighbors.
+# Orders remain the engine's choice. No division is moved by this strategy.
+es_ai_border_assembly = {
+	allowed = { OR = { original_tag = UKR original_tag = RUS } }
+	enable = { es_ai_bz_permitted = yes has_country_flag = es_ai_bz_managed }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_unit_request
+		state_trigger = { OR = { has_state_flag = es_ai_bz_staging has_state_flag = es_ai_bz_selected } }
+		value = 95
+	}
+}
+
+es_ai_border_follow = {
+	allowed = { OR = { original_tag = UKR original_tag = RUS } }
+	enable = {
+		es_ai_bz_permitted = yes
+		has_country_flag = es_ai_bz_follow
+		OR = { check_variable = { es_ai_phase = 3 } check_variable = { es_ai_phase = 4 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state_trigger = { has_state_flag = es_ai_bz_selected } value = 95 }
+	ai_strategy = { type = force_concentration_target_weight state_trigger = { has_state_flag = es_ai_bz_selected } value = 90 }
+	ai_strategy = {
+		type = front_control
+		state_trigger = { has_state_flag = es_ai_bz_selected }
+		ratio = 0.25
+		ordertype = front
+		priority = 170
+		execution_type = balanced
+		manual_attack = yes
+	}
+}
+
+es_ai_border_response = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR has_country_flag = es_ai_bz_defending }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state_trigger = { has_state_flag = es_ai_bz_respond } value = 55 }
+	ai_strategy = { type = force_concentration_target_weight state_trigger = { has_state_flag = es_ai_bz_respond } value = 150 }
+	ai_strategy = {
+		type = front_control
+		state_trigger = { has_state_flag = es_ai_bz_respond }
+		ratio = 0.25
+		ordertype = front
+		priority = 185
+		execution_type = balanced
+		manual_attack = yes
+	}
+}
+
+es_ai_border_first_response = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		has_war_with = UKR
+		has_country_flag = es_ai_bz_defending
+		NOT = { has_country_flag = es_ai_bz_reinforced }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state_trigger = { has_state_flag = es_ai_bz_respond } value = 155 }
+}
+
+es_ai_border_watch = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR has_country_flag = es_ai_bz_watch }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state_trigger = { has_state_flag = es_ai_bz_respond } value = 25 }
+}
+
+# A local response may stall on the last provinces of a partially controlled
+# state. Retry briefly only while the state is contested and a local force exists.
+es_ai_border_reclaim = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		has_war_with = UKR
+		has_country_flag = es_ai_bz_defending
+		has_country_flag = es_ai_bz_reclaim
+		OR = { check_variable = { es_ai_phase = 3 } check_variable = { es_ai_phase = 4 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		state_trigger = { has_state_flag = es_ai_bz_respond is_owned_by = RUS NOT = { is_fully_controlled_by = RUS } }
+		ordertype = front
+		priority = 205
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = force_concentration_target_weight
+		state_trigger = { has_state_flag = es_ai_bz_respond is_owned_by = RUS NOT = { is_fully_controlled_by = RUS } }
+		value = 350
+	}
+}
+
+# Small staging buffers on closed fronts. The normal BZ script still supplies
+# its own temporary units at the moment of opening, never during preparation.
+es_ai_prepare_kursk_UKR = {
+	allowed = { original_tag = UKR }
+	enable = {
+		es_ai_bz_permitted = yes
+		has_country_flag = es_ai_bz_managed
+		OR = { check_variable = { es_ai_bz_zone = 628 } check_variable = { es_ai_bz_zone = 625 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 71 ratio = 0.015 states = { 939 944 } area = sumskaya_obl subtract_fronts_from_need = no }
+}
+
+es_ai_prepare_belgorod_UKR = {
+	allowed = { original_tag = UKR }
+	enable = { es_ai_bz_permitted = yes has_country_flag = es_ai_bz_managed check_variable = { es_ai_bz_zone = 120 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 71 ratio = 0.01 states = { 922 } area = kharkov subtract_fronts_from_need = no }
+}
+
+es_ai_prepare_kharkiv_RUS = {
+	allowed = { original_tag = RUS }
+	enable = {
+		es_ai_bz_permitted = yes
+		has_country_flag = es_ai_bz_managed
+		OR = { check_variable = { es_ai_bz_zone = 120 } check_variable = { es_ai_bz_zone = 621 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 71 ratio = 0.012 states = { 573 559 } area = belgorod subtract_fronts_from_need = no }
+}
+
+es_ai_watch_bryansk = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR has_country_flag = es_ai_bz_watch check_variable = { es_ai_bz_sector = global.selected_region_bryanskaya_oblast_index } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 72 ratio = 0.008 states = { 828 835 836 838 } area = bryansk subtract_fronts_from_need = no }
+}
+
+es_ai_watch_kursk = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR has_country_flag = es_ai_bz_watch check_variable = { es_ai_bz_sector = global.selected_region_kurskaya_oblast_index } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 72 ratio = 0.008 states = { 588 609 590 606 } area = kyrsk subtract_fronts_from_need = no }
+}
+
+es_ai_watch_belgorod = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR has_country_flag = es_ai_bz_watch check_variable = { es_ai_bz_sector = global.selected_region_belgorodskaya_oblast_index } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 72 ratio = 0.008 states = { 560 556 573 559 } area = belgorod subtract_fronts_from_need = no }
+}
+
+es_ai_watch_voronezh = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR has_country_flag = es_ai_bz_watch check_variable = { es_ai_bz_sector = global.selected_region_voronezhskaya_oblast_index } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 72 ratio = 0.008 states = { 856 857 } area = voronezh subtract_fronts_from_need = no }
+}
+
+es_ai_watch_rostov = {
+	allowed = { original_tag = RUS }
+	enable = { is_ai = yes has_war_with = UKR has_country_flag = es_ai_bz_watch check_variable = { es_ai_bz_sector = global.selected_region_rostovskaya_oblast_index } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers order_id = 72 ratio = 0.008 states = { 446 465 470 } area = right_rostov subtract_fronts_from_need = no }
+}

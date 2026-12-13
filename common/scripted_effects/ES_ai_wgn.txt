@@ -1,0 +1,101 @@
+# Use the same state lists as the mod's staff map, including the split states.
+es_ai_wgn_check_region = {
+	for_loop_effect = {
+		start = global.selected_region_to_regions_ids_start_index^es_wgn_map
+		end = global.selected_region_to_regions_ids_end_index^es_wgn_map
+		value = es_wgn_i
+		break = es_wgn_found
+		set_temp_variable = { es_wgn_region = global.selected_region_to_regions_ids^es_wgn_i }
+		for_loop_effect = {
+			start = global.regions_to_states_ids_start_index^es_wgn_region
+			end = global.regions_to_states_ids_end_index^es_wgn_region
+			value = es_wgn_j
+			break = es_wgn_found
+			set_temp_variable = { es_wgn_state = global.regions_to_states_ids^es_wgn_j }
+			var:es_wgn_state = {
+				if = { limit = { is_controlled_by = UKR } set_temp_variable = { es_wgn_found = 1 } }
+			}
+		}
+	}
+}
+
+es_ai_wgn_tick = {
+	if = {
+		limit = { es_ai_wgn_in_war = yes }
+		set_temp_variable = { es_wgn_next = 0 }
+		if = {
+			limit = { UKR = { OR = { controls_province = 18667 controls_province = 17648 } } }
+			set_temp_variable = { es_wgn_next = 1 }
+		}
+		else_if = {
+			limit = { UKR = { OR = { controls_province = 6711 controls_province = 18294 } } }
+			set_temp_variable = { es_wgn_next = 2 }
+		}
+		else = {
+			set_temp_variable = { es_wgn_found = 0 }
+			set_temp_variable = { es_wgn_map = global.selected_region_luganskaya_oblast_index }
+			es_ai_wgn_check_region = yes
+			if = {
+				limit = { check_variable = { es_wgn_found = 0 } }
+				set_temp_variable = { es_wgn_map = global.selected_region_donetskaya_oblast_index }
+				es_ai_wgn_check_region = yes
+			}
+			if = { limit = { check_variable = { es_wgn_found = 1 } } set_temp_variable = { es_wgn_next = 3 } }
+		}
+		if = {
+			limit = { NOT = { check_variable = { es_ai_wgn_stage = es_wgn_next } } }
+			set_variable = { es_ai_wgn_stage = es_wgn_next }
+			clr_country_flag = es_ai_wgn_gather
+			clr_country_flag = es_ai_wgn_active
+			log = "[GetDateText] ES-WGN stage=[?es_ai_wgn_stage]"
+		}
+		if = {
+			limit = {
+				check_variable = { es_ai_wgn_stage > 0 }
+				num_divisions > 2
+				OR = {
+					has_country_flag = es_ai_wgn_gather
+					RUS = { is_ai = yes OR = { check_variable = { es_ai_phase = 3 } check_variable = { es_ai_phase = 5 } } }
+				}
+				NOT = { has_country_flag = es_ai_wgn_rest }
+			}
+			if = {
+				limit = { es_ai_wgn_near_objective = yes }
+				clr_country_flag = es_ai_wgn_gather
+				set_country_flag = { flag = es_ai_wgn_active value = 1 days = 10 }
+				set_country_flag = { flag = es_ai_wgn_rest value = 1 days = 28 }
+				log = "[GetDateText] ES-WGN active stage=[?es_ai_wgn_stage] RUS=[?RUS.es_ai_phase]"
+			}
+			else_if = {
+				limit = {
+					check_variable = { es_ai_wgn_stage < 3 }
+					num_divisions > 8
+					NOT = { has_country_flag = es_ai_wgn_gather_rest }
+				}
+				set_country_flag = { flag = es_ai_wgn_gather value = 1 days = 12 }
+				set_country_flag = { flag = es_ai_wgn_gather_rest value = 1 days = 28 }
+				log = "[GetDateText] ES-WGN gather stage=[?es_ai_wgn_stage]"
+			}
+		}
+	}
+	else_if = {
+		limit = { has_variable = es_ai_wgn_stage }
+		clear_variable = es_ai_wgn_stage
+		clr_country_flag = es_ai_wgn_active
+		clr_country_flag = es_ai_wgn_rest
+		clr_country_flag = es_ai_wgn_gather
+		clr_country_flag = es_ai_wgn_gather_rest
+	}
+}
+
+es_ai_wgn_note_intake = {
+	if = {
+		limit = { is_ai = yes }
+		if = {
+			limit = { es_ai_wgn_intake_needed = yes }
+			log = "[GetDateText] ES-WGN intake stage=[?es_ai_wgn_stage]"
+		}
+		clr_country_flag = es_ai_wgn_recent_intake
+		set_country_flag = { flag = es_ai_wgn_recent_intake value = 1 days = 31 }
+	}
+}

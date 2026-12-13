@@ -1,0 +1,63 @@
+es_ai_first_campaign = {
+	check_variable = { global.SCENARIO_SELECTED = 1 }
+	NOT = { has_start_date > 2022.4.14 }
+	NOT = { RUS = { has_country_flag = RUS_failure_of_SMO } }
+	NOT = { has_country_flag = es_ai_opening_closed }
+}
+
+es_ai_at_war = {
+	OR = {
+		AND = { tag = UKR has_war_with = RUS }
+		AND = { tag = RUS has_war_with = UKR }
+	}
+}
+
+es_ai_prewar = {
+	es_ai_first_campaign = yes
+	es_ai_at_war = no
+	NOT = { RUS = { has_country_flag = RUS_start_SMO } }
+}
+
+es_ai_opening = {
+	es_ai_at_war = yes
+	es_ai_first_campaign = yes
+	check_variable = { es_ai_phase = 2 }
+}
+
+es_ai_deployment = {
+	is_ai = yes
+	has_capitulated = no
+	OR = { es_ai_prewar = yes es_ai_opening = yes }
+}
+
+es_ai_northern_plan = {
+	RUS = {
+		check_variable = { es_ai_plan > 0 }
+		check_variable = { es_ai_plan < 4 }
+	}
+}
+
+es_ai_dnieper_plan = {
+	RUS = { OR = { check_variable = { es_ai_plan = 7 } check_variable = { es_ai_plan = 8 } } }
+}
+
+es_ai_standard_opening = {
+	RUS = { OR = { check_variable = { es_ai_plan = 1 } check_variable = { es_ai_plan = 2 } } }
+}
+
+es_ai_emergency = {
+	OR = {
+		surrender_progress > 0.55
+		AND = { tag = UKR NOT = { controls_state = 94 } }
+		AND = { tag = RUS NOT = { controls_state = 14 } }
+	}
+}
+
+es_ai_kyiv_contact = {
+	RUS = {
+		num_divisions_in_states = {
+			count > 0
+			states = { 73 83 86 87 94 95 98 }
+		}
+	}
+}

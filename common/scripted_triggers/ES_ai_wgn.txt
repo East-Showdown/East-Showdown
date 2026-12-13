@@ -1,0 +1,60 @@
+es_ai_wgn_in_war = {
+	is_ai = yes
+	has_capitulated = no
+	has_war_with = UKR
+	UKR = { has_capitulated = no }
+	NOT = { has_war_with = RUS }
+	RUS = { has_war_with = UKR has_capitulated = no }
+}
+
+es_ai_wgn_near_objective = {
+	OR = {
+		AND = {
+			check_variable = { es_ai_wgn_stage = 1 }
+			num_divisions_in_states = { count > 1 states = { 145 978 979 980 981 977 176 912 } }
+		}
+		AND = {
+			check_variable = { es_ai_wgn_stage = 2 }
+			num_divisions_in_states = { count > 1 states = { 165 900 911 912 913 908 890 978 981 } }
+		}
+		AND = {
+			check_variable = { es_ai_wgn_stage = 3 }
+			num_divisions_in_states = {
+				count > 1
+				states = {
+					116 125 145 149 154 165 172 173 176 182 183 189 194 205 213 221 237 293
+					708 709 710 711 712 713 714 715 716 717 890 891 892 893 894 895 896 897
+					898 899 900 901 902 903 904 905 906 907 908 909 910 911 912 913 971 972
+					973 974 975 976 977 978 979 980 981 982 983 984
+				}
+			}
+		}
+	}
+}
+
+es_ai_wgn_can_commit = {
+	es_ai_wgn_in_war = yes
+	num_divisions > 2
+	NOT = {
+		OR = {
+			has_decision = WGN_severodonetsk_and_rubezhnoe_conquest_decision
+			has_decision = WGN_lisichansk_conquest_decision
+			has_decision = WGN_bakhmut_conquest_decision
+			has_decision = WGN_soledar_conquest_decision
+			has_active_mission = WGN_severodonetsk_and_rubezhnoe_conquest_mission
+			has_active_mission = WGN_lisichansk_conquest_mission
+			has_active_mission = WGN_bakhmut_conquest_mission
+			has_active_mission = WGN_soledar_conquest_mission
+		}
+	}
+}
+
+# Only the urgency bonus has a cooldown. Existing decisions still own their
+# political cost, focus unlock, recruitment limits, random rolls and timer.
+es_ai_wgn_intake_needed = {
+	es_ai_wgn_in_war = yes
+	check_variable = { es_ai_wgn_stage > 0 }
+	num_divisions < 24
+	has_political_power > 19
+	NOT = { has_country_flag = es_ai_wgn_recent_intake }
+}

@@ -74,94 +74,70 @@ WGN_border_setup = {
 
 }
 
-
+# The local weights and front requests end as soon as no target is left.
 WGN_donbass_front = {
 	allowed = { original_tag = WGN }
-	enable = { is_ai = yes has_war_with = UKR }
+	enable = { es_ai_wgn_in_war = yes check_variable = { es_ai_wgn_stage > 0 } }
 	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = force_concentration_factor
-		value = 75
-	}
+	ai_strategy = { type = area_priority id = donbass value = 200 }
+	# An allied order can span multiple regions. Keep outside penalties on
+	# target selection only, so a mixed front can still receive an assignment.
+	ai_strategy = { type = front_unit_request area = donbass value = 450 }
+	ai_strategy = { type = force_concentration_front_factor area = donbass value = 100 }
+	ai_strategy = { type = force_concentration_target_weight area = donbass value = 120 }
+	ai_strategy = { type = force_concentration_target_weight area = right_kherson_and_coridor area = kharkov area = sumskaya_obl area = right_zaporozie value = -90 }
+	ai_strategy = { type = front_control area = donbass ordertype = front priority = 150 execution_type = rush_weak manual_attack = yes }
 }
 
-WGN_strike_group_stage_1 = {
+es_ai_WGN_first = {
 	allowed = { original_tag = WGN }
-	enable = {
-		is_ai = yes
-		has_war_with = UKR
-		165 = { is_controlled_by = UKR }
-	}
+	enable = { es_ai_wgn_in_war = yes check_variable = { es_ai_wgn_stage = 1 } }
 	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_unit_request
-		state = 165
-		value = 300
-	}
-	ai_strategy = {
-		type = force_concentration_front_factor
-		state = 165
-		ratio = 0.0
-		value = 100000
-	}
-	ai_strategy = {
-		type = force_concentration_target_weight
-		state = 165
-		value = 100000
-	}
+	ai_strategy = { type = front_unit_request strategic_region = 119 value = 1050 }
+	ai_strategy = { type = force_concentration_target_weight state = 145 state = 978 value = 500 }
+	ai_strategy = { type = front_control strategic_region = 119 ordertype = front priority = 170 execution_type = rush_weak execute_order = yes manual_attack = yes }
 }
 
-WGN_strike_group_stage_2 = {
+es_ai_WGN_second = {
 	allowed = { original_tag = WGN }
-	enable = {
-		is_ai = yes
-		has_war_with = UKR
-		165 = { NOT = { is_controlled_by = UKR } }
-		981 = { is_controlled_by = UKR }
-	}
+	enable = { es_ai_wgn_in_war = yes check_variable = { es_ai_wgn_stage = 2 } }
 	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_unit_request
-		state = 981
-		value = 300
-	}
-	ai_strategy = {
-		type = force_concentration_front_factor
-		state = 981
-		ratio = 0.0
-		value = 100000
-	}
-	ai_strategy = {
-		type = force_concentration_target_weight
-		state = 981
-		value = 100000
-	}
+	ai_strategy = { type = front_unit_request strategic_region = 118 value = 1050 }
+	ai_strategy = { type = force_concentration_target_weight state = 165 state = 911 value = 500 }
+	ai_strategy = { type = front_control strategic_region = 118 ordertype = front priority = 170 execution_type = rush_weak execute_order = yes manual_attack = yes }
 }
 
-WGN_strike_group_stage_3 = {
+es_ai_WGN_assemble_first = {
+	allowed = { original_tag = WGN }
+	enable = { es_ai_wgn_in_war = yes check_variable = { es_ai_wgn_stage = 1 } has_country_flag = es_ai_wgn_gather }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers ratio = 0.25 order_id = 82 area = donbass states = { 977 979 980 981 } subtract_fronts_from_need = no }
+}
+
+es_ai_WGN_assemble_second = {
+	allowed = { original_tag = WGN }
+	enable = { es_ai_wgn_in_war = yes check_variable = { es_ai_wgn_stage = 2 } has_country_flag = es_ai_wgn_gather }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = put_unit_buffers ratio = 0.25 order_id = 82 area = donbass states = { 165 900 911 978 981 } subtract_fronts_from_need = no }
+}
+
+es_ai_WGN_relief = {
 	allowed = { original_tag = WGN }
 	enable = {
-		is_ai = yes
-		has_war_with = UKR
-		165 = { NOT = { is_controlled_by = UKR } }
-		981 = { NOT = { is_controlled_by = UKR } }
-		911 = { is_controlled_by = UKR }
+		es_ai_wgn_in_war = yes
+		check_variable = { es_ai_wgn_stage > 0 }
+		has_country_flag = es_ai_wgn_active
 	}
 	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_factor value = 30 }
 	ai_strategy = {
-		type = front_unit_request
-		state = 911
-		value = 300
-	}
-	ai_strategy = {
-		type = force_concentration_front_factor
-		state = 911
-		ratio = 0.0
-		value = 100000
-	}
-	ai_strategy = {
-		type = force_concentration_target_weight
-		state = 911
-		value = 100000
+		type = front_control
+		area = donbass
+		ratio = 0.15
+		ordertype = front
+		priority = 220
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
 	}
 }

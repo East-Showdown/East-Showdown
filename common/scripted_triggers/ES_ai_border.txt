@@ -1,0 +1,129 @@
+# Country scope. Do not use the debug exception in the player's selection GUI.
+es_ai_bz_permitted = {
+	is_ai = yes
+	has_capitulated = no
+	es_ai_at_war = yes
+	has_game_rule = { rule = es_bz_breakthrough_status option = ES_BZ_BREAKTHROUGH_ENABLED }
+	NOT = { has_global_flag = RUS_ban_border_zones_flag }
+	OR = {
+		AND = { tag = RUS UKR = { has_capitulated = no } }
+		AND = { tag = UKR RUS = { has_capitulated = no } has_country_flag = UKR_bz_breakthrough_unlocked }
+	}
+}
+
+es_ai_bz_ready = {
+	es_ai_bz_permitted = yes
+	OR = { check_variable = { es_ai_phase = 3 } check_variable = { es_ai_phase = 4 } }
+	check_variable = { es_ai_war_days > 90 }
+	check_variable = { es_ai_strain < 2 }
+	check_variable = { es_ai_delta > -2 }
+	check_variable = { es_ai_pressure < 25 }
+	NOT = { has_country_flag = es_ai_kyiv_heavy }
+	NOT = { has_country_flag = es_ai_shortage }
+	NOT = { has_country_flag = es_ai_bz_defending }
+	has_manpower > 15000
+	num_divisions > 100
+	OR = {
+		is_historical_focus_on = no
+		AND = { tag = RUS date > 2024.1.1 NOT = { has_country_flag = es_ai_bz_kharkiv_done } }
+		AND = {
+			tag = UKR
+			date > 2023.1.1
+			NOT = { has_country_flag = es_ai_bz_kursk_done }
+			OR = { es_ai_bz_late = yes NOT = { has_country_flag = es_ai_bz_kharkiv_done } }
+		}
+	}
+}
+
+# The canonical pair is deliberately late. In a long uninterrupted campaign
+# it becomes an option a year earlier than in a short or re-started campaign.
+es_ai_bz_late = {
+	OR = {
+		date > 2026.12.31
+		AND = { date > 2025.12.31 UKR = { check_variable = { es_ai_war_days > 1000 } } }
+	}
+}
+
+es_ai_bz_busy = {
+	OR = {
+		has_country_flag = bz_is_selecting_breakthrough_states
+		has_country_flag = bz_is_planning_breakthrough_short
+		has_country_flag = bz_is_planning_breakthrough_medium
+		has_country_flag = bz_is_planning_breakthrough_long
+		has_country_flag = es_ai_bz_managed
+		check_variable = { bz_selected_states^num > 0 }
+	}
+}
+
+# State scope. Use both ends of the staff map pairing. A closed zone elsewhere
+# (e.g. Belarus, Crimea, Poland) must never enter this decision.
+es_ai_bz_land = {
+	check_variable = { bz_owner = RUS }
+	OR = {
+		check_variable = { bz_manpower_owner_pool_index = global.selected_region_bryanskaya_oblast_index }
+		check_variable = { bz_manpower_owner_pool_index = global.selected_region_kurskaya_oblast_index }
+		check_variable = { bz_manpower_owner_pool_index = global.selected_region_belgorodskaya_oblast_index }
+		check_variable = { bz_manpower_owner_pool_index = global.selected_region_voronezhskaya_oblast_index }
+		check_variable = { bz_manpower_owner_pool_index = global.selected_region_rostovskaya_oblast_index }
+	}
+	OR = {
+		check_variable = { bz_manpower_other_pool_index = global.selected_region_chernigovskaya_oblast_index }
+		check_variable = { bz_manpower_other_pool_index = global.selected_region_sumskaya_oblast_index }
+		check_variable = { bz_manpower_other_pool_index = global.selected_region_kharkovskaya_oblast_index }
+		check_variable = { bz_manpower_other_pool_index = global.selected_region_luganskaya_oblast_index }
+		check_variable = { bz_manpower_other_pool_index = global.selected_region_donetskaya_oblast_index }
+	}
+}
+
+es_ai_bz_lost_ground = {
+	OR = {
+		AND = { is_owned_by = RUS NOT = { is_fully_controlled_by = RUS } }
+		any_state_in = {
+			array = bz_adjacent_states_ids
+			is_owned_by = RUS
+			NOT = { is_fully_controlled_by = RUS }
+		}
+	}
+}
+
+es_ai_bz_contested = {
+	any_state_in = { array = RUS.bz_states_ids has_state_flag = es_ai_bz_breached es_ai_bz_lost_ground = yes }
+}
+
+# Fallback for existing wars without an AI marker. The global indicator also
+# covers unrelated borders, so confirm the actors and presence in this state.
+es_ai_bz_new_contact = {
+	is_owned_by = RUS
+	NOT = { is_fully_controlled_by = RUS }
+	meta_trigger = {
+		text = { UKR = { num_divisions_in_states = { count > 0 states = { [SID] } } } }
+		SID = "[?THIS.GetID]"
+	}
+}
+
+es_ai_bz_available = {
+	es_ai_bz_land = yes
+	is_owned_by = RBZ
+	is_fully_controlled_by = RBZ
+	is_demilitarized_zone = no
+	NOT = { has_dynamic_modifier = { modifier = bz_recent_breakthrough } }
+	NOT = { has_dynamic_modifier = { modifier = bz_state_breakthrough } }
+	any_state_in = { array = bz_adjacent_states_ids is_owned_by = UKR is_controlled_by = UKR }
+	any_state_in = { array = bz_adjacent_states_ids is_owned_by = RUS is_controlled_by = RUS }
+}
+
+# Only restrict the historical pool. es_bz_actor is set by the country initiating the search.
+es_ai_bz_allowed_choice = {
+	es_ai_bz_available = yes
+	OR = {
+		is_historical_focus_on = no
+		AND = { check_variable = { es_bz_actor = RUS } OR = { state = 120 state = 621 } }
+		AND = {
+			check_variable = { es_bz_actor = UKR }
+			OR = {
+				AND = { state = 120 NOT = { UKR = { has_country_flag = es_ai_bz_kharkiv_done } } }
+				AND = { es_ai_bz_late = yes OR = { state = 628 state = 625 } }
+			}
+		}
+	}
+}

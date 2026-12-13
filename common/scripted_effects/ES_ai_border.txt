@@ -1,0 +1,515 @@
+# Called only for a registered temporary contingent. Match both the ID and
+# the original template, leaving other units and player-created orders alone.
+es_ai_bz_remove_guard = {
+	if = {
+		limit = { is_in_array = { bz_active_units_ids = temp_unit_id } }
+		meta_effect = {
+			text = { delete_unit = { id = [GUARD_ID] division_template = "Border Guards" disband = no } }
+			GUARD_ID = "[?temp_unit_id]"
+		}
+		remove_from_array = { bz_active_units_ids = temp_unit_id }
+	}
+}
+
+# Country scope. Only evaluate closed land zones after a sustained period of
+# readiness. Once a choice is made the ordinary BZ mission owns its timer.
+es_ai_bz_week = {
+	if = {
+		limit = {
+			es_ai_bz_ready = yes
+			es_ai_bz_busy = no
+			NOT = { has_country_flag = es_ai_bz_cooldown }
+			NOT = { has_global_flag = es_ai_bz_in_progress }
+		}
+		add_to_variable = { es_ai_bz_readiness = 1 }
+		if = {
+			limit = { check_variable = { es_ai_phase = 4 } check_variable = { es_ai_delta > -1 } }
+			add_to_variable = { es_ai_bz_readiness = 1 }
+		}
+		clamp_variable = { var = es_ai_bz_readiness max = 8 }
+		es_ai_bz_opportunity = yes
+	}
+	else_if = {
+		limit = { check_variable = { es_ai_bz_readiness > 0 } }
+		subtract_from_variable = { es_ai_bz_readiness = 2 }
+		clamp_variable = { var = es_ai_bz_readiness min = 0 }
+	}
+}
+
+# The AI spends command power throughout the day. If 30 is never available at
+# once, reserve five from an actual positive balance on each suitable day.
+# Uncommitted payments are returned when the opportunity disappears.
+es_ai_bz_refund = {
+	if = {
+		limit = { check_variable = { es_ai_bz_paid > 0 } }
+		meta_effect = {
+			text = { add_command_power = [CREDIT] }
+			CREDIT = "[?es_ai_bz_paid]"
+		}
+		log = "[GetDateText] ES-BZ [This.GetTag] refund=[?es_ai_bz_paid]"
+	}
+	clear_variable = es_ai_bz_paid
+	clear_variable = es_ai_bz_payment_day
+}
+
+es_ai_bz_opportunity = {
+	if = {
+		limit = {
+			check_variable = { es_ai_bz_readiness > 7 }
+			es_ai_bz_ready = yes
+			es_ai_bz_busy = no
+			NOT = { has_country_flag = es_ai_bz_cooldown }
+			NOT = { has_global_flag = es_ai_bz_in_progress }
+		}
+		set_temp_variable = { es_bz_actor = THIS }
+		if = {
+			limit = { NOT = { any_state_in = { array = RUS.bz_states_ids es_ai_bz_allowed_choice = yes } } }
+			set_variable = { es_ai_bz_readiness = 0 }
+			es_ai_bz_refund = yes
+		}
+		else = {
+			if = {
+				limit = {
+					command_power > 5
+					OR = { NOT = { command_power > 30 } check_variable = { es_ai_bz_paid > 0 } }
+					check_variable = { es_ai_bz_paid < 30 }
+					NOT = { check_variable = { es_ai_bz_payment_day = global.num_days } }
+				}
+				add_command_power = -5
+				add_to_variable = { es_ai_bz_paid = 5 }
+				set_variable = { es_ai_bz_payment_day = global.num_days }
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = { command_power > 30 check_variable = { es_ai_bz_paid = 0 } }
+						check_variable = { es_ai_bz_paid = 30 }
+					}
+				}
+				es_ai_bz_select = yes
+				set_variable = { es_ai_bz_readiness = 0 }
+				if = {
+					limit = { check_variable = { bz_selected_states^num > 0 } }
+					es_ai_bz_commit = yes
+				}
+				else = { es_ai_bz_refund = yes }
+			}
+		}
+	}
+	else_if = { limit = { has_variable = es_ai_bz_paid } es_ai_bz_refund = yes }
+}
+
+es_ai_bz_select = {
+	bz_recalculate_array_of_states_can_breakthrough = yes
+	set_temp_variable = { es_bz_actor = THIS }
+	set_temp_variable = { es_bz_enemy = UKR }
+	if = { limit = { tag = UKR } set_temp_variable = { es_bz_enemy = RUS } }
+	set_temp_variable = { es_bz_pick = 0 }
+	set_temp_variable = { es_bz_best = 29 }
+	set_temp_variable = { es_bz_six = 0 }
+	set_temp_variable = { es_bz_seven = 0 }
+	for_each_scope_loop = {
+		array = bz_states_can_breakthrough
+		if = {
+			limit = { es_ai_bz_allowed_choice = yes }
+			es_ai_bz_score = yes
+			if = {
+				limit = { check_variable = { es_bz_score > 29 } }
+				if = { limit = { state = 628 } set_temp_variable = { es_bz_six = 1 } }
+				if = { limit = { state = 625 } set_temp_variable = { es_bz_seven = 1 } }
+				if = {
+					limit = { check_variable = { es_bz_score > es_bz_best } }
+					set_temp_variable = { es_bz_best = es_bz_score }
+					meta_effect = {
+						text = { set_temp_variable = { es_bz_pick = [ZONE] } }
+						ZONE = "[?THIS.GetID]"
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { es_bz_pick > 0 } }
+		add_to_array = { bz_selected_states = es_bz_pick }
+		if = {
+			limit = {
+				tag = UKR
+				check_variable = { es_bz_six = 1 }
+				check_variable = { es_bz_seven = 1 }
+				check_variable = { global.bz_start_planning_breakthrough_short_max_selected_states > 1 }
+			}
+			if = { limit = { check_variable = { es_bz_pick = 628 } } add_to_array = { bz_selected_states = 625 } }
+			else_if = { limit = { check_variable = { es_bz_pick = 625 } } add_to_array = { bz_selected_states = 628 } }
+		}
+	}
+}
+
+# State scope. The score is a game preference, not a probability of success.
+# Use BZ's own neighboring states and the same HOI4 filters as the front AI.
+es_ai_bz_score = {
+	set_temp_variable = { es_bz_score = 48 }
+	set_temp_variable = { es_bz_support = 0 }
+	set_temp_variable = { es_bz_opposition = 0 }
+	set_temp_variable = { es_bz_forts = 0 }
+	if = { limit = { has_state_category = border_zone_town } subtract_from_temp_variable = { es_bz_score = 6 } }
+	if = { limit = { check_variable = { provinces_count > 6 } } subtract_from_temp_variable = { es_bz_score = 4 } }
+	es_ai_bz_check_forts = yes
+	for_each_scope_loop = {
+		array = bz_adjacent_states_ids
+		if = {
+			limit = { check_variable = { controller = es_bz_enemy } }
+			es_ai_bz_check_forts = yes
+			meta_effect = {
+				text = {
+					[ENEMY] = {
+						if = {
+							limit = { num_divisions_in_states = { count > 5 states = { [SID] } } }
+							add_to_temp_variable = { es_bz_opposition = 18 }
+						}
+						else_if = {
+							limit = { num_divisions_in_states = { count > 0 states = { [SID] } } }
+							add_to_temp_variable = { es_bz_opposition = 7 }
+						}
+						if = {
+							limit = { num_divisions_in_states = { count > 0 states = { [SID] } types = { apc tank_sov } } }
+							add_to_temp_variable = { es_bz_opposition = 4 }
+						}
+					}
+				}
+				ENEMY = "[?es_bz_enemy.GetTag]"
+				SID = "[?THIS.GetID]"
+			}
+		}
+		else_if = {
+			limit = { check_variable = { controller = es_bz_actor } }
+			meta_effect = {
+				text = {
+					[ACTOR] = {
+						if = {
+							limit = { num_divisions_in_states = { count > 2 states = { [SID] } } }
+							add_to_temp_variable = { es_bz_support = 12 }
+						}
+						else_if = {
+							limit = { num_divisions_in_states = { count > 0 states = { [SID] } } }
+							add_to_temp_variable = { es_bz_support = 5 }
+						}
+					}
+				}
+				ACTOR = "[?es_bz_actor.GetTag]"
+				SID = "[?THIS.GetID]"
+			}
+		}
+	}
+	clamp_temp_variable = { var = es_bz_support max = 15 }
+	subtract_from_temp_variable = { es_bz_score = es_bz_opposition }
+	subtract_from_temp_variable = { es_bz_score = es_bz_forts }
+	add_to_temp_variable = { es_bz_score = es_bz_support }
+	set_temp_variable_to_random = { var = es_bz_roll max = 7 integer = yes }
+	add_to_temp_variable = { es_bz_score = es_bz_roll }
+	if = {
+		limit = {
+			is_historical_focus_on = yes
+			check_variable = { es_bz_actor = UKR }
+			OR = { state = 625 state = 628 }
+			check_variable = { es_bz_score > 29 }
+		}
+		add_to_temp_variable = { es_bz_score = 15 }
+	}
+}
+
+es_ai_bz_check_forts = {
+	if = {
+		limit = { any_province_building_level = { province = { all_provinces = yes } building = bunker level > 2 } }
+		add_to_temp_variable = { es_bz_forts = 14 }
+	}
+	else_if = {
+		limit = { any_province_building_level = { province = { all_provinces = yes } building = bunker level > 0 } }
+		add_to_temp_variable = { es_bz_forts = 6 }
+	}
+}
+
+es_ai_bz_commit = {
+	if = {
+		limit = {
+			check_variable = { var = bz_selected_states^num compare = greater_than_or_equals value = global.bz_start_planning_breakthrough_short_min_selected_states }
+			check_variable = { var = bz_selected_states^num compare = less_than_or_equals value = global.bz_start_planning_breakthrough_short_max_selected_states }
+			OR = { command_power > 30 check_variable = { es_ai_bz_paid = 30 } }
+		}
+		set_country_flag = es_ai_bz_managed
+		set_global_flag = { flag = es_ai_bz_in_progress value = 1 days = 21 }
+		set_variable = { es_ai_bz_zone = es_bz_pick }
+		set_variable = { es_ai_bz_count = bz_selected_states^num }
+		set_variable = { es_ai_bz_rating = es_bz_best }
+		for_each_scope_loop = {
+			array = bz_selected_states
+			set_state_flag = { flag = es_ai_bz_selected value = 1 days = 21 }
+			for_each_scope_loop = {
+				array = bz_adjacent_states_ids
+				if = {
+					limit = { check_variable = { controller = es_bz_actor } }
+					set_state_flag = { flag = es_ai_bz_staging value = 1 days = 21 }
+				}
+			}
+		}
+		log = "[GetDateText] ES-BZ [This.GetTag] reserved=[?es_ai_bz_paid]"
+		bz_begin_short_plan = yes
+		clear_variable = es_ai_bz_paid
+		clear_variable = es_ai_bz_payment_day
+		set_variable = { bz_main_enemy = es_bz_enemy }
+		log = "[GetDateText] ES-BZ [This.GetTag] prepare zone=[?es_ai_bz_zone] n=[?es_ai_bz_count] score=[?es_ai_bz_rating]"
+	}
+	else = { clear_array = bz_selected_states es_ai_bz_refund = yes }
+}
+
+# Recheck every selected state, including the second member of a pair.
+es_ai_bz_validate = {
+	set_temp_variable = { es_bz_valid = 0 }
+	if = {
+		limit = {
+			es_ai_bz_permitted = yes
+			has_country_flag = bz_is_planning_breakthrough_short
+			check_variable = { bz_selected_states^num > 0 }
+			check_variable = { bz_selected_states^num = es_ai_bz_count }
+			NOT = { check_variable = { es_ai_phase = 6 } }
+			NOT = { check_variable = { es_ai_phase = 5 } }
+			NOT = { has_country_flag = es_ai_bz_defending }
+			NOT = { has_country_flag = { flag = es_ai_bz_managed days > 19 } }
+		}
+		set_temp_variable = { es_bz_actor = THIS }
+		set_temp_variable = { es_bz_valid = 1 }
+		for_each_scope_loop = {
+			array = bz_selected_states
+			if = {
+				limit = { OR = { es_ai_bz_allowed_choice = no NOT = { has_state_flag = es_ai_bz_selected } } }
+				set_temp_variable = { es_bz_valid = 0 }
+			}
+		}
+	}
+}
+
+es_ai_bz_cancel = {
+	clr_country_flag = es_ai_bz_managed
+	clr_country_flag = bz_is_planning_breakthrough_short
+	clr_country_flag = bz_is_selecting_breakthrough_states
+	clear_array = bz_selected_states
+	set_country_flag = { flag = es_ai_bz_cooldown value = 1 days = 56 }
+	log = "[GetDateText] ES-BZ [This.GetTag] cancelled zone=[?es_ai_bz_zone]"
+}
+
+es_ai_bz_finish = {
+	es_ai_bz_validate = yes
+	if = {
+		limit = { check_variable = { es_bz_valid = 1 } }
+		if = { limit = { tag = RUS } set_variable = { bz_main_enemy = UKR } }
+		else = { set_variable = { bz_main_enemy = RUS } }
+		if = {
+			limit = { OR = { check_variable = { es_ai_bz_zone = 628 } check_variable = { es_ai_bz_zone = 625 } } }
+			set_country_flag = es_ai_bz_kursk_done
+		}
+		if = {
+			limit = { OR = { check_variable = { es_ai_bz_zone = 120 } check_variable = { es_ai_bz_zone = 621 } } }
+			set_country_flag = es_ai_bz_kharkiv_done
+		}
+		log = "[GetDateText] ES-BZ [This.GetTag] execute zone=[?es_ai_bz_zone] n=[?es_ai_bz_count]"
+		for_each_scope_loop = {
+			array = bz_selected_states
+			clr_state_flag = es_ai_bz_selected
+			set_state_flag = { flag = es_ai_bz_selected value = 1 days = 14 }
+		}
+		bz_initiate_breakthrough = yes
+		clr_country_flag = es_ai_bz_managed
+		set_country_flag = { flag = es_ai_bz_cooldown value = 1 days = 240 }
+		set_country_flag = { flag = es_ai_bz_follow value = 1 days = 14 }
+	}
+	else = { es_ai_bz_cancel = yes }
+}
+
+es_ai_bz_tick = {
+	# A second loss in a watched area should not wait for the weekly survey.
+	# The fast path only sees previously marked zones. Use the regular checks,
+	# including local presence and the existing recovery timer.
+	if = {
+		limit = {
+			tag = RUS
+			is_ai = yes
+			has_country_flag = es_ai_bz_watch
+			NOT = { has_country_flag = es_ai_bz_defending }
+			es_ai_bz_contested = yes
+		}
+		es_ai_bz_response_week = yes
+	}
+	if = {
+		limit = { has_country_flag = es_ai_bz_managed }
+		es_ai_bz_validate = yes
+		if = { limit = { check_variable = { es_bz_valid = 0 } } es_ai_bz_cancel = yes }
+	}
+	else_if = {
+		# Migrate a v3 AI that opened the GUI and never selected a state.
+		limit = {
+			is_ai = yes
+			has_country_flag = bz_is_selecting_breakthrough_states
+			NOT = { has_country_flag = bz_is_planning_breakthrough_short }
+			NOT = { has_country_flag = bz_is_planning_breakthrough_medium }
+			NOT = { has_country_flag = bz_is_planning_breakthrough_long }
+		}
+		clr_country_flag = bz_is_selecting_breakthrough_states
+		clear_array = bz_selected_states
+	}
+	if = {
+		limit = { OR = { check_variable = { es_ai_bz_readiness > 7 } has_variable = es_ai_bz_paid } }
+		es_ai_bz_opportunity = yes
+	}
+	if = {
+		limit = { tag = RUS has_country_flag = es_ai_bz_defending }
+		if = {
+			limit = {
+				OR = {
+					is_ai = no
+					has_capitulated = yes
+					NOT = { has_war_with = UKR }
+					AND = {
+						NOT = { has_country_flag = es_ai_bz_response_window }
+						es_ai_bz_contested = no
+					}
+				}
+			}
+			clr_country_flag = es_ai_bz_defending
+			clr_country_flag = es_ai_bz_reinforced
+			clr_country_flag = es_ai_bz_reclaim
+			if = {
+				limit = { is_ai = yes has_capitulated = no has_war_with = UKR }
+				set_country_flag = { flag = es_ai_bz_watch value = 1 days = 60 }
+				log = "[GetDateText] ES-BZ RUS watch"
+			}
+		}
+	}
+}
+
+# State scope. The affected zone and its own neighbors are the unit of
+# response, even if a human player selects several zones together.
+es_ai_bz_mark = {
+	set_state_flag = { flag = es_ai_bz_breached value = 1 days = 180 }
+	set_state_flag = { flag = es_ai_bz_respond value = 1 days = 180 }
+	set_temp_variable = { es_bz_sector = bz_manpower_owner_pool_index }
+	for_each_scope_loop = {
+		array = bz_adjacent_states_ids
+		if = { limit = { is_owned_by = RUS } set_state_flag = { flag = es_ai_bz_respond value = 1 days = 180 } }
+	}
+}
+
+es_ai_bz_alert = {
+	set_country_flag = russian_border_is_no_longer_safe
+	set_country_flag = es_ai_bz_defending
+	clr_country_flag = es_ai_bz_reinforced
+	set_country_flag = { flag = es_ai_bz_response_window value = 1 days = 14 }
+	set_variable = { es_ai_bz_sector = es_bz_sector }
+	clr_country_flag = es_ai_bz_watch
+	log = "[GetDateText] ES-BZ RUS response region=[?es_ai_bz_sector]"
+}
+
+# Called from the shared BZ execution, including when UKR is human-controlled.
+es_ai_bz_observe = {
+	if = {
+		limit = { tag = UKR RUS = { is_ai = yes has_capitulated = no has_war_with = UKR } }
+		set_temp_variable = { es_bz_sector = 0 }
+		for_each_scope_loop = {
+			array = bz_selected_states
+			if = { limit = { es_ai_bz_land = yes } es_ai_bz_mark = yes }
+		}
+		if = { limit = { check_variable = { es_bz_sector > 0 } } RUS = { es_ai_bz_alert = yes } }
+	}
+}
+
+# Check the actual location of existing divisions before requesting a short
+# execution window. Do not restart it just because one day has elapsed.
+es_ai_bz_presence = {
+	if = {
+		limit = {
+			is_owned_by = RUS
+			meta_trigger = {
+				text = { RUS = { num_divisions_in_states = { count > 3 states = { [SID] } } } }
+				SID = "[?THIS.GetID]"
+			}
+		}
+		set_temp_variable = { es_bz_local = 1 }
+		# Use maxima over states, not sums. A neighboring state may be
+		# encountered twice when the operation involves a pair of zones.
+		meta_effect = {
+			text = {
+				if = {
+					limit = { RUS = { num_divisions_in_states = { count > 9 states = { [SID] } } } }
+					set_temp_variable = { es_bz_established = 1 }
+					if = {
+						limit = {
+							RUS = { num_divisions_in_states = { count > 19 states = { [SID] } } }
+							UKR = { num_divisions_in_states = { count < 16 states = { [SID] } } }
+						}
+						set_temp_variable = { es_bz_filled = 1 }
+					}
+				}
+			}
+			SID = "[?THIS.GetID]"
+		}
+	}
+}
+
+es_ai_bz_response_week = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_war_with = UKR
+			has_capitulated = no
+			has_game_rule = { rule = es_bz_breakthrough_status option = ES_BZ_BREAKTHROUGH_ENABLED }
+			OR = {
+				has_country_flag = es_ai_bz_defending
+				has_country_flag = russian_border_is_no_longer_safe
+				AND = { check_variable = { es_ai_phase > 2 } check_variable = { global.bz_russian_border_is_breached = 1 } }
+			}
+		}
+		set_temp_variable = { es_bz_local = 0 }
+		set_temp_variable = { es_bz_sector = 0 }
+		set_temp_variable = { es_bz_established = 0 }
+		set_temp_variable = { es_bz_filled = 0 }
+		for_each_scope_loop = {
+			array = bz_states_ids
+			if = {
+				limit = {
+					es_ai_bz_land = yes
+					es_ai_bz_lost_ground = yes
+					OR = {
+						has_state_flag = es_ai_bz_breached
+						has_dynamic_modifier = { modifier = bz_state_breakthrough }
+						es_ai_bz_new_contact = yes
+					}
+				}
+				es_ai_bz_mark = yes
+				es_ai_bz_presence = yes
+				for_each_scope_loop = { array = bz_adjacent_states_ids es_ai_bz_presence = yes }
+			}
+		}
+		if = {
+			limit = { check_variable = { es_bz_sector > 0 } NOT = { has_country_flag = es_ai_bz_defending } }
+			es_ai_bz_alert = yes
+		}
+		if = {
+			limit = { check_variable = { es_bz_filled = 1 } NOT = { has_country_flag = es_ai_bz_reinforced } }
+			set_country_flag = es_ai_bz_reinforced
+			log = "[GetDateText] ES-BZ RUS reduce request region=[?es_bz_sector]"
+		}
+		else_if = {
+			limit = { check_variable = { es_bz_established = 0 } has_country_flag = es_ai_bz_reinforced }
+			clr_country_flag = es_ai_bz_reinforced
+		}
+		if = {
+			limit = {
+				check_variable = { es_bz_local = 1 }
+				NOT = { has_country_flag = es_ai_bz_reclaim_rest }
+				OR = { check_variable = { es_ai_phase = 3 } check_variable = { es_ai_phase = 4 } }
+				check_variable = { es_ai_strain < 2.5 }
+			}
+			set_country_flag = { flag = es_ai_bz_reclaim value = 1 days = 7 }
+			set_country_flag = { flag = es_ai_bz_reclaim_rest value = 1 days = 21 }
+			log = "[GetDateText] ES-BZ RUS counter region=[?es_bz_sector]"
+		}
+	}
+}

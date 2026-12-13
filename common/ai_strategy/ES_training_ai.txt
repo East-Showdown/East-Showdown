@@ -1,0 +1,39 @@
+# One low-weight recruitment role. The engine still checks equipment, manpower and template capacity.
+es_ai_train_reserve = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = {
+		es_ai_at_war = yes
+		is_ai = yes
+		has_capitulated = no
+		has_country_flag = es_ai_can_train_reserve
+		has_manpower > 40000
+		has_equipment = { infantry_equipment > 10000 }
+		has_equipment = { support_equipment > 2000 }
+		check_variable = { es_ai_phase > 1 }
+		check_variable = { es_ai_phase < 5 }
+	}
+	# Keep an active request while the ordinary queue has recruits. Otherwise
+	# a seven-day rest can cancel partly trained units and start them over.
+	abort = {
+		OR = {
+			is_ai = no
+			es_ai_at_war = no
+			has_capitulated = yes
+			NOT = { has_country_flag = es_ai_can_train_reserve }
+			check_variable = { es_ai_phase > 5 }
+			has_manpower < 5000
+			AND = {
+				amount_manpower_in_deployment_queue < 1
+				OR = {
+					NOT = { has_manpower > 40000 }
+					NOT = { has_equipment = { infantry_equipment > 10000 } }
+					NOT = { has_equipment = { support_equipment > 2000 } }
+					check_variable = { es_ai_phase < 2 }
+					check_variable = { es_ai_phase > 4 }
+				}
+			}
+		}
+	}
+	ai_strategy = { type = role_ratio id = es_reserve value = 1 }
+	ai_strategy = { type = template_prio id = es_reserve value = 15 }
+}

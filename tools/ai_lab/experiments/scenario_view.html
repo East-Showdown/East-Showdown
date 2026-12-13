@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>East Showdown · Поведение ИИ в сценариях</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper:light-dark(#f6f7f8,#10191f);--ink:light-dark(#1b2a32,#edf2f5);
+  --soft:light-dark(#49606d,#adc0c9);--rule:light-dark(#d2dce1,#354650);
+  --panel:light-dark(#fff,#17242d);--one:light-dark(#09758a,#73d4e0);--two:light-dark(#b15228,#f2a379);
+  --tint:light-dark(#e4eef1,#223843);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;padding:28px clamp(12px,4vw,40px) 48px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.2vw,34px);font-weight:620;line-height:1.18;margin:8px 0 20px}
+h2{font-size:clamp(19px,2.5vw,23px);font-weight:600}
+button,select,input{font:inherit;color:inherit;accent-color:var(--one);max-width:100%}
+button,select{border:1px solid var(--rule);background:var(--panel);border-radius:7px;padding:8px 14px;cursor:pointer;min-height:43px}
+button:hover,select:hover{background:var(--tint)}
+button[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+nav,.head,.controls,.timeline,.legend,.headerline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.headerline,.head{justify-content:space-between}
+.head{margin:26px 0 12px;align-items:start;gap:12px}
+.head>div{min-width:0}
+.controls{max-width:100%;gap:12px}
+.controls label{min-width:0;max-width:100%;display:grid;gap:4px;font-size:13px;color:var(--soft)}
+select{font-size:15px;color:var(--ink);text-overflow:ellipsis}
+.caption,footer,.legend,.sub{font-size:14px;color:var(--soft)}
+.caption{max-width:86ch;padding:6px 0 0}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:600;color:var(--soft)}
+nav{border-bottom:1px solid var(--rule);padding:0 0 18px}
+nav button{font-size:15px}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;margin:18px 0}
+.stat{background:var(--panel);padding:14px 16px;border-radius:8px;display:grid;align-content:start;gap:3px}
+.stat span{color:var(--soft);font-size:14px}
+.stat b{font-weight:600;font-size:clamp(21px,2.6vw,30px)}
+.timeline{gap:10px;margin:12px 0}
+.timeline input{min-width:72px;flex:1;cursor:pointer}
+.timeline output{min-width:93px;text-align:center}
+.timeline button{font-size:20px;line-height:1;padding:6px 12px}
+.legend{gap:8px 22px;padding:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:22px;border-top:3px solid var(--one)}
+.legend span:nth-child(2) i{border-top:3px dashed var(--two)}
+.legend b{font-weight:600;color:var(--ink)}
+#plot{width:100%;height:248px;display:block;overflow:visible;touch-action:pan-y;cursor:crosshair}
+#plot text{font-family:inherit;font-size:12px;fill:var(--soft)}
+.readout{margin:6px 0 12px;min-height:24px}
+.tablebox{overflow:auto;max-width:100%}
+.tablebox details{max-width:42em;font-size:14px;margin-top:4px;white-space:normal;overflow-wrap:anywhere}
+.tablebox summary{width:fit-content;cursor:pointer;color:var(--one);padding:3px 0}
+.tablebox details div{margin:5px 0 8px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 9px;border-bottom:1px solid var(--rule);text-align:right}
+th{font-size:13px;font-weight:500;color:var(--soft);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:3px;overflow-wrap:anywhere}
+#comparison .key{display:block;color:var(--soft);font-size:12px;overflow-wrap:anywhere;margin-top:3px}
+tr.selected td{background:var(--tint)}
+td:first-child{font-weight:500}td:not(:first-child){white-space:nowrap}
+.note{line-height:1.55;margin:12px 0 20px;color:var(--soft);font-size:14px;max-width:95ch}
+footer{margin-top:24px;border-top:1px solid var(--rule);padding-top:12px;overflow-wrap:anywhere}
+article[hidden]{display:none}
+@media(max-width:630px){
+  main{padding-top:18px}nav{gap:5px}nav button{padding:7px 9px;font-size:14px}
+  .counts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}
+  .timeline{gap:6px}.timeline output{min-width:77px;font-size:14px}
+  .controls{width:100%}.controls label{width:100%}select{min-width:0;width:100%}
+  .legend{gap:6px 12px}.legend i{width:14px}th,td{padding:9px 6px}
+  .kicker{font-size:11px}.sub{font-size:13px}#plot{height:216px}
+  .tablebox{overflow:visible}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 6px;border-top:1px solid var(--rule);gap:7px}
+  tbody tr.selected{background:var(--tint)}
+  tbody td,tbody td:first-child{display:block;padding:0;border:none;text-align:left;white-space:normal}
+  tbody td:first-child{grid-column:1/-1;font-weight:600}
+  td:not(:first-child)::before{content:attr(data-label);display:block;font-size:13px;color:var(--soft)}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="headerline"><span class="kicker">East Showdown · AI Lab</span><span class="sub">HOI4 1.20.2 · старты 2022 года</span></div>
+  <h1>Поведение ИИ в сценариях</h1>
+  <nav aria-label="Разделы сравнения" id="tabs"></nav>
+  <div class="head"><div><h2 id="heading"></h2><p class="caption" id="caption"></p></div><div id="controls" class="controls"></div></div>
+  <div id="stats" class="counts"></div>
+  <article id="view">
+    <div class="headerline"><span class="sub" id="measure"></span><strong id="stamp"></strong></div>
+    <div id="legend" class="legend"></div>
+    <svg id="plot" role="img" aria-label="Суточные наблюдения"></svg>
+    <div class="timeline">
+      <button id="back" aria-label="Предыдущий день" type="button">‹</button>
+      <input type="range" id="day" min="0" max="1" value="0" aria-label="Дата наблюдения">
+      <button id="next" aria-label="Следующий день" type="button">›</button>
+      <output for="day" id="date"></output>
+    </div>
+    <div class="readout" id="readout" aria-live="polite"></div>
+  </article>
+  <div id="comparison" class="tablebox"></div>
+  <p id="note" class="note"></p>
+  <footer id="source"></footer>
+</main>
+<script id="data" type="application/json"><!-- SCENARIO_DATA --></script>
+<script>
+const db = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const make = (tag,text) => {const el=document.createElement(tag);el.textContent=text;return el};
+const sum = values => values.reduce((a,b)=>a+(b||0),0);
+const mean = values => sum(values)/values.length;
+const fmt = (n,dec=0) => n==null?'—':n.toLocaleString('ru-RU',{maximumFractionDigits:dec});
+const pct = n => n==null?'—':fmt(n,1)+'%';
+const dayName = d => d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
+const pair = (a,b) => fmt(a,1)+' → '+fmt(b,1);
+const steps = {openings:'Киев и Крым',plans:'Планы',motion:'Переброски',border:'Граница',wgn:'Вагнер',industry:'Производство',training:'Шаблоны',decisions:'Решения',mobilization:'Мобилизация'};
+const country = {RUS:'Россия',UKR:'Украина'};
+const firstCampaign=Math.max(0,db.openings.findIndex(r=>r.run==='v7a'));
+const state = {tab:'openings', choice:firstCampaign, index:14, side:'RUS', actor:'RUS', field:0};
+let chart, geometry;
+function go(tab) {
+  state.tab=tab;
+  state.choice=tab==='openings'?firstCampaign:0;
+  state.index=tab==='openings'?14:0;
+  state.field=0;
+  render();
+}
+for(const [id,name] of Object.entries(steps)){
+  if(!db[id])continue;
+  const b=make('button',name); b.type='button'; b.dataset.id=id;
+  b.addEventListener('click',()=>go(id));$('tabs').append(b);
+}
+function choice(title,values,selected,key) {
+  const label=make('label',title);
+  const el=document.createElement('select'); el.id='select-'+key;
+  for(const [value,text] of Object.entries(values)) el.append(new Option(text,value));
+  el.value=String(selected);
+  el.addEventListener('change',()=>{
+    state[key]=['side','actor'].includes(key)?el.value:Number(el.value);
+    if(key==='choice'&&state.tab!=='openings')state.field=0;
+    render();
+    $('select-'+key)?.focus();
+  });
+  label.append(el); $('controls').append(label);
+}
+function heading(title,desc,note) {
+  $('heading').textContent=title;$('caption').textContent=desc;$('note').textContent=note;
+}
+function stats(items) {
+  for(const [title,value] of items){
+    const c=make('div',''); c.className='stat';c.append(make('span',title),make('b',value)); $('stats').append(c);
+  }
+}
+function table(headers,rows,idx=-1) {
+  const t=document.createElement('table');t.setAttribute('aria-label',$('heading').textContent);
+  const tr=t.createTHead().insertRow();
+  headers.forEach(x=>{const th=make('th',x);th.scope='col';tr.append(th)});
+  const body=t.createTBody();
+  rows.forEach((row,i)=>{
+    const tr=body.insertRow();if(i===idx)tr.className='selected';
+    row.forEach((cell,j)=>{
+      const td=tr.insertCell();td.textContent=cell;td.dataset.label=headers[j];
+    });
+  });
+  $('comparison').replaceChildren(t);
+}
+function series(dates,title,labels,values,info,unit='') {
+  chart={dates,labels,values,info,unit};
+  $('measure').textContent=title;
+  $('day').max=dates.length-1;
+  $('legend').replaceChildren();
+  labels.forEach(text=>{
+    const s=make('span',''); s.append(make('i',''),document.createTextNode(text),make('b','')); $('legend').append(s);
+  });
+  $('plot').setAttribute('aria-label',title+'. '+labels.join(' и ')+', '+dayName(dates[0])+' – '+dayName(dates.at(-1)));
+  plot(); selectDay(state.index);
+}
+function plot(){
+  if(!chart || $('view').hidden)return;
+  const s=$('plot'),w=s.clientWidth,h=s.clientHeight;
+  if(!w)return;
+  const {values,dates}=chart, left=45,right=w-23,top=15,bottom=h-29;
+  const peak=Math.max(1,...values.flat().filter(Number.isFinite));
+  const step=[1,2,5,10,20,25,40,50,100,150,200,250,500,1000,2000].find(k=>4*k>=peak)||Math.ceil(peak/4);
+  const x=i=>left+(right-left)*i/(dates.length-1);
+  const y=v=>bottom-(bottom-top)*v/(4*step);
+  geometry={x,y,left,right};
+  s.replaceChildren();
+  function svg(tag,attrs,text) {
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+    if(text!=null)el.textContent=text;
+    s.append(el);return el;
+  }
+  for(let i=0;i<=4;i++){
+    svg('line',{x1:left,y1:y(step*i),x2:right,y2:y(step*i),stroke:'var(--rule)'});
+    svg('text',{x:left-8,y:y(step*i)+4,'text-anchor':'end'},fmt(i*step));
+  }
+  const ticks=Math.max(2,Math.min(8,Math.floor((right-left)/70)));
+  for(let j=0;j<=ticks;j++){
+    const i=Math.round(j*(dates.length-1)/ticks);
+    svg('text',{x:x(i),y:h-7,'text-anchor':'middle'},dayName(dates[i]).slice(0,5));
+  }
+  values.forEach((arr,k)=>{
+    const d=arr.map((v,i)=>v==null?'':((i===0||arr[i-1]==null)?'M':'L')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
+    svg('path',{d,fill:'none',stroke:k?'var(--two)':'var(--one)','stroke-width':2.4,'stroke-linejoin':'round','stroke-dasharray':k?'6 4':'none'});
+  });
+  svg('line',{id:'cursor',y1:top,y2:bottom,stroke:'var(--soft)','stroke-width':1});
+  values.forEach((_,k)=>svg('circle',{id:'pt'+k,r:4.5,fill:k?'var(--two)':'var(--one)',stroke:'var(--paper)','stroke-width':1.5}));
+  selectDay(state.index);
+}
+function selectDay(value){
+  if(!chart||!geometry)return;
+  const i=state.index=Math.max(0,Math.min(value,chart.dates.length-1));
+  const {x,y}=geometry;
+  $('day').value=i;$('date').textContent=dayName(chart.dates[i]);$('day').setAttribute('aria-valuetext',$('date').textContent);
+  $('back').disabled=i===0;$('next').disabled=i===chart.dates.length-1;
+  $('cursor').setAttribute('x1',x(i));$('cursor').setAttribute('x2',x(i));
+  chart.values.forEach((arr,k)=>{
+    const dot=$('pt'+k);dot.style.display=arr[i]==null?'none':'';
+    dot.setAttribute('cx',x(i));dot.setAttribute('cy',y(arr[i]||0));
+    $('legend').children[k].querySelector('b').textContent=arr[i]==null?'—':fmt(arr[i],2)+chart.unit;
+  });
+  $('readout').textContent=chart.info(i);
+}
+$('day').addEventListener('input',e=>selectDay(Number(e.target.value)));
+$('back').onclick=()=>selectDay(state.index-1);$('next').onclick=()=>selectDay(state.index+1);
+function point(e){
+  const {left,right}=geometry;
+  selectDay(Math.round((e.clientX-$('plot').getBoundingClientRect().left-left)/(right-left)*(chart.dates.length-1)));
+}
+$('plot').addEventListener('pointerdown',point);
+$('plot').addEventListener('pointermove',e=>{if(e.buttons===1)point(e)});
+new ResizeObserver(plot).observe($('plot'));
+function cityControl(a,all) {
+  heading('Кто контролировал центр Киева','24 февраля — 8 апреля · правобережный штат 94 и центральная провинция 5220.',
+    'График показывает физическое присутствие дивизий в городском штате. Отдельно учитывается, кто контролирует центр по данным сохранения. Контроль провинции может перейти без завершённого боя в журнале. В таблице показано число суточных снимков с контролем RUS и даты изменения контроля.');
+  const c=a.control;
+  const counts=z=>z.centre.filter(t=>t==='RUS').length;
+  const first=(z,k)=>{const i=z.centre.indexOf('RUS');
+    if(i<0)return '—';
+    const idx=k==='RUS'?i:z.centre.indexOf('UKR',i+1);
+    return idx<0?'—':dayName(z.dates[idx]).slice(0,5)};
+  stats([['Первый снимок с RUS',first(c,'RUS')],['Возврат к UKR',first(c,'UKR')],['Дней у RUS',counts(c)],['Центр 8 апреля',c.centre.at(-1)]]);
+  series(c.dates,'Дивизии в городском штате',['Россия','Украина'],[c.RUS_city,c.UKR_city],i=>
+    'Контроль штата — '+c.state[i]+', центра — '+c.centre[i]+'. В самой провинции дивизий RUS — '+c.RUS_centre[i]+', UKR — '+c.UKR_centre[i]+'. '+
+    (c.RUS_retreated_from_Kyiv[i]?'Сценарный отход состоялся.':c.RUS_failure_of_SMO[i]?'Отмечен провал первого этапа.':'Флаг сценарного отхода не установлен.'));
+  table(['Партия','Первый контроль RUS','Возврат UKR','Дней у RUS','Центр 8 апреля'],
+    all.map(r=>[r.label,first(r.control,'RUS'),first(r.control,'UKR'),counts(r.control),r.control.centre.at(-1)]),state.choice);
+}
+function northGroup(a,all) {
+  heading('Куда дошли дивизии из Гомеля','Каждый день отслеживаются те же ID из двух стартовых зон, с 24 февраля по 8 апреля.',
+    'Исходная группа — дивизии России, стоявшие 24 февраля в штатах 399 и 400. Новые дивизии и подкрепления из других мест исключены. В столбцах «Были в городе» и «Были в центре» каждый ID учитывается один раз за весь период. Между суточными снимками часть могла успеть пройти через город.');
+  const c=a.control;
+  const near=r=>r.north_city.map((v,i)=>v+r.north_approach[i]);
+  stats([['В исходной группе',c.north_initial[0]],['Были в городе',c.north_ever_city.at(-1)],
+    ['Были в центре',c.north_ever_centre.at(-1)],['Пик в городе',Math.max(...c.north_city)]]);
+  series(c.dates,'Дивизии из исходной группы',['Буча, Вышгород и Киев','Житомирская область'],[near(c),c.north_west],i=>
+    'Из этой группы в городском штате — '+c.north_city[i]+' из '+c.RUS_city[i]+' российских дивизий. '+
+    (c.north_ids[i]?'В центре отмечены ID '+c.north_ids[i]+'.':'В центре части группы не зафиксированы.'));
+  table(['Партия','На старте','Были в городе','Были в центре','Пик в городе'],
+    all.map(r=>[r.label,r.north,r.control.north_ever_city.at(-1),r.control.north_ever_centre.at(-1),Math.max(...r.control.north_city)]),state.choice);
+}
+function opening(a,all) {
+  choice('Наблюдения',['Расположение и бои','Контроль центра','Гомельская группа'],state.field,'field');
+  if(state.field===2)return northGroup(a,all);
+  if(state.field===1)return cityControl(a,all);
+  heading('Куда направилась северная группа','Январские старты · 24 февраля — 26 марта. Дивизии России на суточных снимках.',
+    'Север и Крым показаны на 24 февраля. Доля на киевском направлении считается по всем наблюдениям в двух группах штатов. Город — штат 94, центр — только провинция 5220. В таблице учтены завершённые бои из журнала, а на графике — расположение частей. Центр может перейти под контроль без отдельной записи о бое. Каждая строка относится к отдельному запуску игры.');
+  const entered=r=>{const i=r.control.centre.slice(0,r.dates.length).indexOf('RUS');return i<0?'—':dayName(r.dates[i]).slice(0,5)};
+  stats([['Север на старте',a.north],['Крым на старте',a.crimea],['Доля у Киева',pct(a.share)],['Центр у RUS впервые',entered(a)]]);
+  series(a.dates,'Дивизии по месту нахождения',['Буча, Вышгород и Киев','Житомирская область'],[a.direct,a.west],
+    i=>'В городском штате — '+a.city[i]+'. В атаке на центр — '+a.centre[i]+'. '+
+      (a.targets[i]==null?'':a.targets[i]?'Отдельная цель концентрации в сейве — '+a.targets[i]+'.':'Отдельная цель концентрации не записана.'));
+  table(['Партия','Север','Крым','У Киева','Бои за город','Бои за центр','Центр у RUS впервые'],all.map(o=>[o.label,o.north,o.crimea,pct(o.share),sum(o.cityBattles),sum(o.battles),entered(o)]),state.choice);
+}
+function plans(all) {
+  const r=state.side==='RUS'?0:1;
+  if(state.field===2) {
+    heading('Где оказались дивизии','5 марта · положение на карте после начала войны.',
+      'СЗ — Волынская и Ровненская области. В колонке «Киев» учтены правобережный городской штат, Буча и Вышгород. В каждой строке есть исходные части и формирования, появившиеся уже после начала войны.');
+    table(['План','Всего','СЗ','Киев','Житомир','Донбасс','Юг','Харьков','Сумы'],all.map(a=>[a.label,...a.deployed[r]]));
+  } else if(state.field===1) {
+    heading('Где шли первые бои','25 февраля — 5 марта · наблюдения дивизий в атаке за девять дней.',
+      'СЗ — Волынская и Ровненская области. Участок определяется по цели боя. За каждый день дивизия учитывается один раз. Длительное участие даёт несколько наблюдений. Отдельные участки не охватывают всю карту. В колонке «Киев» учтены правобережный городской штат, Буча и Вышгород.');
+    table(['План','Всего','СЗ','Киев','Житомир','Донбасс','Юг','Харьков','Сумы'],all.map(a=>[a.label,...a.attacks[r]]));
+  } else {
+    heading('Развёртывание по планам','22 февраля · число дивизий до начала войны.',
+      'Каждая строка соответствует выбранному в игре плану. Запад — погранзоны западнее Гомеля. Гомель охватывает четыре стартовых штата. СЗ — Волынская и Ровненская области. В столбце «Киев» учтены правобережный городской штат, Буча и Вышгород. В таблицу входят отдельные районы карты, поэтому их сумма может быть меньше размера армии.');
+    const regions=r===0?['Запад','Гомель','Крым','Донбасс','Белгород','Курск','Брянск']:['СЗ','Киев','Юг','Донбасс','Харьков','Сумы','Левый берег'];
+    table(['План','Всего',...regions],all.map(a=>[a.label,...a.values[r]]));
+  }
+  choice('Сторона',country,state.side,'side');
+  choice('Наблюдения',['На 22 февраля','Участие в атаках','На 5 марта'],state.field,'field');
+}
+function movement(a) {
+  heading('Перемещения и закрытие разрывов','Одинаковое исходное сохранение внутри каждой пары.',
+    'Перестановка — смена позиции на неизменном участке при прежнем приказе и без нового боя, отхода или стратегической переброски. Длинный путь — от 12 провинций в маршруте вне боя. Он может быть оправдан. Последняя колонка показывает, сколько новых пустых позиций после потери соседней провинции занято к следующему снимку.');
+  choice('Сторона',country,state.side,'side');choice('Показатель',['Стабильная линия','Длинные пути'],state.field,'field');
+  const p=a[state.side],f=state.field?'long':'stable';
+  const names=['Контроль','Опыт'];
+  series(a.dates,state.field?'Вне боя с длинным путём, %':'Сменили позицию, %',names,p.map(z=>z[f]),
+    i=>p[0][f][i]==null||p[1][f][i]==null?'Нет сопоставимой пары дат.':'Разница за сутки — '+fmt(p[1][f][i]-p[0][f][i],2)+' п. п.','%');
+  table(['Вариант','Перестановки','Длинный путь','Окопались','Покрытие','Закрыли за сутки'],p.map((z,i)=>[names[i],pct(z.moved),pct(z.travel),pct(z.dug),pct(z.cover),z.closed+' из '+z.opened]));
+}
+function border(a) {
+  heading('Реакция на открытие погранзон','Контрольный сценарий · допуск к позднему этапу перенесён для испытания.',
+    'Провинции считаются по фактическому контролю в двух погранзонах и двух смежных штатах с российской стороны. При подсчёте перебросок отслеживаются только дивизии с первого снимка в этом районе и двух соседних украинских штатах. Новые части исключены. Проверка показывает возможную реакцию, а не вероятность такого события в обычной игре.');
+  choice('Показатель',['Контроль территории','Прибытие прежних дивизий','Временные пограничники'],state.field,'field');
+  const mx=Math.max(...a.occupied);
+  stats([['Максимум провинций у UKR',mx],['К концу наблюдения',a.occupied.at(-1)],['Дней активной реакции',sum(a.RUS_defending)],['Дней наблюдения за границей',sum(a.RUS_watch)]]);
+  const values=[[a.occupied],[a.RUS_preexisting,a.UKR_preexisting],[a.RUS_guards,a.UKR_guards]][state.field];
+  series(a.dates,state.field?'Число дивизий':'Занятые провинции',state.field?['Россия','Украина']:['Под контролем Украины'],values,
+    i=>a.UKR_managed[i]?'Подготовка операции':a.RUS_reclaim[i]&&a.RUS_defending[i]?'Повторная попытка вернуть контроль':a.RUS_defending[i]?'Активная реакция России':a.RUS_watch[i]?'Наблюдение после восстановления контроля':'Обычный режим');
+}
+function wgnStart(a) {
+  heading('Назначения и бои Вагнера','7 сентября — 7 октября · наблюдения в одной партии.',
+    'Назначение означает, что дивизия включена в список участников фронтового приказа. Миссия, приказ и фактическое участие в бою учитываются отдельно. Длительный бой виден на нескольких суточных снимках. У независимых стартов возможны разные исходы.');
+  const all=sum(a.attack),first=a.wgn_assigned.findIndex(n=>n>0);
+  stats([['Первое назначение',first===-1?'Нет':dayName(a.dates[first]).slice(0,5)],
+    ['Максимум на фронте',Math.max(...a.wgn_assigned)],['Участия в атаках',all],['Доля в Донбассе',all?pct(100*sum(a.att_donbas)/all):'—']]);
+  choice('Показатель',['Назначения','Атаки','Пары городов'],state.field,'field');
+  const plots=[
+    [['Дивизии Вагнера','С приказом на фронт'],[a.units,a.wgn_assigned]],
+    [['Участие в атаках','Из них в Донбассе'],[a.attack,a.att_donbas]],
+    [['Первая пара','Вторая пара'],[a.att_first,a.att_second]]
+  ];
+  const [names,values]=plots[state.field];
+  series(a.dates,state.field?'Дивизии в атаке':'Дивизии на карте',names,values,i=>
+    'Цель — '+['свободный выбор','Северодонецк и Лисичанск','Бахмут и Соледар','остальной Донбасс'][a.stage[i]]+
+    '. Фронтовых приказов с участниками — '+a.wgn_front_orders[i]+'. В обороне — '+a.defend[i]+'.');
+}
+function recruitment(a) {
+  heading('Выпуск по отдельному шаблону',country[a.side]+(a.run==='roleHold'?' · продолжение опыта с дополнительным резервом людей.':' · обычная очередь обучения и части на карте.'),
+    'Каждая строка показывает изменение состава очереди или списка дивизий. Новый ID впервые появился в последовательности суточных снимков. Перевод учитывается отдельно, если действующая дивизия сменила шаблон на резервный. Дату и способ выпуска внутри суток сохранение не показывает.');
+  stats([['Максимум линий',Math.max(...a.reserve_lines)],['Максимум в поле',Math.max(...a.reserve_active)],
+    ['Из начального состава',Math.max(...a.reserve_initial)],['Переводы на шаблон',sum(a.reserve_conversions)]]);
+  series(a.dates,'Резервный шаблон, число частей',['В обучении','В поле'],[a.reserve_lines,a.reserve_active],
+    i=>'Переводы на резервный шаблон за сутки — '+a.reserve_conversions[i]+'. Все смены шаблона — '+a.converted[i]+'.');
+  if(a.events.length)table(['Дата','Линий','В поле','Новые ID','Переводы'],a.events.map(([date,...row])=>[dayName(date),...row]));
+}
+function comparison(a) {
+  const section=state.tab,p=a.series;
+  let items,subtitle,title,note,description;
+  if(section==='training'){
+    title='Обучение и смена шаблонов';
+    subtitle=a.same_queue?'Россия · на старте одни и те же четыре линии в обеих ветках.':a.side==='RUS'?'Россия · в опытной копии запас людей искусственно увеличен на 100 тысяч.':
+      'Украина · одна исходная партия, разные ограничения пересмотра шаблонов.';
+    note='Переход фиксируется только у дивизии, идентификатор которой сохранился на двух соседних снимках. Отсутствие нулевой организации на втором снимке не исключает краткого сброса внутри суток.';
+    items=[['converted','Сменили шаблон за сутки'],['training_lines','Линии обучения']];
+    description=['Смен шаблона','Дней с обучением','Максимум линий'];
+    if(a.side==='RUS') {
+      const reserve=[['reserve_lines','Резерв в очереди'],['reserve_active','Резерв в поле']];
+      items=a.same_queue?[...reserve,...items]:[...items,...reserve];
+      description.push('Резерв в поле к концу');
+      if(a.same_queue)note+=' Обе ветки продолжают испытание с разовой прибавкой людей в феврале. Здесь сравнивается только поведение уже начатой очереди в ходе восстановления.';
+    }
+  } else if(section==='industry'){
+    title='Промышленность и дефицит';subtitle='Данные фактически работающих военных заводов из сохранений.';
+    note='Нехватка — сумма неудовлетворённой потребности в электронике на действующих игровых линиях. Нулевое значение означает отсутствие дефицита на этих линиях. В таблице приведены средние за период. На результат влияют также торговля, состояние армии и изменения производства.';
+    items=[['el_missing','Не хватает электроники, ед.'],['el_factories','Заводы на линиях с электроникой'],['mil_active','Всего активных заводов']];
+    description=['Нехватка','С электроникой','Всего заводов'];
+  } else {
+    title='Вагнер в Донбассе';subtitle='Положение дивизий WGN и участие в атаках по суточным снимкам.';
+    note='Участие считается по цели текущего боя. Одна дивизия в длинном бою может появиться в нескольких наблюдениях. Отдельная строка статуса под графиком показывает приоритет опытного ИИ. Действия конкретной дивизии выбирает движок. Для фронтового приказа проверяется список назначенных участников. Охрана области в него не входит.';
+    items=[['donbas','Дивизии в Донбассе'],['att_donbas','Участвуют в атаках в Донбассе'],['attack','Участвуют в атаках на всех фронтах'],['wgn_assigned','Части с фронтовым приказом'],['defend','Участвуют в обороне']];
+    description=['Доля в Донбассе','Доля атак там','Атакуют в среднем'];
+  }
+  heading(title,subtitle,note);choice('Показатель',items.map(i=>i[1]),state.field,'field');
+  const [field,topic]=items[state.field],names=['Контроль','Опыт'];
+  const arr=p.map(r=>r[field]);
+  series(a.dates,topic,names,arr,i=>section==='wgn'?'Цель — '+['свободный выбор','Северодонецк и Лисичанск','Бахмут и Соледар','остальной Донбасс'][p[1].stage[i]]:
+    'За эти сутки — '+pair(arr[0][i],arr[1][i]));
+  table(['Вариант',...description],p.map((z,i)=>[names[i],...(section==='training'?
+    [sum(z.converted),z.training_lines.filter(v=>v>0).length,Math.max(...z.training_lines),...(a.side==='RUS'?[z.reserve_active.at(-1)]:[])]:
+    section==='industry'?[fmt(mean(z.el_missing),1),fmt(mean(z.el_factories),1),fmt(mean(z.mil_active),1)]:
+    [pct(100*sum(z.donbas)/sum(z.units)),pct(sum(z.attack)?100*sum(z.att_donbas)/sum(z.attack):null),fmt(mean(z.attack),1)])]));
+}
+function annualMobilization(a){
+  heading('Когда пополнение дошло до армии России','Независимые партии с 1 января · медианы трёх стартов каждой версии на первое число месяца.',
+    'Свободный резерв измеряется при последней проверке ИИ. Нехватка — сумма недостающих до штата людей во всех действующих частях. Заявки на пополнение не включают плановые замены оснащения и очередь обучения. Для первой волны учтены только части с номерами из файла мобилизации. В таблице указаны их максимум на месячных снимках и вся армия на 1 января 2023 года. Даты фокусов взяты из игрового журнала. Между версиями изменились также решения и шаблоны. Для проверки одного только порядка фокусов выберите сравнение из одного сохранения.');
+  const groups=[['units','Дивизии в поле'],['first_units','Из них в первой волне'],['es_ai_reserves','Свободные люди, тыс.'],
+    ['deployed','Люди в дивизиях, тыс.'],['missing','Не хватает людей до штата'],['total_irrecoverable_loses_k','Безвозвратные потери, тыс.'],
+    ['equipment_pending','Заявки на базовое оснащение, тыс.'],['equipment_present','Базовое оснащение в частях, тыс.']];
+  choice('Показатель',groups.map(g=>g[1]),state.field,'field');
+  const [field,title]=groups[state.field];
+  series(a.dates,title,a.labels,a.series.map(z=>z[field].map(x=>['deployed','equipment_pending','equipment_present'].includes(field)?x/1000:x)),i=>
+    'Частичная мобилизация завершена в '+a.labels.map(k=>k+' — '+a.entries.filter(e=>e.version===k&&e.partial&&e.partial<=a.dates[i]).length+' из 3 партий').join(', ')+'.');
+  const dt=v=>v?dayName(v).slice(0,5):'—';
+  table(['Версия','Партия','Вынужденные меры','Поправки','Частичная мобилизация','Первая волна','Всего'],
+    a.entries.map(r=>[r.version,r.run,dt(r.forced),dt(r.law),dt(r.partial),fmt(r.cohort),fmt(r.units)]));
+}
+function mobilization(a){
+  if(a.annual)return annualMobilization(a);
+  heading('Пополнение армии России','Один сейв от 1 мая · еженедельные наблюдения до 1 ноября 2022 года.',
+   'Между версиями меняется только приоритет фокусов в историческом плане. Все штатные условия, затраты и сроки сохранены. В колонке «Первая волна» указан максимум частей с ID из файла формирования, в «Всего» — численность на 1 ноября. Порог в 10 тысяч нужен для сравнения длительности нехватки. В последнем столбце указаны невыполненные заявки дивизий на базовое оснащение на 1 ноября.');
+  const groups=[['free','Свободные люди, тыс.'],['deployed','В действующей армии, тыс.'],['queued','Люди в очереди'],['tempo','Доля в атаке, %'],['losses','Безвозвратные потери, тыс.']];
+  choice('Показатель',groups.map(g=>g[1]),state.field,'field');
+  const [field,title]=groups[state.field];
+  const options={mobControl:'Контроль',mobDirect:'Ранний',mobBalanced:'Выбранный'};
+  const labels=a.runs.map(k=>options[k]||k);
+  const dt=v=>v?dayName(v).slice(0,5):'—';
+  series(a.dates,title,labels,a.series.map(row=>row[field]),i=>{
+    const step=a.series[1],now=a.dates[i];
+    return step.partial&&now>=step.partial?'Частичная мобилизация завершена '+dt(step.partial)+'.':
+      step.law&&now>=step.law?'Закон изменён '+dt(step.law)+'. Частичная мобилизация ещё не завершена.':
+      step.forced&&now>=step.forced?'Завершены вынужденные меры.':'Подготовительные меры ещё не завершены.';
+  },field==='tempo'?'%':'');
+  table(['Вариант','Вынужденные меры','Поправки','Частичная мобилизация','Недель ниже 10 тыс.','Первая волна','Всего','Заявки'],a.series.map((r,i)=>
+     [labels[i],dt(r.forced),dt(r.law),dt(r.partial),r.low,r.cohort,fmt(r.units),fmt(r.pending)]));
+}
+function decisions(a) {
+  const actors={RUS:'Россия',WGN:'Вагнер',DPR:'ДНР',LPR:'ЛНР',UKR:'Украина'};
+  heading('Решения о формировании частей','Суточные сохранения · '+actors[state.actor]+'.',
+    'Время первой записи округлено до дня сохранения. Запуск фокусом или событием отделён от обычного решения. В колонке «Новые ID» учтены совпадения по идентификатору или имени и сроку появления. Раскройте строку с датами, чтобы проверить получателя и игровые ID. Для повторяемого набора Вагнера число завершений взято из игрового журнала. Прочерк означает, что подтверждения нет. Часть решений относится к более поздним датам или другим веткам фокусов.');
+  choice('Страна',actors,state.actor,'actor');
+  choice('Показать',['Обычные решения','Запуск скриптом','Таймеры миссий','Без записи в сейвах'],state.field,'field');
+  const all=a.choices[state.actor];
+  const chosen=all.filter(x=>x.kind===0&&x.first);
+  const rows=all.filter(x=>state.field===3?x.kind===0&&!x.first:x.kind===state.field&&x.first)
+    .sort((a,b)=>a.first.localeCompare(b.first)||a.key.localeCompare(b.key));
+  stats([['Обычных зафиксировано',chosen.length],['С записью о завершении',chosen.filter(x=>x.complete).length],
+    ['С новыми ID',chosen.filter(x=>x.units).length],['Автозапусков по скрипту',all.filter(x=>x.kind===1&&x.first).length]]);
+  if(!rows.length){$('comparison').textContent='Нет записей этой категории.';return}
+  table(['Решение','Первый снимок','Завершение','Новые ID','Получатель'],
+    rows.map(x=>[x.name,x.first?dayName(x.first):'—',x.key.startsWith('WGN_prisoner_recruitment_')&&x.logs?fmt(x.logs):
+      x.complete?'Есть':'—',x.units||'—',x.receiver||'—']));
+  [...$('comparison').querySelectorAll('tbody tr')].forEach((tr,i)=>{
+    const item=rows[i], cell=tr.cells[0];
+    if(item.key!==item.name){
+      const k=make('span',item.key);k.className='key';cell.append(k);
+    }
+    if(item.units){
+      const details=make('details','');
+      details.append(make('summary','Даты и ID'));
+      for(const [day,ids] of Object.entries(item.arrivals)){
+        const line=make('div','');
+        line.append(make('b',dayName(day)),document.createTextNode(' · '+ids.join(', ')));
+        details.append(line);
+      }
+      cell.append(details);
+    }
+  });
+}
+function render() {
+  const all=db[state.tab], a=all[state.choice];
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.id===state.tab));
+  $('controls').replaceChildren();$('stats').replaceChildren(); $('comparison').replaceChildren();
+  $('view').hidden=['plans','decisions'].includes(state.tab);chart=null;
+  if(all.length>1&&state.tab!=='plans')choice(['openings','decisions'].includes(state.tab)?'Партия':'Сравнение',all.map(r=>r.label),state.choice,'choice');
+  if(state.tab==='openings')opening(a,all);
+  else if(state.tab==='motion')movement(a);
+  else if(state.tab==='border')border(a);
+  else if(state.tab==='plans')plans(all);
+  else if(state.tab==='decisions')decisions(a);
+  else if(state.tab==='mobilization')mobilization(a);
+  else if(a.flow)recruitment(a);
+  else if(a.bookmark)wgnStart(a);
+  else comparison(a);
+  $('stamp').textContent=chart?dayName(chart.dates[0]).slice(0,5)+' – '+dayName(chart.dates.at(-1)).slice(0,5):'';
+  const probes=state.tab==='plans'?all.map(r=>r.run):a.runs||[a.run];
+  $('source').textContent='Сохранения AI Lab · '+probes.join(' / ')+(all.length===1&&a.label&&state.tab!=='plans'?' · '+a.label:'');
+}
+render();
+</script>
+</body>
+</html>

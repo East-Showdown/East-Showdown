@@ -3,61 +3,15 @@
 #######################################################
 
 
-UKR_january_2022_avoid_south_first_30_days = {
-	allowed = {
-		original_tag = UKR
-		ES_is_january_2022_start = yes
-	}
-	enable = {
-		is_ai = yes
-		has_war_with = RUS
-		has_country_flag = {
-			flag = ES_UKR_south_avoidance_war_started
-			days < 30
-		}
-	}
-	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_unit_request
-		state = 644
-		state = 642
-		state = 262
-		value = -10000
-	}
-	ai_strategy = {
-		type = invasion_unit_request
-		state = 644
-		state = 642
-		state = 262
-		value = -10000
-	}
-	ai_strategy = {
-		type = force_concentration_front_factor
-		state = 644
-		state = 642
-		state = 262
-		ratio = 0.0
-		value = -10000
-	}
-	ai_strategy = {
-		type = force_concentration_target_weight
-		state = 644
-		state = 642
-		state = 262
-		value = -10000
-	}
-}
-
 UKR_do_not_attack_the_territory_of_the_russia = {
 	allowed = {
 		original_tag = UKR
 	}
 	enable = {
-		always = yes
+		is_ai = yes
+		NOT = { has_country_flag = es_ai_bz_managed }
 	}
-	abort = {
-		always = no
-	}
+	abort_when_not_enabled = yes
 
 	ai_strategy = {
 		type = front_unit_request
@@ -67,19 +21,12 @@ UKR_do_not_attack_the_territory_of_the_russia = {
 }
 
 UKR_wait_the_smo = {
-	allowed = {
-		original_tag = UKR
-	}
+	allowed = { original_tag = UKR }
 	enable = {
-		always = yes
-		NOT = { 
-			RUS = { has_country_flag = RUS_start_SMO }	
-		}
+		is_ai = yes
+		es_ai_prewar = yes
 	}
-	abort = {
-		RUS = { has_country_flag = RUS_start_SMO }	
-	}
-	#Шашлики на травневі
+	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = prepare_for_war
 		id = RUS
@@ -87,107 +34,112 @@ UKR_wait_the_smo = {
 	}
 }
 
-
 UKR_hold_inland_before_SMO = {
-	allowed = {
-		original_tag = UKR
-	}
+	allowed = { original_tag = UKR }
 	enable = {
-		NOT = {
-			RUS = { has_country_flag = RUS_start_SMO }
-		}
+		is_ai = yes
+		es_ai_prewar = yes
+		OR = { RUS = { NOT = { has_country_flag = es_ai_plan_selected } } es_ai_standard_opening = yes }
 	}
-	abort = {
-		RUS = { has_country_flag = RUS_start_SMO }
-	}
-
-	ai_strategy = {
-		type = front_unit_request
-		tag = DPR
-		value = 100
-	}
-	ai_strategy = {
-		type = front_unit_request
-		tag = LPR
-		value = 100
-	}
-	ai_strategy = { type = prepare_for_war id = DPR value = 10000 }
-	ai_strategy = { type = prepare_for_war id = LPR value = 10000 }
-
+	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_unit_request
 		tag = RUS
-		area = kharkov
+		value = -50
+	}
+
+
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 103  # Odessa state
 		value = 20
 	}
 
-	ai_strategy = { type = front_unit_request tag = RUS area = chernigov value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS area = sumskaya_obl value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS state = 915 value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS state = 971 value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS state = 972 value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS state = 973 value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS state = 974 value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS state = 975 value = -1000 }
-	ai_strategy = { type = front_unit_request tag = RUS state = 976 value = -1000 }
-
-	ai_strategy = { type = put_unit_buffers ratio = 0.036 order_id = 119 states = { 916 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.036 order_id = 120 states = { 922 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.036 order_id = 121 states = { 926 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.036 order_id = 122 states = { 928 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.036 order_id = 123 states = { 936 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.031 order_id = 112 states = { 240 643 646 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.085 order_id = 101 states = { 73 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.050 order_id = 102 states = { 920 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.055 order_id = 103 states = { 256 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.030 order_id = 104 states = { 103 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.060 order_id = 105 states = { 59 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.060 order_id = 106 states = { 66 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.060 order_id = 107 states = { 72 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.060 order_id = 108 states = { 89 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.016 order_id = 110 states = { 251 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-
-	ai_strategy = { type = put_unit_buffers ratio = 0.060 order_id = 113 states = { 145 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.030 order_id = 114 states = { 165 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.030 order_id = 115 states = { 182 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.012 order_id = 116 states = { 237 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.030 order_id = 117 states = { 208 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-	ai_strategy = { type = put_unit_buffers ratio = 0.012 order_id = 118 states = { 246 } subtract_invasions_from_need = yes subtract_fronts_from_need = yes }
-}
-
-
-
-UKR_war = {
-	allowed = {
-		original_tag = UKR
-	}
-	enable = {
-		AND = {
-			has_war_with = RUS
-			date < 2022.04.01
-		}
-	}
-	abort = {
-		OR = {
-			NOT = { has_war_with = RUS }
-			date > 2022.04.01
-		}
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 59  # Odessa state
+		value = 20
 	}
 
 	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 165
+		value = 20
+	}
+
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 149
+		value = 20
+	}
+
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 182
+		value = 20
+	}
+
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 715
+		value = 20
+	}
+
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 256  # Odessa state
+		value = 15
+	}
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 159  # Kirovohrad
+		value = 15
+	}
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 105  # Poltava
+		value = 15
+	}
+	ai_strategy = {
+		type = theatre_distribution_demand_increase
+		id = 118  # Cherkasy
+		value = 15
+	}
+
+	ai_strategy = {
+		type = put_unit_buffers
+		ratio = 0.5
+		order_id = 1
+		states = {
+			256 159 105 118 715 182 149 165 59 103
+		}
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
+}
+
+UKR_war = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		es_ai_opening = yes
+		es_ai_standard_opening = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
 		type = front_unit_request
 		tag = RUS
-		value = 70
+		value = 40
 	}
 	ai_strategy = {
 		type = front_unit_request
 		tag = DPR
-		value = 180
+		value = 30
 	}
 	ai_strategy = {
 		type = front_unit_request
 		tag = LPR
-		value = 160
+		value = 10
 	}
 	ai_strategy = {
 		type = garrison
@@ -195,40 +147,39 @@ UKR_war = {
 	}
 	ai_strategy = {
 		type = front_unit_request
-		tag = RUS
-		state = 704
-		value = 30
+		strategic_region = 28
+		value = -100
 	}
-	
+	ai_strategy = {
+		type = front_unit_request
+		strategic_region = 56
+		value = -60
+	}
+
 }
 
 UKR_war_2 = {
-	allowed = {
-		original_tag = UKR
-	}
+	allowed = { original_tag = UKR }
 	enable = {
-		AND = {
-			has_war_with = RUS
-			date > 2022.05.05
-		}
+		is_ai = yes
+		has_war_with = RUS
+		check_variable = { es_ai_phase > 2 }
 	}
-	abort = {
-		NOT = { has_war_with = RUS }
-	}
+	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_unit_request
 		tag = RUS
-		value = 70
+		value = 35
 	}
 	ai_strategy = {
 		type = front_unit_request
 		tag = DPR
-		value = 180
+		value = 35
 	}
 	ai_strategy = {
 		type = front_unit_request
 		tag = LPR
-		value = 160
+		value = 30
 	}
 	ai_strategy = {
 		type = garrison
@@ -236,13 +187,76 @@ UKR_war_2 = {
 	}
 	ai_strategy = {
 		type = front_unit_request
-		tag = RUS
-		state = 704
-		value = 30
+		strategic_region = 28
+		value = -100
 	}
 }
 
+UKR_war_south_stage1 = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		es_ai_opening = yes
+		es_ai_standard_opening = yes
+		check_variable = { es_ai_war_days < 15 }
+		controls_state = 253
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_unit_request
+		strategic_region = 56  # правый Херсон
+		value = -20
+	}
+	# Усиление Николаев(24) / Кривой Рог(61)
+	ai_strategy = {
+		type = front_unit_request
+		strategic_region = 24
+		value = 200
+	}
+	ai_strategy = {
+		type = front_unit_request
+		strategic_region = 61
+		value = 200
+	}
 
+	# Донецк(31) > Луганск(63)
+	ai_strategy = {
+		type = front_unit_request
+		strategic_region = 31
+		value = 300
+	}
+	ai_strategy = {
+		type = front_unit_request
+		strategic_region = 63
+		value = 100
+	}
+}
+
+UKR_defend_kyiv_stage2 = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		has_war_with = RUS
+		has_country_flag = es_ai_kyiv_pressure
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request strategic_region = 23 value = 200 }
+	ai_strategy = { type = front_unit_request strategic_region = 68 value = 200 }
+}
+
+UKR_kyiv_reinforce = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		has_war_with = RUS
+		has_country_flag = es_ai_kyiv_heavy
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request strategic_region = 23 value = 200 }
+	ai_strategy = { type = front_unit_request strategic_region = 68 value = 200 }
+}
+
+#украина не пушит крым
 UKR_war_armor_priorities = {
 	allowed = {
 		original_tag = UKR
@@ -304,140 +318,12 @@ UKR_hold_battleplans_during_unexpected_strike = {
 	}
 }
 
-  
+
 
 
 #######################################################
 # 1. НАЧАЛО СВО (24.02.22 – 01.03.22): слабая оборона юга
 #######################################################
-UKR_war_south_stage1 = {
-	allowed = {
-		original_tag = UKR
-	}
-	enable = {
-		AND = {
-			has_war_with = RUS
-			date > 2022.02.24
-			date < 2022.03.10
-		}
-	}
-	abort = {
-		OR = {
-			NOT = { has_war_with = RUS }
-			date > 2022.03.10
-		}
-	}
-
-	# Слабая оборона Херсона
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 56  # правый Херсон
-		value = 0
-	}
-	# Усиление Николаев(24) / Кривой Рог(61)
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 24
-		value = 200
-	}
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 61
-		value = 200
-	}
-
-	# Под Киевом мало войск
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 23
-		value = -100
-	}
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 68
-		value = -100
-	}
-
-	# Донецк(31) > Луганск(63)
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 31
-		value = 300
-	}
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 63
-		value = 100
-	}
-
-
-}
-
-
-#######################################################
-# 2. УСИЛЕНИЕ КИЕВА (01.03.22 – 01.04.22)
-#######################################################
-UKR_defend_kyiv_stage2 = {
-	allowed = {
-		original_tag = UKR
-	}
-	enable = {
-		AND = {
-			has_war_with = RUS
-			date > 2022.02.24
-			date < 2022.05.01
-		}
-	}
-	abort = {
-		OR = {
-			NOT = { has_war_with = RUS }
-			date > 2022.05.01
-		}
-	}
-
-	# Увеличиваем фронт-контроль Киева
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 23
-		value = 400
-	}
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 68
-		value = 400
-	}
-
-}
-
-
-#######################################################
-# 3. ПОСЛЕ УХОДА РФ ИЗ ПОД КИЕВА (RUS_leave_from_kyiv)
-#######################################################
-UKR_after_RUS_leave_kyiv = {
-	allowed = {
-		original_tag = UKR
-	}
-	enable = {
-		RUS = { has_country_flag = RUS_failure_of_SMO } 
-	}
-	abort = {
-		NOT = { RUS = { has_country_flag = RUS_failure_of_SMO }  }
-	}
-
-	# Уменьшаем приоритет Киева
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 23
-		value = -200
-	}
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 68
-		value = -200
-	}
-
-}
-
 UKR_do_not_attack_the_Crimea = {
 	allowed = {
 		original_tag = UKR
@@ -652,19 +538,5 @@ UKR_limit_force_concentration = {
 	ai_strategy = {
 		type = force_concentration_factor
 		value = -6
-	}
-}
-
-UKR_reinforce_donbass_during_war = {
-	allowed = { original_tag = UKR }
-	enable = {
-		is_ai = yes
-		has_war_with = RUS
-	}
-	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = front_unit_request
-		area = donbass
-		value = 200
 	}
 }

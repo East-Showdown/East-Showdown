@@ -1,3 +1,15 @@
+# Shared completion effect of the short planning decision and the AI picker.
+bz_begin_short_plan = {
+	set_country_flag = bz_is_planning_breakthrough_short
+	clr_country_flag = bz_is_selecting_breakthrough_states
+	set_variable = { bz_plan_breakthrough_duration = 15 }
+	if = {
+		limit = { NOT = { AND = { has_country_flag = es_ai_bz_managed check_variable = { es_ai_bz_paid = 30 } } } }
+		add_command_power = -30
+	}
+	bz_start_preparing_breakthrough = yes
+}
+
 bz_start_preparing_breakthrough = {
 	set_variable = { bz_plan_breakthrough_uncovers = 0 }
 	set_variable = { bz_plan_breakthrough_start = global.num_days }
@@ -234,8 +246,10 @@ bz_initiate_breakthrough = {
 			}
 			add_dynamic_modifier = { modifier = bz_state_breakthrough }
 			
-			remove_from_array = { global.bz_breakthrough_target_countries = bz_owner }
-			add_to_array = { global.bz_breakthrough_target_countries = bz_owner }
+			if = {
+				limit = { NOT = { is_in_array = { global.bz_breakthrough_target_countries = bz_owner } } }
+				add_to_array = { global.bz_breakthrough_target_countries = bz_owner }
+			}
 		}
 		else = {
 			for_each_scope_loop = {
@@ -243,8 +257,10 @@ bz_initiate_breakthrough = {
 
 				if = {
 					limit = { owner = { has_war_with = temp_initiator_country }}
-					remove_from_array = { global.bz_breakthrough_target_countries = owner }
-					add_to_array = { global.bz_breakthrough_target_countries = owner }
+					if = {
+						limit = { NOT = { is_in_array = { global.bz_breakthrough_target_countries = owner } } }
+						add_to_array = { global.bz_breakthrough_target_countries = owner }
+					}
 				}
 			}
 		}
@@ -261,7 +277,15 @@ bz_initiate_breakthrough = {
 	# Общемировая новость о прорыве границы
 	news_event = { id = bz.1 days = 0 }
 
-	bz_create_ai_additional_units = yes
+	es_ai_bz_observe = yes
+	if = {
+		# AI plans use real staging and standard BZ guards. Do not create
+		# extra permanent AI formations every time a zone is reopened.
+		limit = { has_country_flag = es_ai_bz_managed }
+		RUS = { if = { limit = { is_ai = yes is_in_array = { bz_breakthrough_ids_with_active_units = global.bz_breakthrough_id } } add_to_array = { es_ai_bz_temporary_ids = global.bz_breakthrough_id } } }
+		UKR = { if = { limit = { is_ai = yes is_in_array = { bz_breakthrough_ids_with_active_units = global.bz_breakthrough_id } } add_to_array = { es_ai_bz_temporary_ids = global.bz_breakthrough_id } } }
+	}
+	else = { bz_create_ai_additional_units = yes }
 
 	clear_array = bz_selected_states
 
@@ -293,19 +317,22 @@ bz_tick_breakthrough_planning_progress = {
 	set_temp_variable = { temp_initiator_country = THIS }
 	bz_deselect_unavailable_selected_states = yes
 	bz_calculate_breakthrough_main_enemy = yes
-	bz_calculate_breakthrough_uncover_chance = yes
 
 	if = {
-		limit = { 
-			NOT = { check_variable = { bz_main_enemy = 0 } } 
-			OR = { 
-				has_country_flag = bz_is_planning_breakthrough_short 
-				has_country_flag = bz_is_planning_breakthrough_medium
-				has_country_flag = bz_is_planning_breakthrough_long 
+		limit = { NOT = { check_variable = { bz_main_enemy = 0 } } }
+		bz_calculate_breakthrough_uncover_chance = yes
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = bz_is_planning_breakthrough_short
+					has_country_flag = bz_is_planning_breakthrough_medium
+					has_country_flag = bz_is_planning_breakthrough_long
+				}
 			}
+			bz_tick_breakthrough_uncover_chance = yes
 		}
-		bz_tick_breakthrough_uncover_chance = yes
 	}
+	else = { set_variable = { bz_breakthrough_uncover_chance = 0 } }
 }
 
 bz_deselect_unavailable_selected_states = {
@@ -364,22 +391,22 @@ bz_calculate_breakthrough_main_enemy = {
 					set_temp_variable = { temp_owner = owner }
 					set_temp_variable = { temp_break_flag = 0 }
 					for_loop_effect = {
-						end = PREV.bz_enemies_tags^num
+						end = PREV.PREV.bz_enemies_tags^num
 						value = pointer
 						break = temp_break_flag
 
 						if = {
-							limit = { check_variable = { temp_owner = PREV.bz_enemies_tags^pointer } }
+							limit = { check_variable = { temp_owner = PREV.PREV.bz_enemies_tags^pointer } }
 							add_to_temp_variable = { temp_break_flag = 1 }
 
-							add_to_variable = { PREV.bz_enemies_weights^pointer = 1 }
+							add_to_variable = { PREV.PREV.bz_enemies_weights^pointer = 1 }
 						}
 					}
 
 					if = {
 						limit = { check_variable = { temp_break_flag = 0 } }
-						add_to_array = { PREV.bz_enemies_tags = temp_owner }
-						add_to_array = { PREV.bz_enemies_weights = 1 }
+						add_to_array = { PREV.PREV.bz_enemies_tags = temp_owner }
+						add_to_array = { PREV.PREV.bz_enemies_weights = 1 }
 					}
 				}
 			}
@@ -394,7 +421,7 @@ bz_calculate_breakthrough_main_enemy = {
 				if = {
 					limit = { check_variable = { bz_owner = PREV.bz_enemies_tags^pointer } }
 					add_to_temp_variable = { temp_break_flag = 1 }
-					set_variable = { PREV.bz_enemies_weights^pointer = 1 }
+					add_to_variable = { PREV.bz_enemies_weights^pointer = 1 }
 				}
 			}
 
@@ -407,13 +434,16 @@ bz_calculate_breakthrough_main_enemy = {
 		
 	}
 
-	set_temp_variable = { pointer = 0 }
-	find_highest_in_array = {
-		array = bz_enemies_weights
-		index = pointer
+	if = {
+		limit = { check_variable = { bz_enemies_tags^num > 0 } }
+		set_temp_variable = { pointer = 0 }
+		find_highest_in_array = {
+			array = bz_enemies_weights
+			index = pointer
+		}
+		set_variable = { bz_main_enemy = bz_enemies_tags^pointer }
 	}
-
-	set_variable = { bz_main_enemy = bz_enemies_tags^pointer }
+	else = { set_variable = { bz_main_enemy = 0 } }
 
 	clear_array = bz_enemies_tags
 	clear_array = bz_enemies_weights
@@ -888,6 +918,10 @@ bz_tick_active_breakthrough_units_removal = {
 				set_temp_variable = { temp_fraction = global.bz_breakthrough_board_guards_remove_fourth_phase_fraction }	
 				bz_remove_fraction_of_board_guards = yes
 				country_event = bz.6
+				if = {
+					limit = { is_in_array = { es_ai_bz_temporary_ids = temp_breakthrough_id } }
+					remove_from_array = { es_ai_bz_temporary_ids = temp_breakthrough_id }
+				}
 
 				remove_from_array = {
 					array = bz_breakthrough_ids_with_active_units
@@ -916,7 +950,7 @@ bz_remove_fraction_of_board_guards = {
 	
 	if = { 
 		limit = { 
-			NOT = { is_ai = yes } # Удаление юнитов пограничников отключено для ИИ
+			OR = { is_ai = no is_in_array = { es_ai_bz_temporary_ids = temp_breakthrough_id } }
 			check_variable = { temp_fraction > 0 }
 		} 
 
@@ -933,7 +967,12 @@ bz_remove_fraction_of_board_guards = {
 					limit = { check_variable = { temp_count_to_remove > 0 } }
 
 					set_temp_variable = { temp_unit_id = breakthrough_[BREAKTHROUGH_ID]_units_ids^temp_last_index }
-					bz_remove_unit = yes	
+					if = {
+						# AI guard pools are virtual. Return no real manpower or equipment.
+						limit = { is_ai = yes }
+						es_ai_bz_remove_guard = yes
+					}
+					else = { bz_remove_unit = yes }
 					remove_from_array = { array = breakthrough_[BREAKTHROUGH_ID]_units_ids index = temp_last_index }
 					add_to_temp_variable = { temp_last_index = -1 }
 					add_to_temp_variable = { temp_count_to_remove = -1 }			

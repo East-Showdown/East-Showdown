@@ -1,0 +1,75 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>East-Showdown · Серия прогонов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102129;color:#e4eeee;font:15px system-ui,sans-serif}main{max-width:1580px;margin:auto;padding:24px}header{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}h1{margin:0;font-size:25px}h2{font-size:18px;margin:20px 0 10px}p,small{color:#acc3ca}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px;border-bottom:1px solid #37515c}th{font-weight:500;color:#b5cad0}a{color:#98dff0;margin-right:10px}button{font:inherit;background:#243d47;color:white;border:1px solid #57717a;border-radius:4px;padding:4px 10px;cursor:pointer}iframe{width:100%;height:82vh;border:1px solid #37515c;background:#162831}summary{cursor:pointer}pre{white-space:pre-wrap}section{overflow-x:auto}[hidden]{display:none!important}
+</style><main><header><h1>Серия прогонов East-Showdown</h1><p id="progress">Ожидание очереди…</p><a id="configure" href="/series" hidden>Настроить серию</a> <a id="compare" hidden>Сравнить прогоны</a></header>
+<section><table><thead><tr><th>Вариант</th><th>Повтор</th><th>Состояние</th><th>Игровая дата</th><th>Кадров</th><th>Результаты</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section id="stats" hidden><h2>Состояние на последней отметке</h2><table><thead><tr><th>Вариант</th><th>Дата</th><th>Страна</th><th>Дивизий</th><th>В пути¹</th><th>С окопанностью</th><th>В бою</th></tr></thead><tbody id="metrics"></tbody></table><small>¹ Дивизии с непустым маршрутом в сейве.</small></section>
+<h2 id="title" hidden></h2><iframe id="viewer" title="Текущий снимок карты" hidden></iframe></main>
+<script>
+const get=id=>document.getElementById(id);
+get("configure").hidden=location.protocol!=="http:";
+let selected=null, previous="", viewed="", latest=[], timer;
+const series=location.pathname.split("/")[2];
+const stopping=new Set();
+function node(parent,tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;parent.append(n);return n;}
+function link(parent,text,href){const a=node(parent,"a",text);a.href=href;a.target="_blank";a.rel="noopener";}
+function show(row){
+  if(!row?.count)return;
+  const version=row.id+"/"+row.date;
+  if(viewed===version)return;
+  viewed=version;get("viewer").src=row.id+"/live.html?date="+encodeURIComponent(row.date);
+  get("title").textContent=row.settings.name+" · "+row.date;get("title").hidden=get("viewer").hidden=false;
+}
+async function finish(row, button) {
+  stopping.add(row.id); button.disabled=true; button.textContent="Сохраняю…";
+  try {
+    const response=await fetch("/api/series/finish",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({series,run:row.id})});
+    if(!response.ok) throw Error((await response.json()).error);
+  } catch(error) {
+    stopping.delete(row.id); button.disabled=false; button.textContent="Завершить прогон";
+    button.after(document.createTextNode(" "+error.message));
+  }
+}
+window.seriesUpdate=rows=>{
+  latest=rows;
+  const snapshot=JSON.stringify(rows);
+  if(snapshot===previous)return;
+  previous=snapshot;get("rows").replaceChildren();get("metrics").replaceChildren();
+  const runs=rows.filter(r=>r.id!=="run000");
+  const completed=runs.filter(r=>r.status==="Готово");
+  if(location.protocol==="http:"&&completed.length>=2){
+    const pairs=new URLSearchParams({left:series+"/"+completed[0].id,right:series+"/"+completed[1].id});
+    get("compare").href="/compare?"+pairs; get("compare").hidden=false;
+  }
+  get("progress").textContent="Готово "+runs.filter(r=>r.status==="Готово").length+" из "+runs.length;
+  for(const row of rows){
+    const tr=node(get("rows"),"tr"), config=node(node(tr,"td"),"details");node(config,"summary",row.settings.name);
+    node(config,"pre",JSON.stringify(row.settings,null,2));
+    const status = row.status==="Идёт прогон" && row.simulation_date ? row.status+" · "+row.simulation_date : row.status;
+    for(const value of [row.repeat??"—",status,row.date||"—",row.count])node(tr,"td",value);
+    const td=node(tr,"td");
+    if(row.count){const b=node(td,"button","Смотреть");b.onclick=()=>{selected=row.id;show(row);};}
+    if(location.protocol==="http:"&&row.id!=="run000"&&row.count){
+      link(td,"Сравнить на карте","/compare?"+new URLSearchParams({left:series+"/"+row.id}));
+    }
+    if(location.protocol==="http:"&&row.continuous&&["Запуск игры","Идёт прогон"].includes(row.status)){
+      const b=node(td,"button",stopping.has(row.id)?"Сохраняю…":"Завершить прогон");
+      b.disabled=stopping.has(row.id); b.onclick=()=>finish(row,b);
+    }
+    if(row.status==="Готово"||row.partial){
+      link(td,"Карта",row.id+"/replay.html");link(td,"Журнал",row.id+"/movement.jsonl");link(td,"Квитанция",row.id+"/receipt.json");
+      if(row.date)link(td,row.id==="run000"?"Исходный сейв":"Последний сейв",row.id+"/saves/"+row.date+".hoi4");
+    }
+    if(row.error){node(td,"small",row.error);link(td,"Лог запуска",row.id+"/runner.log");}
+    for(const [tag,metrics] of Object.entries(row.metrics||{})){
+      get("stats").hidden=false;
+      const r=node(get("metrics"),"tr");for(const value of [row.settings.name+" · "+row.repeat,row.date,tag,...metrics])node(r,"td",value);
+    }
+  }
+  show(rows.find(r=>r.id===selected)||rows.find(r=>r.status==="Идёт прогон")||rows.filter(r=>r.count).at(-1));
+  if(rows.every(r=>["Готово","Ошибка","Остановлен","Отменён"].includes(r.status)))clearInterval(timer);
+};
+function poll(){const s=document.createElement("script");s.src="status.js?t="+Date.now();s.onload=s.onerror=()=>s.remove();document.body.append(s);}
+timer=setInterval(poll,2500);poll();
+</script></html>
