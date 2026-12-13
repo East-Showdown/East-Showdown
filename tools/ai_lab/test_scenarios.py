@@ -289,9 +289,74 @@ class ScenarioTests(unittest.TestCase):
         south = block(script("ai_strategy/ES_ai_bookmarks.txt"), "ES_ai_bookmark_ukr_south")
         self.assertIn("es_ai_summer_2023_start = yes", block(south, "allowed"))
         self.assertIn("es_ai_phase = 4", block(south, "enable"))
-        self.assertIn("date < 2023.07.13", south)
         self.assertNotIn("front_control", script("ai_strategy/ES_ai_autoplan.txt"))
         self.assertNotIn("add_ideas = ES_ai_autoplan_paused", script("scripted_effects/ES_ai_behavior_effects.txt"))
+
+    def test_summer_south_only_during_first_ukrainian_activity(self):
+        policy = block(script("ai_strategy/ES_ai_bookmarks.txt"), "ES_ai_bookmark_ukr_south")
+        self.assertIn("original_tag = UKR", block(policy, "allowed"))
+        enable = block(policy, "enable")
+        for condition in ("is_ai = yes", "has_capitulated = no", "has_war_with = RUS",
+                          "es_ai_phase = 4", "es_ai_previous = 1",
+                          "NOT = { has_country_flag = es_ai_summer_late_entry }",
+                          "ES_UKR_summer_2023_campaign_exhausted = no",
+                          "NOT = { has_country_flag = ES_UKR_summer_2023_aifc_priorities_finished }"):
+            self.assertIn(condition, enable)
+        self.assertNotIn("date <", enable)
+        self.assertIn("abort_when_not_enabled = yes", policy)
+        effects = script("scripted_effects/ES_adaptive_ai.txt")
+        self.assertIn("set_country_flag = es_ai_summer_late_entry", block(effects, "es_ai_tick"))
+        transition = block(block(effects, "es_ai_review"), "if")
+        self.assertIn("NOT = { check_variable = { es_ai_phase = es_ai_next } }", transition)
+        self.assertIn("set_variable = { es_ai_previous = es_ai_phase }", transition)
+
+    def test_summer_front_orders_cover_targets_without_a_country_wide_veto(self):
+        policy = block(script("ai_strategy/ES_ai_bookmarks.txt"), "ES_ai_bookmark_ukr_south")
+        orders = re.findall(r"ai_strategy\s*=\s*\{\s*type = front_control([^{}]+)\}", policy)
+        self.assertEqual(len(orders), 2)
+        attack, hold = (next(o for o in orders if f"execute_order = {v}" in o) for v in ("yes", "no"))
+        self.assertIn("manual_attack = yes", attack)
+        self.assertIn("manual_attack = no", hold)
+        self.assertIn("area = lygansk", hold)
+        areas = script("ai_areas/default.txt")
+        def regions(order):
+            self.assertNotRegex(order, r"\btag\s*=")
+            self.assertIn("ordertype = front", order)
+            self.assertGreater(int(re.search(r"priority = (\d+)", order)[1]), 140)
+            self.assertIn("ratio = 0.50", order)
+            result = set(map(int, re.findall(r"strategic_region = (\d+)", order)))
+            for name in re.findall(r"area = (\w+)", order):
+                result.update(map(int, block(block(areas, name), "strategic_regions").split()))
+            return result
+        south, east = regions(attack), regions(hold)
+        self.assertTrue({57, 106, 107, 108, 109, 27, 110, 111, 116} <= south)
+        self.assertTrue({63, 118, 119, 120, 121} <= east)
+        self.assertFalse(south & east)
+        self.assertEqual(set(re.findall(r"\bstate = (\d+)", attack)), {"714", "213"})
+
+    def test_stabilization_stops_plans_and_pokes_even_on_mixed_fronts(self):
+        policies = script("ai_strategy/ES_adaptive_ai.txt")
+        stable = block(policies, "es_ai_stabilize")
+        self.assertIn("original_tag = RUS", block(stable, "allowed"))
+        self.assertIn("original_tag = UKR", block(stable, "allowed"))
+        for key in ("is_ai = yes", "es_ai_at_war = yes", "es_ai_phase = 3", "has_capitulated = no"):
+            self.assertIn(key, block(stable, "enable"))
+        self.assertIn("abort_when_not_enabled = yes", stable)
+        order = block(stable, "ai_strategy")
+        for key in ("type = front_control", "ordertype = front", "country_trigger = { has_war_with = FROM }",
+                    "execute_order = no", "manual_attack = no"):
+            self.assertIn(key, order)
+        for side in ("RUS", "UKR"):
+            self.assertNotIn("es_ai_phase = 3", block(policies, f"es_ai_{side}_careful"))
+            self.assertIn("manual_attack = yes", block(policies, f"es_ai_{side}_active"))
+        border = script("ai_strategy/ES_ai_border.txt")
+        reclaim = block(block(border, "es_ai_border_reclaim"), "ai_strategy")
+        self.assertIn("ratio = 0.50", reclaim)
+        self.assertIn("has_state_flag = es_ai_bz_respond", reclaim)
+        priority = lambda s: int(re.search(r"priority = (\d+)", s)[1])
+        self.assertGreater(priority(order), priority(block(border, "es_ai_border_response")))
+        self.assertGreater(priority(order), priority(block(border, "es_ai_border_follow")))
+        self.assertLess(priority(order), priority(reclaim))
 
     def test_summer_russia_stabilization_expires_on_october_first(self):
         ai = script("scripted_effects/ES_adaptive_ai.txt")

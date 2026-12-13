@@ -1,17 +1,51 @@
-# ES_AIFC_summer_2023 selects the targets. This additional request follows
-# active phases only and never applies to a campaign started in 2022.
+# The first active phase is the transition from initialization (1) to activity (4).
+# Weekly reviews that keep phase 4 do not change es_ai_previous.
 ES_ai_bookmark_ukr_south = {
 	allowed = { original_tag = UKR es_ai_summer_2023_start = yes }
 	enable = {
 		is_ai = yes
+		has_capitulated = no
 		has_war_with = RUS
 		check_variable = { es_ai_phase = 4 }
-		date < 2023.07.13
-		NOT = { has_idea = UKR_exhausted_army_idea_ai }
-		NOT = { has_idea = UKR_exhausted_army_idea }
+		check_variable = { es_ai_previous = 1 }
+		NOT = { has_country_flag = es_ai_summer_late_entry }
+		ES_UKR_summer_2023_campaign_exhausted = no
+		NOT = { has_country_flag = ES_UKR_summer_2023_exhaustion_seen }
 		NOT = { has_country_flag = ES_UKR_summer_2023_aifc_priorities_finished }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = front_unit_request area = left_zaporozie area = left_kherson value = 220 }
 	ai_strategy = { type = force_concentration_target_weight area = left_zaporozie area = left_kherson value = 300 }
+
+	# Only launch an existing plan if most of its front matches the southern
+	# theatre. Include the outlying objectives of the four summer AIFC stages.
+	ai_strategy = {
+		type = front_control
+		ordertype = front
+		area = left_zaporozie
+		area = crimea_coridor
+		strategic_region = 116
+		state = 714
+		state = 213
+		ratio = 0.50
+		priority = 160
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+
+	# Eastern orders keep their defenders. Do not use a country-wide veto:
+	# manual_attack = no cannot be undone by a higher-priority yes.
+	ai_strategy = {
+		type = front_control
+		ordertype = front
+		area = lygansk
+		strategic_region = 118
+		strategic_region = 121
+		ratio = 0.50
+		priority = 160
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
 }
