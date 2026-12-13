@@ -1,0 +1,35 @@
+# Initial posture for campaigns which start at war. Only the corresponding
+# bookmark qualifies, so an older campaign cannot switch by passing the date.
+ES_ai_bookmark_spring = {
+	ES_is_april_2022_start = yes
+	date < 2022.04.29
+}
+
+ES_ai_bookmark_summer = {
+	NOT = { has_start_date < 2023.06.01 }
+	has_start_date < 2023.06.02
+}
+
+ES_ai_bookmark_ukr_initiative = {
+	OR = {
+		AND = { ES_is_september_2022_start = yes date < 2022.09.20 }
+		AND = { ES_ai_bookmark_summer = yes date < 2023.06.15 }
+	}
+}
+
+ES_ai_bookmark_ready = {
+	is_ai = yes
+	has_capitulated = no
+	NOT = { surrender_progress > 0.55 }
+	NOT = { ES_RUS_UKR_invasion_response_active = yes }
+	OR = {
+		AND = { original_tag = RUS has_war_with = UKR controls_state = 14 }
+		AND = { original_tag = UKR has_war_with = RUS controls_state = 94 }
+	}
+}
+
+ES_ai_bookmark_ukr_ready = {
+	NOT = { has_idea = UKR_exhausted_army_idea_ai }
+	NOT = { has_idea = UKR_exhausted_army_idea }
+	NOT = { has_country_flag = ES_UKR_summer_2023_aifc_priorities_finished }
+}
