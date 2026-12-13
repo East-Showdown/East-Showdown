@@ -83,7 +83,8 @@ SCRIPTS = {
     "ES_ai_plans": ("ai_strategy", "scripted_effects"),
     "ES_ai_wgn": ("scripted_effects", "scripted_triggers"),
     "ES_training_ai": ("ai_strategy", "on_actions"),
-    "ES_ai_recruitment": ("ai_strategy", "ai_templates", "dynamic_modifiers", "on_actions", "scripted_effects"),
+    "ES_ai_recruitment": ("ai_strategy", "ai_templates", "dynamic_modifiers", "on_actions", "scripted_effects", "ideas"),
+    "ES_ai_training_models": ("scripted_effects",),
     "zz_ES_recruitment": ("synchronized_dynamic_tokens",),
 }
 ADDED = tuple(f"common/{d}/{filename}.txt" for filename, dirs in SCRIPTS.items() for d in dirs)

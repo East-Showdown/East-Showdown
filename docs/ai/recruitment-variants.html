@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Набор дивизий · East Showdown</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f4,#101a21);--card:light-dark(#fff,#192932);--ink:light-dark(#17303d,#ebf4f8);--mute:light-dark(#425e6a,#bed0d9);--line:light-dark(#d4dfe0,#37505e);--pale:light-dark(#edf4f3,#1d3540);--a:light-dark(#096960,#64d6c6);--b:light-dark(#305ab5,#91b7ff);--c:light-dark(#a44b14,#f9ab73)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1010px;padding:clamp(12px,3vw,36px)}
+h1,h2,p,dl,dd{margin:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.2;letter-spacing:-.03em}h2{font-size:18px}
+small,label,p,.muted,footer{color:var(--mute);font-size:14px}header{display:grid;gap:8px;margin-bottom:18px}header small{letter-spacing:.14em;font-weight:600}
+.row{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:8px}
+section{padding:clamp(12px,2vw,21px);border-radius:14px;background:var(--card);border:1px solid var(--line);margin:14px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:5px;min-width:0}select,button{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:9px;min-height:44px;border-radius:8px;min-width:0}
+button:disabled{opacity:.4}select{width:100%}
+.labels,.values,.bars{display:grid;grid-template-columns:minmax(0,1.7fr) 1fr 1fr;gap:8px;padding:10px 2px;align-items:center}
+.labels{font-weight:550;color:var(--mute);font-size:14px}
+.labels>span:not(:first-child),dd{text-align:right}
+.values{border-top:1px solid var(--line);font-size:15px}
+dd{font-weight:600}.primary{font-size:22px;color:var(--a)}
+.strip{display:flex;height:20px;background:var(--pale);border-radius:4px;overflow:hidden}
+.line{background:var(--a)}.mobile{background:var(--b)}.heavy{background:var(--c)}
+.badge{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.cards>div{border-radius:8px;background:var(--pale);padding:12px}
+.cards strong{display:block;font-size:21px}.cards small{display:block;margin-top:4px}
+.timeline{display:flex;gap:8px;margin:8px 0;align-items:center}
+.timeline input{min-width:0;flex:1;height:44px;accent-color:var(--a)}.timeline button{width:44px}
+.callout{padding-top:12px;border-top:1px solid var(--line)}
+footer{display:grid;gap:8px}
+@media(max-width:620px){.cols,.cards{grid-template-columns:1fr}.cards{gap:7px}.cards>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}.cards small{grid-column:1/-1;margin-top:0}.labels,.values{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);font-size:13px;gap:6px}.primary{font-size:19px}.labels span{overflow-wrap:anywhere}}
+</style>
+<main>
+<header><small>EAST SHOWDOWN · AI LAB</small><h1>Как ИИ набирает дивизии</h1>
+<p>Обе ветки начаты с одного сохранения. Сравните, сколько частей появилось на карте и сколько ещё учится. Сценарные формирования учтены отдельно.</p></header>
+<div class="cols">
+<label>Свободный резерв в начале<select id="pair"></select></label>
+<label>Страна<select id="side"><option value="RUS">Россия</option><option value="UKR">Украина</option></select></label>
+</div>
+<section>
+<div class="row"><h2 id="date"></h2><small id="period"></small></div>
+<div class="timeline"><button id="back" aria-label="Раньше">←</button><input id="index" aria-label="Снимок" type="range" min="0" step="1"><button id="forward" aria-label="Позже">→</button></div>
+<div class="labels"><span>Показатель</span><span>До</span><span>После</span></div>
+<div id="rows" aria-live="polite"></div>
+<p id="notes" class="callout"></p>
+</section>
+<section>
+<div class="row"><h2>Новые шаблоны</h2><small id="count"></small></div>
+<div class="cards" id="cards"></div>
+<div class="strip" id="bar" role="img"></div>
+<p id="mix" style="margin-top:10px"></p>
+<div id="variant-area" hidden>
+<div class="labels"><span>Вариант после изменения</span><span>На карте</span><span>В очереди</span></div>
+<div id="variants" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="row"><h2>За весь период</h2><small id="duration"></small></div>
+<div class="labels"><span>Суточные наблюдения</span><span>До</span><span>После</span></div>
+<div id="summary"></div>
+<p class="callout">Первые три суточные отметки включены в подсчёт попаданий в цель. Разброс показан после начального пересчёта. В игре запрос обновляется с задержкой.</p>
+</section>
+<footer>
+<p>Обычный набор включает новые части без сценарного ID с автоматическим номером или с именем и шаблоном, ранее замеченными в очереди. У прочих частей без ID источник не подтверждён. Части, исчезнувшие между снимками, могли остаться незамеченными.</p>
+<p>Для сравнения взяты только общие даты сохранений двух запусков. Указан фактический состав армии. Пополнения, потери и выход формирований из решений могут менять его независимо от обучения.</p>
+</footer></main>
+<script id="pack" type="application/json">[[{"name":"ReleaseRich","days":[{"date":"2023-03-01","RUS":{"field":1173,"target":664,"roles":[0,0,0],"queued":0,"lines":[0,0,0],"cap":[0,0,0],"models":[],"lab":[0,0,0],"scripted":0,"numbered":0,"other":0,"transfers":0,"edits":0},"UKR":{"field":788,"target":1860,"roles":[0,0,0],"queued":1,"lines":[0,0,0],"cap":[0,0,0],"models":[],"lab":[0,0,0],"scripted":0,"numbered":0,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":1,"DPR":0,"BLR":0}},{"date":"2023-04-01","RUS":{"field":1188,"target":3113,"roles":[0,0,0],"queued":20,"lines":[10,6,4],"cap":[10,6,4],"models":[{"name":"ES Line","role":"es_train_line","field":0,"queue":10,"cap":10},{"name":"ES Mobile","role":"es_train_mobile","field":0,"queue":6,"cap":6},{"name":"ES Heavy","role":"es_train_heavy","field":0,"queue":4,"cap":4}],"lab":[0,0,0],"scripted":17,"numbered":0,"other":0,"transfers":0,"edits":0},"UKR":{"field":866,"target":3000,"roles":[0,0,0],"queued":20,"lines":[10,6,4],"cap":[10,6,4],"models":[{"name":"ES Line","role":"es_train_line","field":0,"queue":10,"cap":10},{"name":"ES Mobile","role":"es_train_mobile","field":0,"queue":6,"cap":6},{"name":"ES Heavy","role":"es_train_heavy","field":0,"queue":4,"cap":4}],"lab":[0,0,0],"scripted":96,"numbered":0,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":1,"DPR":0,"BLR":0}},{"date":"2023-05-01","RUS":{"field":1213,"target":2960,"roles":[0,0,0],"queued":40,"lines":[20,12,8],"cap":[20,12,8],"models":[{"name":"ES Line","role":"es_train_line","field":0,"queue":20,"cap":20},{"name":"ES Mobile","role":"es_train_mobile","field":0,"queue":12,"cap":12},{"name":"ES Heavy","role":"es_train_heavy","field":0,"queue":8,"cap":8}],"lab":[0,0,0],"scripted":26,"numbered":0,"other":0,"transfers":0,"edits":0},"UKR":{"field":965,"target":3000,"roles":[10,6,4],"queued":20,"lines":[10,6,4],"cap":[20,12,8],"models":[{"name":"ES Line","role":"es_train_line","field":10,"queue":10,"cap":20},{"name":"ES Mobile","role":"es_train_mobile","field":6,"queue":6,"cap":12},{"name":"ES Heavy","role":"es_train_heavy","field":4,"queue":4,"cap":8}],"lab":[10,6,4],"scripted":97,"numbered":20,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":0,"BLR":0}},{"date":"2023-06-01","RUS":{"field":1246,"target":3000,"roles":[10,6,4],"queued":40,"lines":[20,12,8],"cap":[30,18,12],"models":[{"name":"ES Line","role":"es_train_line","field":10,"queue":20,"cap":30},{"name":"ES Mobile","role":"es_train_mobile","field":6,"queue":12,"cap":18},{"name":"ES Heavy","role":"es_train_heavy","field":4,"queue":8,"cap":12}],"lab":[10,6,4],"scripted":14,"numbered":20,"other":0,"transfers":0,"edits":0},"UKR":{"field":1011,"target":3000,"roles":[20,12,8],"queued":20,"lines":[10,6,4],"cap":[30,18,12],"models":[{"name":"ES Line","role":"es_train_line","field":20,"queue":10,"cap":30},{"name":"ES Mobile","role":"es_train_mobile","field":12,"queue":6,"cap":18},{"name":"ES Heavy","role":"es_train_heavy","field":8,"queue":4,"cap":12}],"lab":[10,6,4],"scripted":28,"numbered":20,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":0,"BLR":0}},{"date":"2023-07-01","RUS":{"field":1271,"target":3063,"roles":[20,12,8],"queued":40,"lines":[20,12,8],"cap":[40,24,16],"models":[{"name":"ES Line","role":"es_train_line","field":20,"queue":20,"cap":40},{"name":"ES Mobile","role":"es_train_mobile","field":12,"queue":12,"cap":24},{"name":"ES Heavy","role":"es_train_heavy","field":8,"queue":8,"cap":16}],"lab":[10,6,4],"scripted":5,"numbered":20,"other":0,"transfers":0,"edits":0},"UKR":{"field":1040,"target":3000,"roles":[30,18,12],"queued":20,"lines":[10,6,4],"cap":[40,24,16],"models":[{"name":"ES Line","role":"es_train_line","field":30,"queue":10,"cap":40},{"name":"ES Mobile","role":"es_train_mobile","field":18,"queue":6,"cap":24},{"name":"ES Heavy","role":"es_train_heavy","field":12,"queue":4,"cap":16}],"lab":[10,6,4],"scripted":20,"numbered":20,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":0,"BLR":0}},{"date":"2023-08-01","RUS":{"field":1294,"target":3000,"roles":[30,18,12],"queued":40,"lines":[20,12,8],"cap":[50,30,20],"models":[{"name":"ES Line","role":"es_train_line","field":30,"queue":20,"cap":50},{"name":"ES Mobile","role":"es_train_mobile","field":18,"queue":12,"cap":30},{"name":"ES Heavy","role":"es_train_heavy","field":12,"queue":8,"cap":20}],"lab":[10,6,4],"scripted":4,"numbered":20,"other":0,"transfers":0,"edits":0},"UKR":{"field":1064,"target":3000,"roles":[40,24,16],"queued":26,"lines":[12,8,6],"cap":[60,36,24],"models":[{"name":"ES Line","role":"es_train_line","field":40,"queue":12,"cap":60},{"name":"ES Mobile","role":"es_train_mobile","field":24,"queue":8,"cap":36},{"name":"ES Heavy","role":"es_train_heavy","field":16,"queue":6,"cap":24}],"lab":[10,6,4],"scripted":5,"numbered":20,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":5,"BLR":0}}],"counters":{"RUS":{"samples":153,"hits":120,"low":2936,"high":3113,"peak":40770,"empty":11,"mp_min":336067,"intake":5},"UKR":{"samples":153,"hits":150,"low":3000,"high":3000,"peak":27180,"empty":11,"mp_min":458613,"intake":6}},"exe":"7c0be4eabf7dff4b9f0196850587325668f383180ae27a6d50623ce307683ecf","seed":"d1abc572555521fae7507ea14f591ec0c9e11353cb5cab0d93a2b842100257cd","bonus":{"RUS":300000,"UKR":300000}},{"name":"Balanced","days":[{"date":"2023-03-01","RUS":{"field":1173,"target":664,"roles":[0,0,0],"queued":0,"lines":[0,0,0],"cap":[0,0,0],"models":[],"lab":[0,0,0],"scripted":0,"numbered":0,"other":0,"transfers":0,"edits":0},"UKR":{"field":788,"target":1860,"roles":[0,0,0],"queued":1,"lines":[0,0,0],"cap":[0,0,0],"models":[],"lab":[0,0,0],"scripted":0,"numbered":0,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":1,"DPR":0,"BLR":0}},{"date":"2023-04-01","RUS":{"field":1188,"target":3000,"roles":[0,0,0],"queued":20,"lines":[10,6,4],"cap":[10,6,4],"models":[{"name":"ES Line RUS","role":"es_train_line","field":0,"queue":10,"cap":10},{"name":"ES Mobile RUS","role":"es_train_mobile","field":0,"queue":6,"cap":6},{"name":"ES Heavy RUS","role":"es_train_heavy","field":0,"queue":4,"cap":4}],"lab":[0,0,0],"scripted":17,"numbered":0,"other":0,"transfers":0,"edits":0},"UKR":{"field":866,"target":3000,"roles":[0,0,0],"queued":20,"lines":[10,6,4],"cap":[10,6,4],"models":[{"name":"ES Line UKR","role":"es_train_line","field":0,"queue":10,"cap":10},{"name":"ES Mobile II","role":"es_train_mobile","field":0,"queue":6,"cap":6},{"name":"ES Heavy II","role":"es_train_heavy","field":0,"queue":4,"cap":4}],"lab":[0,0,0],"scripted":96,"numbered":0,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":1,"DPR":0,"BLR":0}},{"date":"2023-05-01","RUS":{"field":1213,"target":2983,"roles":[0,0,0],"queued":40,"lines":[20,12,8],"cap":[20,12,8],"models":[{"name":"ES Line RUS","role":"es_train_line","field":0,"queue":20,"cap":20},{"name":"ES Mobile II","role":"es_train_mobile","field":0,"queue":6,"cap":6},{"name":"ES Mobile RUS","role":"es_train_mobile","field":0,"queue":6,"cap":6},{"name":"ES Heavy RUS","role":"es_train_heavy","field":0,"queue":8,"cap":8}],"lab":[0,0,0],"scripted":26,"numbered":0,"other":0,"transfers":0,"edits":0},"UKR":{"field":957,"target":3000,"roles":[10,6,4],"queued":18,"lines":[8,6,4],"cap":[20,12,8],"models":[{"name":"ES Line UKR","role":"es_train_line","field":10,"queue":8,"cap":20},{"name":"ES Mobile II","role":"es_train_mobile","field":6,"queue":6,"cap":12},{"name":"ES Heavy II","role":"es_train_heavy","field":4,"queue":4,"cap":8}],"lab":[10,6,4],"scripted":97,"numbered":20,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":0,"BLR":0}},{"date":"2023-06-01","RUS":{"field":1246,"target":3131,"roles":[10,6,4],"queued":40,"lines":[20,12,8],"cap":[30,18,12],"models":[{"name":"ES Line RUS","role":"es_train_line","field":10,"queue":20,"cap":30},{"name":"ES Mobile II","role":"es_train_mobile","field":0,"queue":12,"cap":12},{"name":"ES Mobile RUS","role":"es_train_mobile","field":6,"queue":0,"cap":6},{"name":"ES Heavy RUS","role":"es_train_heavy","field":4,"queue":8,"cap":12}],"lab":[10,6,4],"scripted":14,"numbered":20,"other":0,"transfers":0,"edits":0},"UKR":{"field":983,"target":3000,"roles":[10,6,4],"queued":40,"lines":[20,12,8],"cap":[30,18,12],"models":[{"name":"ES Line UKR","role":"es_train_line","field":10,"queue":20,"cap":30},{"name":"ES Mobile II","role":"es_train_mobile","field":6,"queue":12,"cap":18},{"name":"ES Heavy II","role":"es_train_heavy","field":4,"queue":8,"cap":12}],"lab":[0,0,0],"scripted":28,"numbered":0,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":0,"BLR":0}},{"date":"2023-07-01","RUS":{"field":1271,"target":3249,"roles":[20,12,8],"queued":40,"lines":[20,12,8],"cap":[40,24,16],"models":[{"name":"ES Line RUS","role":"es_train_line","field":20,"queue":20,"cap":40},{"name":"ES Mobile II","role":"es_train_mobile","field":6,"queue":12,"cap":18},{"name":"ES Mobile RUS","role":"es_train_mobile","field":6,"queue":0,"cap":6},{"name":"ES Heavy RUS","role":"es_train_heavy","field":8,"queue":8,"cap":16}],"lab":[10,6,4],"scripted":5,"numbered":20,"other":0,"transfers":0,"edits":0},"UKR":{"field":1018,"target":3000,"roles":[22,14,10],"queued":34,"lines":[18,10,6],"cap":[40,24,16],"models":[{"name":"ES Line UKR","role":"es_train_line","field":22,"queue":18,"cap":40},{"name":"ES Mobile II","role":"es_train_mobile","field":14,"queue":10,"cap":24},{"name":"ES Heavy","role":"es_train_heavy","field":0,"queue":4,"cap":4},{"name":"ES Heavy II","role":"es_train_heavy","field":10,"queue":2,"cap":12}],"lab":[12,8,6],"scripted":20,"numbered":26,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":0,"BLR":0}},{"date":"2023-08-01","RUS":{"field":1294,"target":3000,"roles":[30,18,12],"queued":40,"lines":[20,12,8],"cap":[50,30,20],"models":[{"name":"ES Line II","role":"es_train_line","field":0,"queue":10,"cap":10},{"name":"ES Line RUS","role":"es_train_line","field":30,"queue":10,"cap":40},{"name":"ES Mobile II","role":"es_train_mobile","field":12,"queue":12,"cap":24},{"name":"ES Mobile RUS","role":"es_train_mobile","field":6,"queue":0,"cap":6},{"name":"ES Heavy RUS","role":"es_train_heavy","field":12,"queue":8,"cap":20}],"lab":[10,6,4],"scripted":4,"numbered":20,"other":0,"transfers":0,"edits":0},"UKR":{"field":1044,"target":3000,"roles":[33,21,14],"queued":32,"lines":[17,9,6],"cap":[50,30,20],"models":[{"name":"ES Line II","role":"es_train_line","field":0,"queue":10,"cap":10},{"name":"ES Line UKR","role":"es_train_line","field":33,"queue":7,"cap":40},{"name":"ES Mobile II","role":"es_train_mobile","field":21,"queue":9,"cap":30},{"name":"ES Heavy","role":"es_train_heavy","field":2,"queue":6,"cap":8},{"name":"ES Heavy II","role":"es_train_heavy","field":12,"queue":0,"cap":12}],"lab":[11,7,4],"scripted":5,"numbered":22,"other":0,"transfers":0,"edits":0},"others":{"MOL":0,"LIT":0,"LAT":0,"POL":0,"BOS":0,"CRO":0,"NTO":0,"WGN":0,"PMR":0,"CHE":0,"LPR":0,"DPR":6,"BLR":0}}],"counters":{"RUS":{"samples":153,"hits":110,"low":2638,"high":3249,"peak":46260,"empty":12,"mp_min":327369,"intake":5},"UKR":{"samples":153,"hits":148,"low":2908,"high":3095,"peak":29480,"empty":11,"mp_min":459430,"intake":5}},"exe":"7c0be4eabf7dff4b9f0196850587325668f383180ae27a6d50623ce307683ecf","seed":"d1abc572555521fae7507ea14f591ec0c9e11353cb5cab0d93a2b842100257cd","bonus":{"RUS":300000,"UKR":300000}}]]</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const pairs=JSON.parse(el('pack').textContent);
+const roles=['ES Line','ES Mobile','ES Heavy'], colors=['line','mobile','heavy'];
+const fmt=x=>x.toLocaleString('ru-RU');
+const human=d=>new Date(d+'T02:00:00Z').toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
+const node=(tag,text,cls)=>{const a=document.createElement(tag);a.textContent=text;if(cls)a.className=cls;return a};
+const sum=arr=>arr.reduce((a,b)=>a+b,0);
+const addRow=(id,txt,v,main=false)=>{
+ const row=node('dl','','values');row.append(node('dt',txt));
+ v.forEach((x,k)=>row.append(node('dd',typeof x==='number'?fmt(x):x,k===1&&main?'primary':'')));
+ el(id).append(row);
+};
+pairs.forEach(([a],i)=>el('pair').add(new Option(a.bonus.RUS?'По +'+fmt(a.bonus.RUS)+' человек':'Исходный резерв',i)));
+let pair;
+function select(){
+ pair=pairs[Number(el('pair').value)];const max=pair[0].days.length-1;
+ el('index').max=max;el('index').value=max;draw();
+}
+function draw(){
+ const i=Number(el('index').value),side=el('side').value;
+ const days=pair[0].days,all=pair.map(item=>item.days.slice(0,i+1).map(d=>d[side]));
+ const snap=all.map(a=>a.at(-1)),current=snap[1];
+ el('back').disabled=i===0;el('forward').disabled=i===days.length-1;
+ el('date').textContent=human(days[i].date);
+ el('index').setAttribute('aria-valuetext',el('date').textContent);
+ el('period').textContent=(i?'Снимок '+i:'Общий старт')+' · 02:00';
+ el('rows').replaceChildren();el('summary').replaceChildren();
+ for(const [key,label] of [['numbered','Вышли из обучения'],['scripted','Новые части со сценарным ID'],['other','Прочие новые части']]){
+  addRow('rows',label,all.map(a=>sum(a.map(d=>d[key]))),key==='numbered');
+ }
+ for(const [key,label] of [['field','Всего на карте'],['target','Желаемое число'],['queued','В обучении сейчас']])addRow('rows',label,snap.map(d=>d[key]));
+ el('notes').textContent=pair[0].bonus[side]?'Только для проверки обеим странам в обеих ветках один раз добавлено по '+fmt(pair[0].bonus[side])+' человек. В моде такой выдачи нет.':'Люди и склады из исходного сохранения. Сценарные события продолжают действовать.';
+ const counts=roles.map((r,k)=>sum(all[1].map(d=>d.lab[k]))),total=sum(counts);
+ el('count').textContent='Впервые замечено '+fmt(total);
+ el('cards').replaceChildren();el('bar').replaceChildren();
+ const portions=roles.map((r,k)=>total?counts[k]*100/total:0);
+ roles.forEach((role,k)=>{
+  const box=node('div',''),name=node('span',role);
+  name.prepend(node('span','','badge '+colors[k]));
+  box.append(name,node('strong',fmt(counts[k])),node('small','В поле '+current.roles[k]+' · В очереди '+current.lines[k]+' · Лимит '+current.cap[k]));
+  el('cards').append(box);
+  const piece=node('span','',colors[k]);piece.style.width=portions[k]+'%';el('bar').append(piece);
+ });
+ el('mix').textContent=total?'Доли в выпуске по трём ролям — '+portions.map(x=>fmt(Math.round(x*10)/10)+'%').join(' / ')+'. Целевая пропорция 50 / 30 / 20.':'На эту дату в поле ещё нет новых частей трёх ролей.';
+ el('bar').setAttribute('aria-label',el('mix').textContent);
+ el('variants').replaceChildren();
+ el('variant-area').hidden=!current.models?.length;
+ for(const m of current.models||[])addRow('variants',m.name,[m.field,m.queue]);
+ const sample=pair.map(r=>r.counters[side]);el('duration').textContent=sample[0].samples+' сут.';
+ addRow('summary','Цель ровно 3 000, дней',sample.map(v=>v.hits));
+ addRow('summary','Диапазон запроса',sample.map(v=>fmt(v.low)+'–'+fmt(v.high)));
+ addRow('summary','Дней с непустой очередью',sample.map(v=>v.samples-v.empty));
+ for(const [key,label] of [['peak','Максимум людей в очереди'],['mp_min','Минимум свободных людей'],['intake','Разрешено новых наборов']])addRow('summary',label,sample.map(v=>v[key]));
+}
+el('pair').onchange=select;el('side').onchange=draw;el('index').oninput=draw;
+el('back').onclick=()=>{el('index').stepDown();draw()};
+el('forward').onclick=()=>{el('index').stepUp();draw()};
+select();
+</script>
+</html>

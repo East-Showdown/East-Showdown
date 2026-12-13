@@ -1,5 +1,7 @@
 """Regression tests for the bounded, AI-only training roster and save reader."""
 from collections import Counter
+from itertools import permutations, product
+import math
 import json
 import re
 from pathlib import Path
@@ -8,7 +10,8 @@ import unittest
 from unittest.mock import patch
 
 from experiments.annual import AI, BASE_FILES, REPO, freeze
-from experiments.recruitment_stats import load, scalars
+from experiments.recruitment_stats import ROOT, definitions, scalars
+from experiments.training_models import BATCH, FLOOR, MODELS, files, identity, requirements
 from experiments.scenario_decisions import blocks
 from experiments.training_compare import arrived, compare
 from experiments.training_review import events, field, prepare, queue, trial_overlay
@@ -22,8 +25,9 @@ class RecruitmentTests(unittest.TestCase):
         cls.policy = script("ai_strategy/ES_ai_recruitment.txt")
         cls.roles = script("ai_templates/ES_ai_recruitment.txt")
         cls.week = block(cls.effects, "es_ai_recruit_week")
-        cls.roster = block(cls.effects, "es_ai_create_training_roster")
-        cls.units = load()[0]
+        cls.models = script("scripted_effects/ES_ai_training_models.txt")
+        cls.roster = [block(cls.models, "es_ai_issue_model_" + key) for key in MODELS]
+        cls.units = definitions(ROOT, "sub_units")
 
     def test_versions_capture_all_inputs(self):
         for directory in ("ai_strategy", "ai_templates", "dynamic_modifiers", "on_actions", "scripted_effects"):
@@ -54,6 +58,37 @@ class RecruitmentTests(unittest.TestCase):
             recorded = json.loads((folder.parent / "old.json").read_text(encoding="utf8"))
             self.assertEqual(set(recorded["files"]), existing)
             self.assertFalse((folder.parent / "old/common/on_actions/ES_ai_recruitment.txt").exists())
+
+    def test_support_shortage_does_not_block_all_upgrades(self):
+        from experiments.training_compare import family
+        for key, (gear, _) in requirements().items():
+            group, _, level, _ = identity(key)
+            self.assertEqual(family("es_train_" + key), "es_train_" + group)
+            if level == 2:
+                for scarce in ("sp_aa_chassis", "sp_tos_chassis", "sp_heavy_artillery_chassis", "arv_chassis"):
+                    self.assertNotIn(scarce, gear)
+        self.assertEqual(family("es_train_lines"), "es_train_lines")
+        self.assertEqual(family(None), "")
+
+    def test_saved_kit_reader_splits_queue_and_field(self):
+        from experiments.training_variants import sample
+        tid = b"{ id=21 type=52 }"
+        details = {tid: dict(owner="UKR", role="es_train_mobile_ukr", name="ES Mobile UKR", cap=6)}
+        raw = (b"\n\t\tunits={\n\t\t\tdivision={\n\t\t\t\tdivision_template_id={ id=50 type=52 }"
+               b"\n\t\t\t\tequipment={\n\t\t\t\t\tequipment={\n\t\t\t\t\t\tid={ id=2 type=70 }"
+               b"\n\t\t\t\t\t\tamount=9\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}"
+               b"\n\t\tdeployment={\n\t\t\tmilitary_deployment_conveyor={"
+               b"\n\t\t\t\tdivision_template_id={ id=21 type=52 }\n\t\t\t\tmilitary_deployment_line={"
+               b"\n\t\t\t\t\tid={ id=103 type=63 }\n\t\t\t\t\tmilitary_deployment={"
+               b"\n\t\t\t\t\t\tequipment={\n\t\t\t\t\t\t\tequipment={"
+               b"\n\t\t\t\t\t\t\t\tid={ id=1 type=70 }\n\t\t\t\t\t\t\t\tamount=7"
+               b"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}")
+        models = {b"1": ("local", "ifv_sov_chassis"), b"2": ("prior", "ifv_usa_chassis")}
+        args = ("UKR", models, {tid: "mobile_ukr"}, details)
+        used, gear, external = sample(raw, *args)
+        self.assertEqual((used[0]["queue"], gear["ifv_sov_chassis"], external), (1, 7, 9))
+        with self.assertRaisesRegex(ValueError, "US IFVs"):
+            sample(raw.replace(b"id=1 type=70", b"id=2 type=70"), *args)
 
     def test_control_cannot_silently_use_a_different_lab_overlay(self):
         with TemporaryDirectory() as root:
@@ -100,9 +135,9 @@ class RecruitmentTests(unittest.TestCase):
 
     def test_never_spawn_or_convert(self):
         for forbidden in ("add_manpower", "load_oob", "create_unit", "change_division_template",
-                          "add_units_to_division_template", "add_equipment_to_stockpile", "delete_unit"):
-            self.assertNotIn(forbidden, self.effects)
-        self.assertEqual(self.roles.count("can_upgrade_in_field = { always = no }"), 3)
+                          "add_units_to_division_template", "delete_unit"):
+            self.assertNotIn(forbidden, self.effects + self.models)
+        self.assertEqual(self.roles.count("can_upgrade_in_field = { always = no }"), len(MODELS))
         self.assertNotIn("replace_with", self.roles)
         self.assertNotIn("type = build_army", self.policy)
         self.assertIn("UPGRADE_PERCENTAGE_OF_FORCES = 0", script("defines/ES_defines.lua"))
@@ -111,8 +146,8 @@ class RecruitmentTests(unittest.TestCase):
         self.assertIn("MIN_MANPOWER_TO_BUILD_UNITS = 0.9", script("defines/aI_front.lua"))
 
     def test_fresh_template_matches_role_and_valid_grid(self):
-        self.assertEqual(self.roster.count("division_template = {"), 3)
-        for _, _, _, entry in blocks(self.roster):
+        self.assertEqual(self.models.count("division_template = {"), len(MODELS))
+        for entry in self.roster:
             body = block(entry, "division_template")
             name = re.search(r'name = "([^"]+)"', body)[1]
             role = re.search(r"role = (\w+)", body)[1]
@@ -138,36 +173,127 @@ class RecruitmentTests(unittest.TestCase):
                 self.assertGreaterEqual(sum(c == x for c, _ in cells["regiments"]), 2 + y)
             self.assertEqual(len(cells["regiments"]), 5)
 
-    def test_batch_is_funded_for_every_equipment_type(self):
-        total = Counter()
-        people = 0
-        for _, _, _, entry in blocks(self.roster):
-            body = block(entry, "division_template")
-            role = re.search(r"role = es_train_(\w+)", body)[1]
-            amount = int(re.search(r"add_to_variable = \{ es_ai_limit_" + role + r" = (\d+)", self.week)[1])
-            self.assertEqual(amount, {"line": 10, "mobile": 6, "heavy": 4}[role])
-            request = block(self.policy, "es_train_" + role + "_request")
-            self.assertIn(f"id = es_train_{role} value = {amount * 5}", request)
-            self.assertIn("has_country_flag = es_ai_owns_" + role, request)
-            self.assertIn(f"var = es_ai_limit_{role} max = {amount * 150}", self.week)
-            for group in ("regiments", "support", "regimental_support"):
-                for unit, _, _, _ in blocks(block(body, group)):
-                    stats, needs = self.units[unit]
-                    people += int(stats["manpower"]) * amount
-                    for equipment, required in needs.items():
-                        total[equipment] += required * amount
-        self.assertEqual(people, 13590)
-        checks = re.findall(r"es_free = num_equipment@(\w+) \}\s+es_ai_test_kit = yes\s+"
-                            r"if = \{ limit = \{ check_variable = \{ es_free < (\d+)", self.week)
-        self.assertEqual(len(total), 18)
-        self.assertEqual(set(total), {k for k, _ in checks})
-        for item, minimum in checks:
-            self.assertGreaterEqual(int(minimum), total[item])
-            self.assertIn("num_target_equipment_in_armies@" + item + " }", self.week)
-            self.assertIn("num_equipment_in_armies@" + item + " }", self.week)
+    def test_role_budget_covers_every_mix(self):
+        costs = requirements()
+        raw = block(self.models, "es_ai_budget_models")
+        options = "\n".join(block(self.models, "es_ai_pick_" + k) for k in BATCH)
+        per_model = {}
+        for key, (need, people) in costs.items():
+            family, tags, tier, name = identity(key)
+            size = BATCH[family]
+            issue = block(self.models, "es_ai_issue_model_" + key)
+            self.assertIn(f"es_ai_limit_{key} = {size} }}", issue)
+            self.assertIn(f"var = es_ai_limit_{key} max = {size * 150}", issue)
+            self.assertIn(f"es_ai_limit_{key}", options)
+            self.assertIn(f"es_allocated < {size * 150}", options)
+            req = block(self.policy, "es_train_" + key + "_request")
+            self.assertIn(f"id = es_train_{key} value = {size * 5}", req)
+            self.assertIn("has_country_flag = es_ai_owns_" + key, req)
+            self.assertIn("is_ai = yes", req)
+            if tier == 3:
+                self.assertIn(f"original_tag = {tags}", req)
+            # Locate the exact if/else_if by the unique name of the candidate.
+            branches = [branch for _, _, _, group in blocks(options) for _, _, _, branch in blocks(group)
+                        if f'has_template = "{name}"' in branch]
+            self.assertEqual(len(branches), 1)
+            branch = branches[0]
+            if tier == 3:
+                self.assertIn("has_tech = tech_fpv", branch)
+                self.assertIn("tag = " + tags, branch)
+            checks = {key: int(n)+1 for key, n in re.findall(r"check_variable = \{ es_budget_(\w+) > (\d+)", branch)}
+            debits = {key: int(n) for key, n in re.findall(r"subtract_from_temp_variable = \{ es_budget_(\w+) = (\d+)", branch)}
+            self.assertEqual(checks, debits)
+            for item, amount in need.items():
+                self.assertIn("num_target_equipment_in_armies@" + item + " }", raw)
+                self.assertIn("num_equipment_in_armies@" + item + " }", raw)
+                self.assertIn("num_equipment@" + item + " }", raw)
+                if item in checks:
+                    self.assertEqual(checks[item], math.ceil(amount * size * 1.25))
+                else:
+                    self.assertIn(item, FLOOR)
+            per_model[key] = (people * size, Counter({k: v * size for k, v in need.items()}), Counter(checks))
+        for tag in ("rus", "ukr"):
+            for choices in product(*[(key, key + "_ii", key + "_" + tag) for key in BATCH]):
+                people, needs, debits = zip(*(per_model[k] for k in choices))
+                self.assertLessEqual(sum(people), 17000)
+                if choices == tuple(BATCH):
+                    self.assertEqual(sum(people), 13590)
+                expense = sum(needs, Counter())
+                reserved = sum(debits, Counter())
+                self.assertNotIn("ifv_usa_chassis", expense)
+                for item, amount in expense.items():
+                    self.assertGreaterEqual(max(FLOOR.get(item, 0), reserved[item]), amount * 1.25)
         for gate in ("es_ai_recruit_watch", "es_ai_next_intake", "es_ai_intake_pending", "es_types > 1",
-                     "es_ai_local_brake", "amount_manpower_in_deployment_queue", "has_manpower > 95000"):
+                     "es_ai_local_brake", "amount_manpower_in_deployment_queue", "has_manpower > 95000",
+                     "es_ai_budget_models = yes", "es_ai_pick_models = yes", "es_ai_issue_models = yes"):
             self.assertIn(gate, self.week)
+
+    def test_reproducible_templates(self):
+        for name, contents in files().items():
+            self.assertEqual(script(name), contents)
+            self.assertIn("common/" + name, AI)
+            self.assertNotIn("ifv_usa", contents)
+        self.assertEqual(len(MODELS), 12)
+        self.assertIn("common/ideas/ES_ai_recruitment.txt", AI)
+
+    def test_shortage_retries_are_isolated(self):
+        pick = block(self.models, "es_ai_pick_models")
+        reset = block(self.models, "es_ai_retry_budget")
+        keep = block(self.models, "es_ai_keep_more_families")
+        self.assertIn("es_types > es_previous_count", keep)
+        self.assertIn("es_types = es_previous_count", keep)
+        for role in BATCH:
+            self.assertIn(f"es_previous_{role} = es_pick_{role}", reset)
+            self.assertIn(f"es_pick_{role} = es_previous_{role}", keep)
+        budgets = set(re.findall(r"es_budget_(\w+) = es_free", self.models))
+        self.assertGreater(len(budgets), 0)
+        for item in budgets:
+            self.assertIn(f"es_saved_{item} = es_budget_{item}", pick)
+            self.assertIn(f"es_budget_{item} = es_saved_{item}", reset)
+        orders = re.findall(r"es_ai_pick_(line|mobile|heavy) = yes", pick)
+        self.assertEqual([tuple(orders[i:i+3]) for i in range(0, len(orders), 3)], list(permutations(BATCH)))
+        self.assertEqual(pick.count("es_types < 3"), 5)
+        self.assertEqual(pick.count("es_ai_retry_budget = yes"), 5)
+        self.assertEqual(pick.count("es_ai_keep_more_families = yes"), 5)
+        for code in (pick, reset, keep, *(block(self.models, "es_ai_pick_" + k) for k in BATCH)):
+            for action in ("es_ai_issue_model_", "set_country_flag", "add_to_variable", "set_division_template_cap"):
+                self.assertNotIn(action, code)
+
+    def test_ukraine_shared_stock_example(self):
+        # The first order used to take 200 out of 244 for Line, shutting out Mobile.
+        costs = requirements()
+
+        def choose(order, budget):
+            chosen = {}
+            for role in order:
+                chosen[role] = 0
+                for key in (role + "_ukr", role + "_ii", role):
+                    supplies = costs[key][0]
+                    use = math.ceil(supplies["ifv_sov_chassis"] * BATCH[role] * 1.25)
+                    if supplies["sp_aa_chassis"] or use > budget:
+                        continue
+                    budget -= use
+                    chosen[role] = identity(key)[2]
+                    break
+            return tuple(chosen[k] for k in BATCH)
+        trials = [choose(order, 244) for order in permutations(BATCH)]
+        self.assertEqual(trials[0], (3, 0, 1))
+        self.assertEqual(max(trials, key=lambda picks: sum(bool(t) for t in picks)), (2, 2, 1))
+        self.assertTrue(all(choose(order, 149)[1] == 0 for order in permutations(BATCH)))
+
+    def test_ai_economy_is_bounded(self):
+        economy = block(self.effects, "es_ai_training_economy")
+        for item in ("is_ai = yes", "es_ai_at_war = yes", "has_capitulated = no",
+                     "NOT = { has_country_flag = es_ai_support_drawn }", "set_country_flag = es_ai_support_drawn",
+                     "support_equipment < 9000", "min = 0 max = 4500", "remove_ideas = es_ai_training_industry"):
+            self.assertIn(item, economy)
+        self.assertEqual(re.findall(r"add_equipment_to_stockpile = \{ type = (\w+)", economy),
+                         ["support_equipment_1"] * 2)
+        self.assertNotIn("add_equipment_to_stockpile", self.models + self.week)
+        bonus = script("ideas/ES_ai_recruitment.txt")
+        self.assertNotIn("ifv_usa", bonus)
+        self.assertIn("support_equipment = { build_cost_ic = -0.20", bonus)
+        self.assertNotIn("industrial_capacity_factory", bonus)
 
     def test_exclude_legacy_request_weights_and_preserve_other_tags(self):
         defaults = script("ai_strategy/default.txt")

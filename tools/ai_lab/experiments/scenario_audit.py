@@ -20,7 +20,7 @@ RELEVANT = re.compile(
     r"ES_assault_recruitment|zz_ES_recruitment|es_train_(?:line|mobile|heavy)|"
     r"ai_strategy/(?:RUS|WGN|UKR)\.txt|BZ_raid_decisions|WGN_conquest_missions_decisions|zz_es_test",
     re.IGNORECASE)
-TRACE = re.compile(r"ES-(?:PLAN|WGN|BZ|RESERVE|IND|AI |COST|LESSON|TRAIN|GROW|OBS|TEST|FORM)|bz_initiate_breakthrough|"
+TRACE = re.compile(r"ES-(?:PLAN|WGN|BZ|RESERVE|IND|AI |COST|LESSON|TRAIN|GROW|CHOICE|KIT|OBS|TEST|FORM)|bz_initiate_breakthrough|"
                    r"rus\.91\.a executed|WGN_kproject|Decision RUS_SMO_zeki_zakon|Decision UKR_(?:Form_49|disband_49|Form_11[678]|Form_47_mekhanizovana)\b|"
                    r"Focus RUS_(?:Reorganize_BARS|Start_covert_mobilization|forced_measures|amendments_to_the_Law_on_Mobilization|begin_partial_mobilization|general_mobilization|mobilize_MVD)|"
                    r"Decision (?:RUS_gp_SMO|RUS_(?:leftt?|right)bank_Dnieper|"

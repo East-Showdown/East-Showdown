@@ -73,7 +73,46 @@ es_ai_test_kit = {
 	subtract_from_temp_variable = { es_free = es_missing }
 }
 
-# Never shrink a cap under deployed units or edit the template layout.
+# A low-stock AI gets at most one limited support-equipment top-up per
+# campaign. The production discount runs only during this war under AI control.
+es_ai_training_economy = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_capitulated = no
+			es_ai_at_war = yes
+		}
+		if = {
+			limit = { NOT = { has_idea = es_ai_training_industry } }
+			add_ideas = es_ai_training_industry
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = es_ai_support_drawn }
+				has_equipment = { support_equipment < 9000 }
+			}
+			set_temp_variable = { es_draw = 12000 }
+			subtract_from_temp_variable = { es_draw = num_equipment@support_equipment }
+			clamp_temp_variable = { var = es_draw min = 0 max = 4500 }
+			if = {
+				limit = { tag = RUS }
+				add_equipment_to_stockpile = { type = support_equipment_1 amount = es_draw producer = RUS }
+			}
+			else = {
+				add_equipment_to_stockpile = { type = support_equipment_1 amount = es_draw producer = UKR }
+			}
+			set_country_flag = es_ai_support_drawn
+			log = "ES-KIT [This.GetTag] support=[?es_draw]"
+		}
+	}
+	else_if = {
+		limit = { has_idea = es_ai_training_industry }
+		remove_ideas = es_ai_training_industry
+	}
+}
+
+# Read stock once, allow only one variant per family and reserve materials
+# before looking at the next family. A shortfall never edits existing units.
 es_ai_recruit_week = {
 	if = {
 		limit = {
@@ -85,118 +124,16 @@ es_ai_recruit_week = {
 			check_variable = { es_ai_phase > 1 }
 			check_variable = { es_ai_phase < 5 }
 			has_manpower > 95000
-			# Keep headroom for one complete intake. Other scripts may still form units.
 			num_divisions < 2981
 		}
-		set_temp_variable = { es_ok_core = 1 }
-		set_temp_variable = { es_ok_line = 1 }
-		set_temp_variable = { es_ok_mobile = 1 }
-		set_temp_variable = { es_ok_heavy = 1 }
-		set_temp_variable = { es_ok_vehicle = 1 }
-		# A full intake costs 13,590 people. Leave the field replacement
-		# allowance intact even when the field army has grown substantially.
+		# All 10/6/4 combinations fit below 17k, including the older roles.
 		set_temp_variable = { es_mp_floor = { value = deployed_army_manpower_k multiply = 0.10 } }
-		add_to_temp_variable = { es_mp_floor = 15 }
+		add_to_temp_variable = { es_mp_floor = 17 }
 		set_temp_variable = { es_people = manpower_k }
+		set_temp_variable = { es_ok_core = 1 }
 		if = { limit = { check_variable = { es_people < es_mp_floor } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@infantry_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@infantry_equipment }
-		set_temp_variable = { es_free = num_equipment@infantry_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 20000 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@support_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@support_equipment }
-		set_temp_variable = { es_free = num_equipment@support_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 4000 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@uniform_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@uniform_equipment }
-		set_temp_variable = { es_free = num_equipment@uniform_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 18000 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@body_armor_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@body_armor_equipment }
-		set_temp_variable = { es_free = num_equipment@body_armor_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 12000 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@grenade_launcher_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@grenade_launcher_equipment }
-		set_temp_variable = { es_free = num_equipment@grenade_launcher_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 2000 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@aa_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@aa_equipment }
-		set_temp_variable = { es_free = num_equipment@aa_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 1000 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@imv_light_chassis }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@imv_light_chassis }
-		set_temp_variable = { es_free = num_equipment@imv_light_chassis }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 750 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@artillery_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@artillery_equipment }
-		set_temp_variable = { es_free = num_equipment@artillery_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 300 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@engineering_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@engineering_equipment }
-		set_temp_variable = { es_free = num_equipment@engineering_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 125 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@amv_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@amv_equipment }
-		set_temp_variable = { es_free = num_equipment@amv_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 375 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@communication_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@communication_equipment }
-		set_temp_variable = { es_free = num_equipment@communication_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 125 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@mortar_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@mortar_equipment }
-		set_temp_variable = { es_free = num_equipment@mortar_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 250 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@atgm_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@atgm_equipment }
-		set_temp_variable = { es_free = num_equipment@atgm_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 250 } } set_temp_variable = { es_ok_core = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@imv_chassis }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@imv_chassis }
-		set_temp_variable = { es_free = num_equipment@imv_chassis }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 375 } } set_temp_variable = { es_ok_line = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@apc_chassis }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@apc_chassis }
-		set_temp_variable = { es_free = num_equipment@apc_chassis }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 375 } } set_temp_variable = { es_ok_vehicle = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@arv_equipment }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@arv_equipment }
-		set_temp_variable = { es_free = num_equipment@arv_equipment }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 65 } } set_temp_variable = { es_ok_vehicle = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@ifv_sov_chassis }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@ifv_sov_chassis }
-		set_temp_variable = { es_free = num_equipment@ifv_sov_chassis }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 150 } } set_temp_variable = { es_ok_mobile = 0 } }
-		set_temp_variable = { es_missing = num_target_equipment_in_armies@tank_sov_chassis }
-		subtract_from_temp_variable = { es_missing = num_equipment_in_armies@tank_sov_chassis }
-		set_temp_variable = { es_free = num_equipment@tank_sov_chassis }
-		es_ai_test_kit = yes
-		if = { limit = { check_variable = { es_free < 100 } } set_temp_variable = { es_ok_heavy = 0 } }
-		if = {
-			limit = { check_variable = { es_ok_vehicle = 0 } }
-			set_temp_variable = { es_ok_mobile = 0 }
-			set_temp_variable = { es_ok_heavy = 0 }
-		}
-		set_temp_variable = { es_types = es_ok_line }
-		add_to_temp_variable = { es_types = es_ok_mobile }
-		add_to_temp_variable = { es_types = es_ok_heavy }
+		es_ai_budget_models = yes
+		es_ai_pick_models = yes
 		if = {
 			limit = { check_variable = { es_ok_core = 1 } check_variable = { es_types > 1 } }
 			if = {
@@ -210,180 +147,19 @@ es_ai_recruit_week = {
 						AND = { has_manpower > 250000 amount_manpower_in_deployment_queue < 40000 }
 					}
 				}
-				if = { limit = { check_variable = { es_ok_line = 1 } } set_country_flag = es_ai_issue_line }
-				if = { limit = { check_variable = { es_ok_mobile = 1 } } set_country_flag = es_ai_issue_mobile }
-				if = { limit = { check_variable = { es_ok_heavy = 1 } } set_country_flag = es_ai_issue_heavy }
-				es_ai_create_training_roster = yes
+				es_ai_issue_models = yes
 				set_variable = { es_ai_queue_floor = amount_manpower_in_deployment_queue }
 				set_country_flag = es_ai_intake_pending
-				if = {
-					limit = {
-						has_country_flag = es_ai_issue_line
-						has_country_flag = es_ai_owns_line
-						check_variable = { es_ok_line = 1 }
-					}
-					if = {
-						limit = { NOT = { has_variable = es_ai_limit_line } }
-						set_variable = { es_ai_limit_line = 0 }
-					}
-					add_to_variable = { es_ai_limit_line = 10 }
-					clamp_variable = { var = es_ai_limit_line max = 1500 }
-					meta_effect = {
-						text = {
-							set_division_template_cap = { division_template = "ES Line" division_cap = [CAP] }
-						}
-						CAP = "[?es_ai_limit_line]"
-					}
-				}
-				if = {
-					limit = {
-						has_country_flag = es_ai_issue_mobile
-						has_country_flag = es_ai_owns_mobile
-						check_variable = { es_ok_mobile = 1 }
-					}
-					if = {
-						limit = { NOT = { has_variable = es_ai_limit_mobile } }
-						set_variable = { es_ai_limit_mobile = 0 }
-					}
-					add_to_variable = { es_ai_limit_mobile = 6 }
-					clamp_variable = { var = es_ai_limit_mobile max = 900 }
-					meta_effect = {
-						text = {
-							set_division_template_cap = { division_template = "ES Mobile" division_cap = [CAP] }
-						}
-						CAP = "[?es_ai_limit_mobile]"
-					}
-				}
-				if = {
-					limit = {
-						has_country_flag = es_ai_issue_heavy
-						has_country_flag = es_ai_owns_heavy
-						check_variable = { es_ok_heavy = 1 }
-					}
-					if = {
-						limit = { NOT = { has_variable = es_ai_limit_heavy } }
-						set_variable = { es_ai_limit_heavy = 0 }
-					}
-					add_to_variable = { es_ai_limit_heavy = 4 }
-					clamp_variable = { var = es_ai_limit_heavy max = 600 }
-					meta_effect = {
-						text = {
-							set_division_template_cap = { division_template = "ES Heavy" division_cap = [CAP] }
-						}
-						CAP = "[?es_ai_limit_heavy]"
-					}
-				}
 				if = {
 					limit = { has_manpower > 150000 }
 					set_country_flag = { flag = es_ai_next_intake value = 1 days = 28 }
 				}
 				else = { set_country_flag = { flag = es_ai_next_intake value = 1 days = 42 } }
-				log = "ES-GROW [This.GetTag] released line=[?es_ok_line] mobile=[?es_ok_mobile] heavy=[?es_ok_heavy] mp=[?manpower_k]"
+				log = "ES-GROW [This.GetTag] released line=[?es_pick_line] mobile=[?es_pick_mobile] heavy=[?es_pick_heavy] mp=[?manpower_k]"
 			}
 			set_country_flag = { flag = es_ai_recruit_watch value = 1 days = 9 }
 		}
 		else = { clr_country_flag = es_ai_recruit_watch }
 	}
 	else = { clr_country_flag = es_ai_recruit_watch }
-}
-
-# Each role is created once. A same-named user template is never claimed.
-es_ai_create_training_roster = {
-	if = {
-		limit = { has_country_flag = es_ai_issue_line NOT = { has_template = "ES Line" } }
-		division_template = {
-			name = "ES Line"
-			role = es_train_line
-			priority = 1
-			is_locked = no
-			force_allow_recruiting = yes
-			obsolete = no
-			regiments = {
-				infantry = { x = 0 y = 0 }
-				infantry = { x = 0 y = 1 }
-				infantry = { x = 0 y = 2 }
-				towed_art = { x = 1 y = 0 }
-				towed_art = { x = 1 y = 1 }
-			}
-			support = {
-				engineer = { x = 0 y = 0 }
-				field_hospital = { x = 0 y = 1 }
-				logistics_company = { x = 0 y = 2 }
-				signal_company = { x = 0 y = 3 }
-				artillery = { x = 0 y = 4 }
-			}
-			regimental_support = {
-				mortar = { x = 0 y = 0 }
-				atgm = { x = 0 y = 1 }
-				sniper = { x = 1 y = 0 }
-			}
-		}
-		set_country_flag = es_ai_owns_line
-	}
-
-	if = {
-		limit = { has_country_flag = es_ai_issue_mobile NOT = { has_template = "ES Mobile" } }
-		division_template = {
-			name = "ES Mobile"
-			role = es_train_mobile
-			priority = 1
-			is_locked = no
-			force_allow_recruiting = yes
-			obsolete = no
-			regiments = {
-				apc = { x = 0 y = 0 }
-				apc = { x = 0 y = 1 }
-				apc = { x = 0 y = 2 }
-				ifv_sov = { x = 1 y = 0 }
-				ifv_sov = { x = 1 y = 1 }
-			}
-			support = {
-				engineer = { x = 0 y = 0 }
-				field_hospital = { x = 0 y = 1 }
-				logistics_company = { x = 0 y = 2 }
-				signal_company = { x = 0 y = 3 }
-				artillery = { x = 0 y = 4 }
-				maintenance_company = { x = 1 y = 0 }
-			}
-			regimental_support = {
-				mortar = { x = 0 y = 0 }
-				atgm = { x = 0 y = 1 }
-				sniper = { x = 1 y = 0 }
-			}
-		}
-		set_country_flag = es_ai_owns_mobile
-	}
-
-	if = {
-		limit = { has_country_flag = es_ai_issue_heavy NOT = { has_template = "ES Heavy" } }
-		division_template = {
-			name = "ES Heavy"
-			role = es_train_heavy
-			priority = 1
-			is_locked = no
-			force_allow_recruiting = yes
-			obsolete = no
-			regiments = {
-				apc = { x = 0 y = 0 }
-				apc = { x = 0 y = 1 }
-				apc = { x = 0 y = 2 }
-				tank_sov = { x = 1 y = 0 }
-				tank_sov = { x = 1 y = 1 }
-			}
-			support = {
-				engineer = { x = 0 y = 0 }
-				field_hospital = { x = 0 y = 1 }
-				logistics_company = { x = 0 y = 2 }
-				signal_company = { x = 0 y = 3 }
-				artillery = { x = 0 y = 4 }
-				maintenance_company = { x = 1 y = 0 }
-			}
-			regimental_support = {
-				mortar = { x = 0 y = 0 }
-				atgm = { x = 0 y = 1 }
-				sniper = { x = 1 y = 0 }
-			}
-		}
-		set_country_flag = es_ai_owns_heavy
-	}
 }

@@ -1,6 +1,6 @@
 # Сухопутный ИИ HOI4
 
-[Как ИИ набирает дивизии](recruitment.md) · [Сравнить старую и новую очередь](recruitment.html)
+[Выбор шаблонов по запасам и бонусы производству](recruitment-variants.md) · [Предыдущая версия набора](recruitment.md) · [Исходное сравнение](recruitment.html)
 
 [Маркеры World Ablaze и приказы охраны](marker-trials.md) · [Сравнить размещение по дням](marker-trials.html)
 

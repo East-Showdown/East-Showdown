@@ -21,6 +21,12 @@ from replay import payload
 ROLES = ("es_train_line", "es_train_mobile", "es_train_heavy")
 
 
+def family(role):
+    if not role:
+        return ""
+    return next((r for r in ROLES if role == r or role.startswith(r + "_")), role)
+
+
 def snapshot(raw, clock, queued_names):
     templates = catalog(raw)
     frame = {"date": date(*stamp(clock)[:3]).isoformat()}
@@ -30,13 +36,19 @@ def snapshot(raw, clock, queued_names):
         soldiers = field(c, queued_names[tag])
         queued = queue(c, queued_names[tag])
         ai = section(c, b"ai", 2)
+        deployed = Counter(u["tid"] for u in soldiers.values())
+        pending = Counter(tid for tid, _, _ in queued)
+        models = [dict(name=t["name"], role=family(t["role"]), field=deployed[tid], queue=pending[tid], cap=t["cap"])
+                  for tid, t in templates.items() if t["owner"] == tag and family(t["role"]) in ROLES]
+        models.sort(key=lambda item: (ROLES.index(item["role"]), item["name"]))
+
+        def group_totals(key):
+            return [sum(item[key] for item in models if item["role"] == role) for role in ROLES]
+
         frame[tag] = dict(
             field=len(soldiers), target=int(numeric(ai, b"num_wanted_divisions")),
-            roles=[sum(templates.get(v["tid"], {}).get("role") == r for v in soldiers.values()) for r in ROLES],
-            queued=len(queued),
-            lines=[sum(templates.get(tid, {}).get("role") == r for tid, _, _ in queued) for r in ROLES],
-            cap=[sum(t["cap"] for t in templates.values() if t["owner"] == tag and t["role"] == r) for r in ROLES],
-            units=soldiers)
+            roles=group_totals("field"), queued=len(queued), lines=group_totals("queue"),
+            cap=group_totals("cap"), models=models, units=soldiers)
     frame["others"] = {r["tag"]: r["lines"] for r in other_tags(raw, clock)}
     return frame, templates, template_layouts(raw)
 
@@ -44,7 +56,7 @@ def snapshot(raw, clock, queued_names):
 def arrived(current, known, previous, templates, changed):
     new = current.keys() - known
     retained = current.keys() & previous.keys()
-    types = Counter(templates.get(current[k]["tid"], {}).get("role", "") for k in new)
+    types = Counter(family(templates.get(current[k]["tid"], {}).get("role", "")) for k in new)
     numbered = sum(not current[k]["scripted"] and current[k]["numbered"] for k in new)
     scripted = sum(current[k]["scripted"] for k in new)
     return dict(lab=[types[role] for role in ROLES], scripted=scripted, numbered=numbered,

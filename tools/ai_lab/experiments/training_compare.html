@@ -51,6 +51,10 @@ footer{display:grid;gap:8px}
 <div class="cards" id="cards"></div>
 <div class="strip" id="bar" role="img"></div>
 <p id="mix" style="margin-top:10px"></p>
+<div id="variant-area" hidden>
+<div class="labels"><span>Вариант после изменения</span><span>На карте</span><span>В очереди</span></div>
+<div id="variants" aria-live="polite"></div>
+</div>
 </section>
 <section>
 <div class="row"><h2>За весь период</h2><small id="duration"></small></div>
@@ -110,6 +114,9 @@ function draw(){
  });
  el('mix').textContent=total?'Доли в выпуске по трём ролям — '+portions.map(x=>fmt(Math.round(x*10)/10)+'%').join(' / ')+'. Целевая пропорция 50 / 30 / 20.':'На эту дату в поле ещё нет новых частей трёх ролей.';
  el('bar').setAttribute('aria-label',el('mix').textContent);
+ el('variants').replaceChildren();
+ el('variant-area').hidden=!current.models?.length;
+ for(const m of current.models||[])addRow('variants',m.name,[m.field,m.queue]);
  const sample=pair.map(r=>r.counters[side]);el('duration').textContent=sample[0].samples+' сут.';
  addRow('summary','Цель ровно 3 000, дней',sample.map(v=>v.hits));
  addRow('summary','Диапазон запроса',sample.map(v=>fmt(v.low)+'–'+fmt(v.high)));
