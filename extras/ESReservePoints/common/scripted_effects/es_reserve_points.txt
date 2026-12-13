@@ -1,0 +1,49 @@
+# Only existing inland supply nodes in states already requested by the base mod.
+# The integer field is a real fort signal. Never leave these points on a live front.
+es_reserve_point_update = {
+	if = {
+		limit = { es_reserve_point_allowed = no }
+		es_reserve_point_remove = yes
+	}
+	else_if = {
+		limit = {
+			NOT = { has_country_flag = es_reserve_point_used }
+			NOT = { has_country_flag = es_reserve_point_active }
+		}
+		set_country_flag = es_reserve_point_used
+		set_country_flag = es_reserve_point_active
+		if = {
+			limit = { tag = RUS }
+			290 = { add_building_construction = { type = es_reserve_point level = 1 province = 4361 instant_build = yes } }
+		}
+		else_if = {
+			limit = { tag = UKR }
+			256 = { add_building_construction = { type = es_reserve_point level = 1 province = 4059 instant_build = yes } }
+			159 = { add_building_construction = { type = es_reserve_point level = 1 province = 635 instant_build = yes } }
+			105 = { add_building_construction = { type = es_reserve_point level = 1 province = 11272 instant_build = yes } }
+			118 = { add_building_construction = { type = es_reserve_point level = 1 province = 8970 instant_build = yes } }
+			59 = { add_building_construction = { type = es_reserve_point level = 1 province = 18262 instant_build = yes } }
+		}
+		log = "ES-POINT [This.GetTag] active"
+	}
+}
+
+es_reserve_point_remove = {
+	if = {
+		limit = { has_country_flag = es_reserve_point_active }
+		if = {
+			limit = { tag = RUS }
+			290 = { set_building_level = { type = es_reserve_point level = 0 province = 4361 } }
+		}
+		else_if = {
+			limit = { tag = UKR }
+			256 = { set_building_level = { type = es_reserve_point level = 0 province = 4059 } }
+			159 = { set_building_level = { type = es_reserve_point level = 0 province = 635 } }
+			105 = { set_building_level = { type = es_reserve_point level = 0 province = 11272 } }
+			118 = { set_building_level = { type = es_reserve_point level = 0 province = 8970 } }
+			59 = { set_building_level = { type = es_reserve_point level = 0 province = 18262 } }
+		}
+		clr_country_flag = es_reserve_point_active
+		log = "ES-POINT [This.GetTag] cleared"
+	}
+}

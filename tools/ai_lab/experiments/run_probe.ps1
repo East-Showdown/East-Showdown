@@ -98,6 +98,12 @@ function Copy-MatchingAutosave {
         $inFile = [IO.File]::Open($Save.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, $sharing)
     }
     catch [IO.IOException] { return $null }
+    catch [System.UnauthorizedAccessException] {
+        # Windows can report access denied while the game deletes the oldest slot.
+        # Only defer rotated copies. Access failures on the current save remain fatal.
+        if ($Save.Name -match '^autosave_[0-9]+\.hoi4$') { return $null }
+        throw
+    }
     try {
         $bytes = [byte[]]::new(4096)
         $count = $inFile.Read($bytes, 0, $bytes.Length)
