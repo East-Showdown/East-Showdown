@@ -31370,7 +31370,7 @@ UKR_mobilization_policy_category = {
 		remove_effect = {
 			custom_effect_tooltip = UKR_recruit_latin_american_volunteers_tt
 			hidden_effect = {
-				add_to_variable = { UKR_mobilization_policy_weekly_manpower = 250 }
+				add_to_variable = { UKR_mobilization_policy_weekly_manpower = 500 }
 				add_to_variable = { UKR_mobilization_policy_consumer_goods_factor = 0.025 }
 				if = {
 					limit = { NOT = { has_dynamic_modifier = UKR_mobilization_policy } }
@@ -31390,13 +31390,13 @@ UKR_mobilization_policy_category = {
 		cost = 50
 		visible = {
 			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			has_country_flag = UKR_recruit_latin_american_volunteers_completed
 			NOT = { has_country_flag = UKR_expand_latin_american_recruitment_completed }
 		}
-		available = { has_country_flag = UKR_recruit_latin_american_volunteers_completed }
 		remove_effect = {
 			custom_effect_tooltip = UKR_expand_latin_american_recruitment_tt
 			hidden_effect = {
-				add_to_variable = { UKR_mobilization_policy_weekly_manpower = 300 }
+				add_to_variable = { UKR_mobilization_policy_weekly_manpower = 500 }
 				add_to_variable = { UKR_mobilization_policy_consumer_goods_factor = 0.025 }
 				if = {
 					limit = { NOT = { has_dynamic_modifier = UKR_mobilization_policy } }
@@ -31421,7 +31421,7 @@ UKR_mobilization_policy_category = {
 		remove_effect = {
 			custom_effect_tooltip = UKR_contract_18_24_tt
 			hidden_effect = {
-				add_to_variable = { UKR_mobilization_policy_weekly_manpower = 100 }
+				add_to_variable = { UKR_mobilization_policy_weekly_manpower = 250 }
 				add_to_variable = { UKR_mobilization_policy_consumer_goods_factor = 0.025 }
 				if = {
 					limit = { NOT = { has_dynamic_modifier = UKR_mobilization_policy } }
@@ -31432,5 +31432,380 @@ UKR_mobilization_policy_category = {
 			}
 		}
 		ai_will_do = { base = 100000 }
+	}
+
+	# --- Anti-SZCh: humane & organizational measures ---
+	UKR_szch_army_plus_transfers = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 30
+		cost = 0
+		custom_cost_trigger = {
+			NOT = { has_political_power < 50 }
+			NOT = { command_power < 25 }
+		}
+		custom_cost_text = UKR_mob_cost_pp_50_cp_25
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			NOT = { has_country_flag = UKR_szch_army_plus_transfers_completed }
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -50
+				add_command_power = -25
+			}
+		}
+		remove_effect = {
+			custom_effect_tooltip = UKR_szch_army_plus_transfers_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.05 }
+				add_to_variable = { UKR_szch_org_reduction = 0.08 }
+				add_to_variable = { UKR_mobilization_policy_command_power_gain_mult = -0.05 }
+				add_to_variable = { UKR_mobilization_policy_consumer_goods_factor = 0.01 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_army_plus_transfers_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+		}
+	}
+
+	UKR_szch_decriminalize_first = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 30
+		cost = 50
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			NOT = { has_country_flag = UKR_szch_decriminalize_first_completed }
+			NOT = { has_country_flag = UKR_szch_harsher_criminal_penalties_completed }
+		}
+		available = {
+			NOT = { has_decision = UKR_szch_harsher_criminal_penalties }
+		}
+		remove_effect = {
+			add_manpower = 4000
+			custom_effect_tooltip = UKR_szch_decriminalize_first_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.08 }
+				add_to_variable = { UKR_szch_org_reduction = 0.16 }
+				add_to_variable = { UKR_mobilization_policy_army_morale_factor = -0.03 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_decriminalize_first_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 20
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+		}
+	}
+
+	UKR_szch_reform_training_centers = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 45
+		cost = 75
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			NOT = { has_country_flag = UKR_szch_reform_training_centers_completed }
+		}
+		remove_effect = {
+			custom_effect_tooltip = UKR_szch_reform_training_centers_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.06 }
+				add_to_variable = { UKR_szch_org_reduction = 0.10 }
+				add_to_variable = { UKR_mobilization_policy_training_time_army_factor = 0.10 }
+				add_to_variable = { UKR_mobilization_policy_consumer_goods_factor = 0.02 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_reform_training_centers_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+		}
+	}
+
+	UKR_szch_rotations_and_rehab = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 60
+		cost = 75
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			NOT = { has_country_flag = UKR_szch_rotations_and_rehab_completed }
+		}
+		remove_effect = {
+			add_war_support = 0.03
+			custom_effect_tooltip = UKR_szch_rotations_and_rehab_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.09 }
+				add_to_variable = { UKR_szch_org_reduction = 0.14 }
+				add_to_variable = { UKR_mobilization_policy_consumer_goods_factor = 0.035 }
+				add_to_variable = { UKR_mobilization_policy_mobilization_speed = -0.05 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_rotations_and_rehab_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+		}
+	}
+
+	# --- Anti-SZCh: coercive & punitive measures ---
+	UKR_szch_military_police = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 45
+		cost = 0
+		custom_cost_trigger = {
+			NOT = { has_political_power < 75 }
+			NOT = { command_power < 25 }
+		}
+		custom_cost_text = UKR_mob_cost_pp_75_cp_25
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			NOT = { has_country_flag = UKR_szch_military_police_completed }
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -75
+				add_command_power = -25
+			}
+		}
+		remove_effect = {
+			add_stability = -0.03
+			custom_effect_tooltip = UKR_szch_military_police_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.07 }
+				add_to_variable = { UKR_szch_org_reduction = 0.01 }
+				add_to_variable = { UKR_mobilization_policy_consumer_goods_factor = 0.02 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_military_police_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+		}
+	}
+
+	UKR_szch_harsher_criminal_penalties = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 30
+		cost = 50
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			NOT = { has_country_flag = UKR_szch_harsher_criminal_penalties_completed }
+			NOT = { has_country_flag = UKR_szch_decriminalize_first_completed }
+		}
+		available = {
+			NOT = { has_decision = UKR_szch_decriminalize_first }
+		}
+		remove_effect = {
+			add_war_support = -0.05
+			add_stability = -0.03
+			custom_effect_tooltip = UKR_szch_harsher_criminal_penalties_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.08 }
+				add_to_variable = { UKR_szch_org_reduction = 0.02 }
+				add_to_variable = { UKR_mobilization_policy_army_morale_factor = -0.04 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_harsher_criminal_penalties_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+			modifier = {
+				add = 15
+				OR = {
+					check_variable = { var = casualties_k value = 300 compare = greater_than_or_equals }
+					check_variable = { var = UKR_szch_effective_casualties_k value = 300 compare = greater_than_or_equals }
+				}
+			}
+		}
+	}
+
+	UKR_szch_financial_civil_sanctions = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 30
+		cost = 50
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			OR = {
+				has_country_flag = UKR_szch_military_police_completed
+				has_country_flag = UKR_szch_harsher_criminal_penalties_completed
+			}
+			NOT = { has_country_flag = UKR_szch_financial_civil_sanctions_completed }
+		}
+		remove_effect = {
+			add_stability = -0.05
+			add_war_support = -0.03
+			custom_effect_tooltip = UKR_szch_financial_civil_sanctions_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.07 }
+				add_to_variable = { UKR_szch_org_reduction = 0.01 }
+				add_to_variable = { UKR_mobilization_policy_stability_factor = -0.05 }
+				add_to_variable = { UKR_mobilization_policy_political_power_factor = -0.05 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_financial_civil_sanctions_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+			modifier = {
+				factor = 0
+				check_variable = { var = UKR_szch_manpower_reduction value = 0.5 compare = greater_than_or_equals }
+			}
+		}
+	}
+
+	UKR_szch_military_courts_penal_units = {
+		icon = decision_cat_picture_SWI_military_readiness_decisions
+		fire_only_once = yes
+		days_remove = 45
+		cost = 0
+		custom_cost_trigger = {
+			NOT = { has_political_power < 100 }
+			NOT = { command_power < 50 }
+		}
+		custom_cost_text = UKR_mob_cost_pp_100_cp_50
+		visible = {
+			OR = { has_completed_focus = UKR_reconsider_mobilization_policy has_completed_focus = UKR_rf_reconsider_mobilization_policy }
+			has_country_flag = UKR_szch_military_police_completed
+			has_country_flag = UKR_szch_harsher_criminal_penalties_completed
+			NOT = { has_country_flag = UKR_szch_military_courts_penal_units_completed }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = UKR_szch_casualties_500k_tt
+				OR = {
+					check_variable = { var = casualties_k value = 500 compare = greater_than_or_equals }
+					check_variable = { var = UKR_szch_effective_casualties_k value = 500 compare = greater_than_or_equals }
+				}
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_political_power = -100
+				add_command_power = -50
+			}
+		}
+		remove_effect = {
+			add_stability = -0.08
+			add_war_support = -0.08
+			custom_effect_tooltip = UKR_szch_military_courts_penal_units_tt
+			hidden_effect = {
+				add_to_variable = { UKR_szch_manpower_reduction = 0.08 }
+				add_to_variable = { UKR_szch_org_reduction = 0.02 }
+				add_to_variable = { UKR_mobilization_policy_war_support_weekly = -0.001 }
+				add_to_variable = { UKR_mobilization_policy_army_morale_factor = -0.05 }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = UKR_mobilization_policy } } }
+					add_dynamic_modifier = { modifier = UKR_mobilization_policy }
+				}
+				set_country_flag = UKR_szch_military_courts_penal_units_completed
+				if = {
+					limit = { has_country_flag = UKR_szch_started }
+					UKR_update_szch_spirit = yes
+				}
+				force_update_dynamic_modifier = yes
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				NOT = { has_country_flag = UKR_szch_started }
+			}
+			modifier = {
+				factor = 0
+				check_variable = { var = UKR_szch_manpower_reduction value = 0.5 compare = greater_than_or_equals }
+			}
+		}
 	}
 }
