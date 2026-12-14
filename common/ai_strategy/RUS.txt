@@ -407,3 +407,82 @@ RUS_defend_territory_against_UKR_invasion = {
         value = 1000000
     }
 }
+
+# January historical plan only. The opening and the next active phase
+# share a preference for the missing link. Never override a local pause.
+es_ai_azov_RUS = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		has_war_with = UKR
+		check_variable = { global.SCENARIO_SELECTED = 1 }
+		check_variable = { es_ai_plan = 2 }
+		date < 2022.6.1
+		OR = { es_ai_opening_orders = yes check_variable = { es_ai_phase = 4 } }
+		NOT = { has_country_flag = es_ai_local_caution }
+		NOT = { has_country_flag = es_ai_local_brake }
+		NOT = { has_country_flag = es_ai_pause_south }
+		NOT = { has_country_flag = es_ai_pause_east }
+		UKR = { OR = { controls_state = 661 controls_state = 664 controls_state = 665 controls_state = 656 controls_state = 708 controls_state = 709 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request strategic_region = 108 strategic_region = 109 strategic_region = 116 value = 170 }
+	ai_strategy = { type = force_concentration_front_factor strategic_region = 108 strategic_region = 109 strategic_region = 116 value = 240 }
+	ai_strategy = { type = force_concentration_target_weight state = 655 state = 661 state = 246 state = 664 state = 665 state = 656 state = 242 state = 708 state = 709 state = 237 value = 1800 }
+	# Keep the regional penalty outside Kherson city (state 253).
+	ai_strategy = { type = force_concentration_target_weight state = 651 strategic_region = 112 value = -90 }
+	ai_strategy = {
+		type = front_control
+		strategic_region = 108
+		strategic_region = 109
+		strategic_region = 116
+		ratio = 0.50
+		ordertype = front
+		priority = 170
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+es_ai_kherson_city_RUS = {
+	allowed = { original_tag = RUS }
+	enable = {
+		es_ai_opening_orders = yes
+		check_variable = { es_ai_plan = 2 }
+		NOT = { has_country_flag = es_ai_pause_south }
+		UKR = { controls_province = 10681 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_target_weight state = 253 value = 500 }
+	ai_strategy = { type = force_concentration_front_factor state = 253 value = 100 }
+}
+
+# The first southern orders initially cover regions 110 and 111, before
+# their front overlaps the later Azov objectives. Keep mixed orders local.
+es_ai_south_start_RUS = {
+	allowed = { original_tag = RUS }
+	enable = {
+		es_ai_opening_orders = yes
+		check_variable = { es_ai_plan = 2 }
+		check_variable = { es_ai_war_days < 22 }
+		NOT = { has_country_flag = es_ai_pause_south }
+		NOT = { has_country_flag = es_ai_pause_east }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		strategic_region = 110
+		strategic_region = 111
+		strategic_region = 108
+		strategic_region = 109
+		strategic_region = 106
+		ratio = 0.50
+		ordertype = front
+		priority = 180
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+}

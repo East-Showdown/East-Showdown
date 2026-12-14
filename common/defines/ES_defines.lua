@@ -301,7 +301,6 @@ NDefines.NAI.WANTED_UNITS_INDUSTRY_FACTOR = 1.45                        -- How m
 NDefines.NAI.WANTED_CARRIER_PLANES_PER_CARRIER_CAPACITY_FACTOR = 1					-- Scales how many carrier planes the AI want per carrier deck space.
 NDefines.NAI.UPGRADE_PERCENTAGE_OF_FORCES = 0				-- How big part of the army that should be considered for upgrading
 NDefines.NAI.MISSING_CONVOYS_BOOST_FACTOR = 18.0					-- The more convoys a country is missing the more resources it diverts to cover this.
-NDefines.NAI.HOUR_BAD_COMBAT_REEVALUATE = 100                   -- if we are in combat for this amount and it goes shitty then try skipping it
 NDefines.NAI.LAND_DEFENSE_AA_IMPORTANCE_FACTOR = 0.7			-- Factor of AA influence on strategic importance ( 0.0 - 1.0 )
 NDefines.NAI.STR_BOMB_AA_IMPORTANCE_FACTOR = 0.25				-- Factor of AA influence on strategic importance ( 0.0 - 1.0 )
 NDefines.NAI.ASSIGN_TANKS_TO_WAR_FRONT = 4.0                            -- Scoring factor for assigning tank divisions to active war fronts
@@ -406,7 +405,7 @@ NDefines.NRaids.RAID_MEDIUM_RISK_SETTING_SUCCESS_MODIFIER = 0.10 --0.1
 NDefines.NRaids.RAID_HIGH_RISK_SETTING_SUCCESS_MODIFIER = 0.20 --0.25
 NDefines.NRaids.RAID_OUTCOME_REPORT_DAYS_TO_LIVE = 6 -- 30
 
-NDefines.NMilitary.PLAN_EXECUTE_CAREFUL_MAX_FORT = 11 -- NO LIMIT 
+NDefines.NMilitary.PLAN_EXECUTE_CAREFUL_MAX_FORT = 5 -- Skip level 5+ forts in careful mode.
 
 -- MPR
 

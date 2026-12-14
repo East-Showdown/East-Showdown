@@ -34,6 +34,50 @@ es_ai_opening = {
 	check_variable = { es_ai_phase = 2 }
 }
 
+# rus.158 ends northern deployment. rus.11 marks the actual withdrawal.
+# Keep these separate so the opening cannot re-enable the old northern requests.
+es_ai_opening_window = {
+	OR = {
+		AND = {
+			tag = RUS
+			es_ai_northern_plan = yes
+			check_variable = { global.SCENARIO_SELECTED = 1 }
+			NOT = { has_start_date > 2022.4.14 }
+			NOT = { has_country_flag = es_ai_opening_closed }
+			NOT = { has_country_flag = RUS_retreated_from_Kyiv }
+			date < 2022.5.1
+			# rus.158 schedules rus.11 only when the city was not taken.
+			OR = {
+				NOT = { has_country_flag = RUS_failure_of_SMO }
+				AND = {
+					check_variable = { es_ai_phase = 2 }
+					NOT = { controls_state = 94 }
+				}
+			}
+		}
+		AND = {
+			OR = { tag = UKR es_ai_northern_plan = no }
+			es_ai_first_campaign = yes
+			check_variable = { es_ai_war_days < 43 }
+			NOT = { date > 2022.4.14 }
+		}
+	}
+}
+
+# Only the first campaign can run ordinary plans alongside AIFC.
+es_ai_opening_orders = {
+	is_ai = yes
+	tag = RUS
+	has_capitulated = no
+	has_war_with = UKR
+	es_ai_opening_window = yes
+	check_variable = { es_ai_phase = 2 }
+	check_variable = { es_ai_war_days > 0 }
+	NOT = { has_country_flag = es_ai_opening_spent }
+	NOT = { has_country_flag = es_ai_local_caution }
+	NOT = { has_country_flag = es_ai_local_brake }
+}
+
 es_ai_deployment = {
 	is_ai = yes
 	has_capitulated = no

@@ -192,6 +192,30 @@ UKR_war_2 = {
 	}
 }
 
+# Keep defensive demand independent of the southern opening and attack orders.
+UKR_reinforce_donbass_during_war = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		has_war_with = RUS
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = donbass value = 200 }
+}
+
+# Plan 6 adds another 90 while deploying for a Donbass-only opening.
+UKR_donbass_prewar = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_prewar = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = donbass value = 100 }
+}
+
 UKR_war_south_stage1 = {
 	allowed = { original_tag = UKR }
 	enable = {
@@ -219,17 +243,6 @@ UKR_war_south_stage1 = {
 		value = 200
 	}
 
-	# Донецк(31) > Луганск(63)
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 31
-		value = 300
-	}
-	ai_strategy = {
-		type = front_unit_request
-		strategic_region = 63
-		value = 100
-	}
 }
 
 UKR_defend_kyiv_stage2 = {
@@ -517,4 +530,78 @@ UKR_operations_in_Russia = {
 		value = 1200
 		operation_target = RUS
 	}
+}
+
+# Historical plan 2 only. Count from the scenario flag, not the first
+# staggered UKR tick or the day an existing save is loaded.
+UKR_historical_south_opening = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		is_historical_focus_on = yes
+		es_ai_first_campaign = yes
+		has_war_with = RUS
+		RUS = {
+			has_country_flag = es_ai_plan_selected
+			check_variable = { es_ai_plan = 2 }
+			has_country_flag = { flag = RUS_start_SMO days < 12 }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	# Offset the general +40 request against RUS. Leave region 116
+	# (including Mariupol) and the three city states out of this filter.
+	ai_strategy = {
+		type = front_unit_request
+		area = crimea_coridor
+		area = right_kherson
+		state = 667 state = 668 state = 669 state = 670 state = 673 state = 210
+		value = -135
+	}
+	ai_strategy = {
+		type = front_unit_request
+		state = 208 state = 222 state = 671
+		value = 180
+	}
+	ai_strategy = {
+		type = put_unit_buffers
+		order_id = 63
+		ratio = 0.02
+		states = { 208 222 671 }
+		subtract_fronts_from_need = yes
+	}
+}
+
+# Reduce the draw of an exposed salient while UKR still holds a nearby state.
+es_ai_mariupol_salient_UKR = {
+	allowed = { original_tag = UKR }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		has_war_with = RUS
+		NOT = { controls_state = 708 }
+		NOT = { controls_state = 709 }
+		OR = { controls_state = 213 controls_state = 672 }
+		num_divisions_in_states = {
+			count > 30
+			states = { 237 708 709 710 }
+		}
+	}
+	# Keep demand low after withdrawals. Releasing at 30 immediately
+	# pulls fresh units back into the same salient.
+	abort = {
+		OR = {
+			is_ai = no
+			has_capitulated = yes
+			NOT = { has_war_with = RUS }
+			controls_state = 708
+			controls_state = 709
+			AND = { NOT = { controls_state = 213 } NOT = { controls_state = 672 } }
+			num_divisions_in_states = { count < 4 states = { 237 708 709 710 } }
+		}
+	}
+	ai_strategy = { type = front_unit_request strategic_region = 116 value = -425 }
+	ai_strategy = { type = front_unit_request state = 213 state = 672 value = 35 }
+	ai_strategy = { type = force_concentration_front_factor strategic_region = 116 ratio = 0.50 value = -100 }
 }

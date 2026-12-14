@@ -7,26 +7,56 @@ es_ai_crimea_RUS = {
 	ai_strategy = { type = front_unit_request strategic_region = 28 value = 18 }
 }
 
-# Plan 2 only. Adjust prewar deployment without pulling units off the
-# active front or changing the target weights for Kyiv.
-es_ai_crimea_buffer_RUS = {
+# Plan 2. Keep front demand through phase 2, including the interval
+# between rus.158 and rus.11. The northern withdrawal orders still override it.
+es_ai_opening_fronts_RUS = {
 	allowed = { original_tag = RUS }
-	enable = { is_ai = yes es_ai_prewar = yes check_variable = { es_ai_plan = 2 } }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		check_variable = { es_ai_plan = 2 }
+		OR = {
+			es_ai_prewar = yes
+			AND = {
+				has_war_with = UKR
+				check_variable = { es_ai_phase = 2 }
+				es_ai_opening_window = yes
+			}
+		}
+	}
 	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_unit_request
+		strategic_region = 28
+		state = 643 state = 240 state = 251
+		value = 245
+	}
 	ai_strategy = {
 		type = front_unit_request
 		state = 399
 		state = 400
 		area = right_kyiv
-		value = -25
+		value = 470
 	}
+}
+
+# Once the initial line moves away from the border, request units on
+# the new front without increasing the prewar allocation further.
+es_ai_opening_south_demand_RUS = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_opening = yes
+		check_variable = { es_ai_plan = 2 }
+		check_variable = { es_ai_war_days < 22 }
+		NOT = { has_country_flag = es_ai_pause_south }
+	}
+	abort_when_not_enabled = yes
 	ai_strategy = {
-		type = put_unit_buffers
-		order_id = 62
-		ratio = 0.02
-		states = { 280 290 }
-		area = crimea
-		subtract_fronts_from_need = no
+		type = front_unit_request
+		area = crimea_coridor
+		value = 530
 	}
 }
 
@@ -61,7 +91,6 @@ es_ai_limited_north_UKR = {
 	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 3 } } }
 	abort_when_not_enabled = yes
 	ai_strategy = { type = front_unit_request area = right_kyiv area = chernigov value = 110 }
-	ai_strategy = { type = front_unit_request area = donbass value = 70 }
 }
 
 es_ai_border_RUS = {
@@ -78,7 +107,6 @@ es_ai_border_UKR = {
 	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 4 } } }
 	abort_when_not_enabled = yes
 	ai_strategy = { type = front_unit_request area = sumskaya_obl area = chernigov area = kharkov value = 100 }
-	ai_strategy = { type = front_unit_request area = donbass value = 60 }
 }
 
 es_ai_novoros_RUS = {
@@ -95,7 +123,6 @@ es_ai_novoros_UKR = {
 	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 5 } } }
 	abort_when_not_enabled = yes
 	ai_strategy = { type = front_unit_request area = kharkov area = right_kherson_and_coridor value = 145 }
-	ai_strategy = { type = front_unit_request area = donbass value = 75 }
 }
 
 es_ai_donbas_RUS = {
@@ -112,7 +139,7 @@ es_ai_donbas_UKR = {
 	allowed = { original_tag = UKR }
 	enable = { es_ai_deployment = yes RUS = { has_country_flag = es_ai_plan_selected check_variable = { es_ai_plan = 6 } } }
 	abort_when_not_enabled = yes
-	ai_strategy = { type = front_unit_request area = donbass value = 190 }
+	ai_strategy = { type = front_unit_request area = donbass value = 90 }
 	ai_strategy = { type = front_unit_request area = left_zaporozie value = 45 }
 }
 

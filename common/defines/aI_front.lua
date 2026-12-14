@@ -17,7 +17,7 @@ NDefines.NAI.PLAN_ACTIVATION_SUPERIORITY_AGGRO = 10 --default 1.0		-- How aggres
 
 NDefines.NAI.PLAN_VALUE_TO_EXECUTE = 0.0	---0.15			-- AI will typically avoid carrying out a plan it below this value (0.0 is considered balanced).
 
-NDefines.NAI.MIN_PLAN_VALUE_TO_MICRO_INACTIVE = 0.0 -- Allow local evaluation on paused orders with a nonnegative score.
+NDefines.NAI.MIN_PLAN_VALUE_TO_MICRO_INACTIVE = -0.6 -- Let local moves consider a weak plan without starting that plan.
 	
 NDefines.NAI.MAX_UNITS_FACTOR_AREA_ORDER = 1.5 --- 2.0 --default 1.0					-- Factor for max number of units to assign to area defense orders
 NDefines.NAI.DESIRED_UNITS_FACTOR_AREA_ORDER = 0.75	--default^			-- Factor for desired number of units to assign to area defense orders
@@ -176,11 +176,15 @@ NDefines.NAI.ASSIGN_TANKS_TO_WAR_FRONT = 8.0 --4.0
 NDefines.NAI.ASSIGN_TANKS_TO_NON_WAR_FRONT = 0.2 --0.4
 
 NDefines.NMilitary.PLAN_EXECUTE_RUSH = -1000									-- When looking for an attach target, this score limit is required in the battle plan to consider province for attack
-NDefines.NMilitary.PLAN_EXECUTE_CAREFUL_LIMIT = 10
+NDefines.NMilitary.PLAN_EXECUTE_CAREFUL_LIMIT = 25 -- Score floor for careful plans, including mixed sections.
 
 NDefines.NAI.FALLBACK_LOSING_FACTOR = 0.0 					                    -- The lower this number  the longer the AI will hold the line before sending them to the fallback line
 
-NDefines.NAI.HOUR_BAD_COMBAT_REEVALUATE = 48                                 	-- if we are in combat for this amount and it goes shitty then try skipping it
+-- Reconsider a bad attack after half a day. The separate cancellation
+-- pass still needs a disadvantage and permission to stop the movement.
+NDefines.NAI.HOUR_BAD_COMBAT_REEVALUATE = 12
+NDefines.NAI.CANCEL_COMBAT_DISADVANTAGE_RATIO = 1.2
+NDefines.NAI.CANCEL_COMBAT_MIN_DURATION_HOURS = 12
 
 NDefines.NAI.PLAN_ATTACK_MIN_ORG_FACTOR_LOW = 0.85							-- Minimum org % for a unit to actively attack an enemy unit when executing a plan
 NDefines.NAI.PLAN_ATTACK_MIN_STRENGTH_FACTOR_LOW = 0.85						-- Minimum strength for a unit to actively attack an enemy unit when executing a plan
@@ -467,7 +471,7 @@ NDefines.NAI.DIPLOMACY_ACCEPT_ATTACHE_OPINION_TRASHHOLD = 0
 
 -- BATTLEPLAN ACTIVATION
 	
-	NDefines.NAI.MAX_MICRO_ATTACKS_PER_ORDER = 3 -- Local attempts per order and evaluation, not a daily country cap.
+	NDefines.NAI.MAX_MICRO_ATTACKS_PER_ORDER = 6 -- Local attempts per order and evaluation, not a daily country cap.
 
 	NDefines.NAI.FRONT_EVAL_UNIT_SUPPLY_AND_ORG_LACK_IMPACT = 10			-- scale how painful the AI thinks a combined lack of supply and organization is for units
 
@@ -494,11 +498,11 @@ NDefines.NAI.DIPLOMACY_ACCEPT_ATTACHE_OPINION_TRASHHOLD = 0
 	NDefines.NAI.FRONT_BULGE_RATIO_UPPER_CUTOFF = 1.7
 	NDefines.NAI.AI_UPDATE_ROLES_FREQUENCY_HOURS = 6
 
-	NDefines.NAI.DESPERATE_AI_MIN_UNIT_ASSIGN_TO_ESCAPE = 0			-- AI will assign at least this amount of units to break from desperate situations
+	NDefines.NAI.DESPERATE_AI_MIN_UNIT_ASSIGN_TO_ESCAPE = 2			-- AI will assign at least this amount of units to break from desperate situations
 	NDefines.NAI.DESPERATE_AI_WEAK_UNIT_STR_LIMIT = 0.8					-- ai will increase number of units assigned to break from desperate situations when units are start falling lower than this str limit
-	NDefines.NAI.DESPERATE_AI_MIN_ORG_BEFORE_ATTACK = 0.5					-- ai will wait for this much org to attack an enemy prov in desperate situations
-	NDefines.NAI.DESPERATE_AI_MIN_ORG_BEFORE_MOVE = 0.08					-- ai will wait for this much org to move in desperate situations
-	NDefines.NAI.DESPERATE_ATTACK_WITHOUT_ORG_WHEN_NO_ORG_GAIN = 178		-- if ai can't regain enough org to attack in this many hours, it will go truly desperate and attack anyway (still has to wait for move org)
+	NDefines.NAI.DESPERATE_AI_MIN_ORG_BEFORE_ATTACK = 0.3					-- ai will wait for this much org to attack an enemy prov in desperate situations
+	NDefines.NAI.DESPERATE_AI_MIN_ORG_BEFORE_MOVE = 0.06					-- ai will wait for this much org to move in desperate situations
+	NDefines.NAI.DESPERATE_ATTACK_WITHOUT_ORG_WHEN_NO_ORG_GAIN = 48		-- if ai can't regain enough org to attack in this many hours, it will go truly desperate and attack anyway (still has to wait for move org)
 	
 	NDefines.NAI.VP_LEVEL_IMPORTANCE_MEDIUM = 5				-- Victory points with values higher than or equal to this are considered to be of medium importance.
 	

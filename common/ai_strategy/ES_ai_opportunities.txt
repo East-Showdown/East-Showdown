@@ -1,0 +1,45 @@
+# Both countries are at war. Sample enemy-side states of the current
+# section only. A low count can release a whole mixed order, so use careful
+# mode, keep the fort cap, and defer to bookmark and loss restrictions.
+es_ai_open_line = {
+	allowed = { OR = { original_tag = UKR original_tag = RUS } }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_at_war = yes
+		check_variable = { es_ai_phase = 4 }
+		es_ai_bookmark_window = no
+		NOT = { has_country_flag = es_ai_local_caution }
+		NOT = { has_country_flag = es_ai_local_brake }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		ordertype = front
+		state_trigger = {
+			OR = {
+				AND = {
+					FROM = { tag = UKR divisions_in_state = { state = PREV size < 3 } }
+					FROM.FROM = { tag = RUS }
+				}
+				AND = {
+					FROM = { tag = RUS divisions_in_state = { state = PREV size < 3 } }
+					FROM.FROM = { tag = UKR }
+					NOT = {
+						OR = {
+							DPR = { divisions_in_state = { state = PREV size > 0 } }
+							LPR = { divisions_in_state = { state = PREV size > 0 } }
+							WGN = { divisions_in_state = { state = PREV size > 0 } }
+							CHE = { divisions_in_state = { state = PREV size > 0 } }
+						}
+					}
+				}
+			}
+		}
+		ratio = 0.10
+		priority = 155
+		execution_type = careful
+		execute_order = yes
+		manual_attack = yes
+	}
+}

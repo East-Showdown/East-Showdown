@@ -21,47 +21,6 @@ ES_UKR_september_2022_front_requests = {
 	}
 }
 
-ES_UKR_september_2022_strike_priorities = {
-	allowed = { original_tag = UKR ES_is_september_2022_start = yes }
-	enable = { is_ai = yes has_war_with = RUS }
-	abort_when_not_enabled = yes
-	ai_strategy = {
-		type = force_concentration_front_factor
-		state = 918
-		state = 909
-		state = 920
-		state = 917
-		state = 914
-		state = 139
-		state = 922
-		state = 915
-		state = 654
-		state = 652
-		state = 231
-		state = 651
-		state = 253
-		ratio = 0.0
-		value = 100000
-	}
-	ai_strategy = {
-		type = force_concentration_target_weight
-		state = 918
-		state = 909
-		state = 920
-		state = 917
-		state = 914
-		state = 139
-		state = 922
-		state = 915
-		state = 654
-		state = 652
-		state = 231
-		state = 651
-		state = 253
-		value = 100000
-	}
-}
-
 ES_RUS_september_2022_strike_priorities = {
 	allowed = { original_tag = RUS ES_is_september_2022_start = yes }
 	enable = { is_ai = yes has_war_with = UKR }
@@ -82,5 +41,76 @@ ES_RUS_september_2022_strike_priorities = {
 		state = 893
 		state = 165
 		value = 100000
+	}
+}
+
+# North and east can be one engine section. Use careful execution on
+# mixed orders with substantial Kharkiv coverage. A pause on either
+# front takes precedence over this opening.
+es_ai_september_north_UKR = {
+	allowed = { original_tag = UKR ES_is_september_2022_start = yes }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		has_war_with = RUS
+		es_ai_bookmark_window = no
+		NOT = { date < 2022.9.11 }
+		check_variable = { es_ai_phase = 4 }
+		check_variable = { es_ai_previous = 1 }
+		date < 2022.10.15
+		NOT = { has_country_flag = es_ai_local_caution }
+		NOT = { has_country_flag = es_ai_local_brake }
+		NOT = { has_country_flag = es_ai_pause_north }
+		NOT = { has_country_flag = es_ai_pause_east }
+		NOT = { has_country_flag = es_ai_pause_south }
+		RUS = { OR = { controls_state = 922 controls_state = 914 controls_state = 918 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_factor value = 20 }
+	ai_strategy = {
+		type = front_control
+		ordertype = front
+		area = kharkov
+		ratio = 0.30
+		priority = 165
+		execution_type = careful
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = front_unit_request area = kharkov value = 180 }
+	ai_strategy = { type = force_concentration_front_factor area = kharkov ratio = 0.0 value = 1200 }
+	ai_strategy = {
+		type = force_concentration_target_weight
+		state = 918 state = 920 state = 917 state = 914 state = 139 state = 922 state = 915
+		value = 1800
+	}
+}
+
+# The right bank has its own section in this bookmark.
+es_ai_september_south_UKR = {
+	allowed = { original_tag = UKR ES_is_september_2022_start = yes }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		has_war_with = RUS
+		es_ai_bookmark_window = no
+		check_variable = { es_ai_phase = 4 }
+		check_variable = { es_ai_previous = 1 }
+		date < 2022.10.15
+		NOT = { has_country_flag = es_ai_local_caution }
+		NOT = { has_country_flag = es_ai_local_brake }
+		NOT = { has_country_flag = es_ai_pause_south }
+		RUS = { controls_province = 10681 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		ordertype = front
+		area = right_kherson
+		ratio = 0.55
+		priority = 170
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
 	}
 }

@@ -55,6 +55,8 @@ es_ai_tick = {
 		add_to_variable = { es_ai_phase_days = 1 }
 		subtract_from_variable = { es_ai_review_in = 1 }
 		if = { limit = { tag = UKR } es_ai_update_kyiv = yes }
+		# Check before the weekly review advances the loss baseline.
+		if = { limit = { es_ai_opening_orders = yes } es_ai_opening_risk = yes }
 		# Reuse the mod's daily leader totals. Do not enumerate divisions a second time.
 		if = {
 			limit = { has_variable = ammunition_divisions check_variable = { ammunition_divisions > 0 } }
@@ -84,7 +86,7 @@ es_ai_tick = {
 					AND = { check_variable = { es_ai_phase = 5 } check_variable = { es_ai_phase_days > 6 } }
 					AND = {
 						check_variable = { es_ai_phase = 2 }
-						OR = { es_ai_first_campaign = no date > 2022.4.14 check_variable = { es_ai_war_days > 42 } }
+						es_ai_opening_window = no
 					}
 				}
 			}
@@ -104,6 +106,8 @@ es_ai_tick = {
 			clr_country_flag = es_ai_electronics_watch
 			clr_country_flag = es_ai_metals_tight
 			clr_country_flag = es_ai_rest_cooldown
+			clr_country_flag = es_ai_opening_careful
+			clr_country_flag = es_ai_opening_spent
 			es_ai_clear_loss_memory = yes
 			clr_country_flag = es_ai_training_ready
 			clr_country_flag = es_ai_training_watch
@@ -118,6 +122,33 @@ es_ai_tick = {
 		else_if = {
 			limit = { check_variable = { es_ai_phase = 1 } }
 			set_variable = { es_ai_phase = 0 }
+		}
+	}
+}
+
+# Use the same national loss counter as es_ai_measure, without changing
+# its sampling interval. These are one-way transitions for this opening.
+es_ai_opening_risk = {
+	set_temp_variable = { es_open_size = deployed_army_manpower_k }
+	if = {
+		limit = { check_variable = { es_open_size > 0 } }
+		set_temp_variable = { es_open_cost = casualties_k }
+		subtract_from_temp_variable = { es_open_cost = es_ai_last_losses }
+		multiply_temp_variable = { es_open_cost = 100 }
+		divide_temp_variable = { es_open_cost = es_open_size }
+		if = {
+			limit = { check_variable = { es_open_cost > 1.6 } }
+			set_country_flag = es_ai_opening_spent
+			log = "[GetDateText] ES-OPEN RUS local strain=[?es_open_cost]"
+		}
+		else_if = {
+			limit = {
+				check_variable = { es_ai_war_days < 8 }
+				check_variable = { es_open_cost > 0.8 }
+				NOT = { has_country_flag = es_ai_opening_careful }
+			}
+			set_country_flag = es_ai_opening_careful
+			log = "[GetDateText] ES-OPEN RUS careful strain=[?es_open_cost]"
 		}
 	}
 }
@@ -223,6 +254,28 @@ es_ai_begin_rest = {
 es_ai_review = {
 	es_ai_measure = yes
 	es_ai_review_local_cost = yes
+	# State control can be flat while provinces change hands. At moderate
+	# cost require corroborating attack results. Severe losses always stop.
+	if = {
+		limit = {
+			tag = RUS
+			check_variable = { es_ai_phase = 2 }
+			es_ai_opening_window = yes
+			NOT = { has_country_flag = es_ai_opening_spent }
+			check_variable = { es_ai_samples > 5 }
+			OR = {
+				AND = {
+					check_variable = { es_ai_delta < 1 }
+					check_variable = { es_ai_strain > 0.8 }
+					NOT = { check_variable = { es_ai_attack_wins > es_ai_attack_losses } }
+				}
+				check_variable = { es_ai_local_bad > 0 }
+				check_variable = { es_ai_strain > 1.6 }
+			}
+		}
+		set_country_flag = es_ai_opening_spent
+		log = "[GetDateText] ES-OPEN RUS local delta=[?es_ai_delta] bad=[?es_ai_local_bad] strain=[?es_ai_strain]"
+	}
 	es_ai_score = yes
 	es_ai_choose = yes
 	if = {
@@ -387,9 +440,7 @@ es_ai_choose = {
 	}
 	else_if = {
 		limit = {
-			es_ai_first_campaign = yes
-			check_variable = { es_ai_war_days < 43 }
-			NOT = { date > 2022.4.14 }
+			es_ai_opening_window = yes
 			OR = {
 				NOT = { has_country_flag = es_ai_shortage }
 				check_variable = { es_ai_reserves > 19.999 }

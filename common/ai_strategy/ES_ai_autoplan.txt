@@ -1,5 +1,5 @@
-# AIFC ranks fronts and selects objectives. Do not force the ordinary
-# battle plan for every division against the same enemy tag.
+# AIFC ranks fronts and selects objectives. Ordinary orders default to
+# local attacks, including after the short January campaign exception.
 es_ai_strike_groups = {
 	allowed = { OR = { original_tag = RUS original_tag = UKR } }
 	enable = {
@@ -22,6 +22,48 @@ es_ai_strike_groups = {
 	}
 }
 
+# Only against UKR. Priority stays below sector pauses (201), the loss
+# brake (220) and the existing geographical exclusions (280 and 500).
+es_ai_opening_launch = {
+	allowed = { original_tag = RUS }
+	enable = {
+		es_ai_opening_orders = yes
+		check_variable = { es_ai_war_days < 8 }
+		NOT = { has_country_flag = es_ai_opening_careful }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = UKR
+		ordertype = front
+		priority = 160
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+es_ai_opening_follow = {
+	allowed = { original_tag = RUS }
+	enable = {
+		es_ai_opening_orders = yes
+		OR = {
+			check_variable = { es_ai_war_days > 7 }
+			has_country_flag = es_ai_opening_careful
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = UKR
+		ordertype = front
+		priority = 160
+		execution_type = careful
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
 # Cancel the 15% base allocation when there is no offensive phase.
 # This governs new allocations, not the fate of existing orders.
 es_ai_no_new_groups = {
@@ -34,4 +76,28 @@ es_ai_no_new_groups = {
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = force_concentration_factor value = -15 }
+}
+
+# Phase 4 only. Lower readiness threshold for local evaluation. A warning
+# restores careful mode, a brake or a regional pause still blocks attacks.
+es_ai_local_opportunities = {
+	allowed = { OR = { original_tag = RUS original_tag = UKR } }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_at_war = yes
+		check_variable = { es_ai_phase = 4 }
+		NOT = { has_country_flag = es_ai_local_caution }
+		NOT = { has_country_flag = es_ai_local_brake }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		country_trigger = { has_war_with = FROM }
+		ordertype = front
+		priority = 150
+		execution_type = balanced
+		execute_order = no
+		manual_attack = yes
+	}
 }
