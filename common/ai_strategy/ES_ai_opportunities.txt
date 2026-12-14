@@ -1,45 +1,45 @@
-# Both countries are at war. Sample enemy-side states of the current
-# section only. A low count can release a whole mixed order, so use careful
-# mode, keep the fort cap, and defer to bookmark and loss restrictions.
-es_ai_open_line = {
+# The January campaign already has dedicated launch and follow orders.
+# Fall back to a hold when those orders are unavailable or exhausted.
+es_ai_opening_hold = {
+	allowed = { original_tag = RUS }
+	enable = {
+		is_ai = yes
+		has_capitulated = no
+		es_ai_at_war = yes
+		check_variable = { es_ai_phase = 2 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		country_trigger = { has_war_with = FROM }
+		ordertype = front
+		priority = 145
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+}
+
+# Do not start a whole mixed front for a few empty states. During ordinary
+# activity the engine assesses each order. Pause those plans on a warning,
+# still allowing local moves until a sector pause or the full brake.
+es_ai_active_caution_hold = {
 	allowed = { OR = { original_tag = UKR original_tag = RUS } }
 	enable = {
 		is_ai = yes
 		has_capitulated = no
 		es_ai_at_war = yes
 		check_variable = { es_ai_phase = 4 }
-		es_ai_bookmark_window = no
-		NOT = { has_country_flag = es_ai_local_caution }
-		NOT = { has_country_flag = es_ai_local_brake }
+		has_country_flag = es_ai_local_caution
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
+		country_trigger = { has_war_with = FROM }
 		ordertype = front
-		state_trigger = {
-			OR = {
-				AND = {
-					FROM = { tag = UKR divisions_in_state = { state = PREV size < 3 } }
-					FROM.FROM = { tag = RUS }
-				}
-				AND = {
-					FROM = { tag = RUS divisions_in_state = { state = PREV size < 3 } }
-					FROM.FROM = { tag = UKR }
-					NOT = {
-						OR = {
-							DPR = { divisions_in_state = { state = PREV size > 0 } }
-							LPR = { divisions_in_state = { state = PREV size > 0 } }
-							WGN = { divisions_in_state = { state = PREV size > 0 } }
-							CHE = { divisions_in_state = { state = PREV size > 0 } }
-						}
-					}
-				}
-			}
-		}
-		ratio = 0.10
-		priority = 155
+		priority = 190
 		execution_type = careful
-		execute_order = yes
+		execute_order = no
 		manual_attack = yes
 	}
 }

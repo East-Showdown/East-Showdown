@@ -1,0 +1,23 @@
+# Country scope. Daily country ticks also reach unassigned commanders.
+# AI countries scan once on entry, then only if a player has taken over.
+es_sync_player_fm_capacity = {
+	if = {
+		limit = { is_ai = no }
+		clr_country_flag = es_fm_ai_checked
+		every_army_leader = {
+			limit = {
+				is_field_marshal = yes
+				NOT = { has_trait = es_player_fm_capacity }
+			}
+			add_unit_leader_trait = es_player_fm_capacity
+		}
+	}
+	else_if = {
+		limit = { NOT = { has_country_flag = es_fm_ai_checked } }
+		every_army_leader = {
+			limit = { has_trait = es_player_fm_capacity }
+			remove_unit_leader_trait = es_player_fm_capacity
+		}
+		set_country_flag = es_fm_ai_checked
+	}
+}
