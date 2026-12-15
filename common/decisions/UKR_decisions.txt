@@ -3834,7 +3834,12 @@ UKR_New_brigades_category = {
 		priority = 4970
 		icon = GFX_decision_UKR_144th_SOF_Center
 		available = {
-			date > 2023.03.31
+			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				AND = {
+					date > 2023.03.31
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10000000
@@ -3842,33 +3847,46 @@ UKR_New_brigades_category = {
 		visible = {
 			original_tag = UKR
 			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				has_decision = UKR_144th_SOF_Center
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			NOT = {
-				has_country_flag = es_ukr_2023_preformed_brigades
-			}
-			tag = UKR
-			has_completed_focus = UKR_prepare_SSO_groups
-
+					NOT = {
+						has_country_flag = es_ukr_2023_preformed_brigades
+					}
+					tag = UKR
+					has_completed_focus = UKR_prepare_SSO_groups
 				}
 			}
 		}
 		days_remove = 30
-		cost = 25
+		cost = UKR_june_formation_cost?25
 		remove_effect = {
 			custom_effect_tooltip = UKR_144th_SOF_Center_effect_tt
 			log = "[GetDateText]: [Root.GetName]: Decision UKR_144th_SOF_Center"
-			hidden_effect = {
-				if = {
-					limit = {
-						UKR = {
-							controls_province = 5220
-						}
+			if = {
+				limit = { has_country_flag = UKR_june_pending_formations_initialized }
+				hidden_effect = {
+					if = {
+						limit = { controls_province = 5220 }
+						94 = { UKR_deploy_june_144 = yes }
 					}
-					load_oob = UKR_form_144th_sso_center
+					else = { capital_scope = { UKR_deploy_june_144 = yes } }
 				}
-				else = {
-					load_oob = UKR_form_144th_sso_center_alt
+			}
+			else = {
+				hidden_effect = {
+					if = {
+						limit = {
+							UKR = {
+								controls_province = 5220
+							}
+						}
+						load_oob = UKR_form_144th_sso_center
+					}
+					else = {
+						load_oob = UKR_form_144th_sso_center_alt
+					}
 				}
 			}
 		}
@@ -5718,6 +5736,71 @@ UKR_New_brigades_category = {
 		}
 	}
 
+	UKR_register_49_sich = {
+		priority = 4667
+		icon = GFX_decision_UKR_assault_49_Karpatska_Sich
+		fire_only_once = yes
+		visible = {
+			original_tag = UKR
+			check_variable = { global.SCENARIO_SELECTED = 2 }
+		}
+		days_remove = 45
+		cost = 0
+		ai_will_do = { factor = 10000000 }
+		remove_effect = {
+			custom_effect_tooltip = UKR_register_49_sich_tt
+			hidden_effect = {
+				set_country_flag = es_unit_group_ukr_assault_karpatska_49
+			}
+		}
+	}
+
+	UKR_form_lsr_2 = {
+		priority = 4664
+		icon = GFX_UKR_form_LSR
+		fire_only_once = yes
+		visible = {
+			original_tag = UKR
+			check_variable = { global.SCENARIO_SELECTED = 2 }
+		}
+		available = {
+			date > 2022.06.28
+		}
+		days_remove = 30
+		cost = 10
+		ai_will_do = { factor = 10000000 }
+		remove_effect = {
+			custom_effect_tooltip = UKR_bookmark_battalion_tt
+			hidden_effect = {
+				UKR_deploy_form_lsr_2 = yes
+				set_country_flag = UKR_lsr_second_formed
+			}
+		}
+	}
+
+	UKR_form_lsr_34 = {
+		priority = 4663
+		icon = GFX_UKR_form_LSR
+		fire_only_once = yes
+		visible = {
+			original_tag = UKR
+			OR = { check_variable = { global.SCENARIO_SELECTED = 2 } check_variable = { global.SCENARIO_SELECTED = 3 } }
+		}
+		available = {
+			date > 2023.02.08
+			custom_trigger_tooltip = { tooltip = UKR_lsr_second_required_tt has_country_flag = UKR_lsr_second_formed }
+		}
+		days_remove = 60
+		cost = 10
+		ai_will_do = { factor = 10000000 }
+		remove_effect = {
+			custom_effect_tooltip = UKR_form_lsr_34_tt
+			hidden_effect = {
+				UKR_deploy_form_lsr_34 = yes
+			}
+		}
+	}
+
 	UKR_form_RDK = {
 		priority = 4660
 		icon = GFX_UKR_form_RDK
@@ -6087,9 +6170,14 @@ UKR_New_brigades_category = {
 		priority = 4600
 		icon = GFX_decision_UKR_Form_21TH
 		available = {
-			has_manpower > 8319
-			has_country_flag = UKR_33_brigade_formation_started
-			date > 2023.02.28
+			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				AND = {
+					has_manpower > 8319
+					has_country_flag = UKR_33_brigade_formation_started
+					date > 2023.02.28
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10000000
@@ -6097,48 +6185,67 @@ UKR_New_brigades_category = {
 		visible = {
 			original_tag = UKR
 			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				has_decision = UKR_Form_21
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			tag = UKR
-			has_completed_focus = UKR_prepare_for_final_push
-			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
-
+					tag = UKR
+					has_completed_focus = UKR_prepare_for_final_push
+					NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
 				}
 			}
 		}
 		days_remove = 60
-		cost = 100
+		cost = UKR_june_formation_cost?100
 		complete_effect = {
-			add_manpower = -8320
-			hidden_effect = {
-				set_variable = { UKR_Form_21_reserved_manpower = 8320 }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = -8320
+				hidden_effect = {
+					set_variable = { UKR_Form_21_reserved_manpower = 8320 }
+				}
 			}
 		}
 		cancel_effect = {
-			add_manpower = var:UKR_Form_21_reserved_manpower
-			hidden_effect = { clear_variable = UKR_Form_21_reserved_manpower }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = var:UKR_Form_21_reserved_manpower
+				hidden_effect = { clear_variable = UKR_Form_21_reserved_manpower }
+			}
 		}
 		remove_effect = {
 			hidden_effect = { clear_variable = UKR_Form_21_reserved_manpower }
 			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_21"
 			custom_effect_tooltip = UKR_Form_21_tt
-			add_equipment_to_stockpile = {
-				type = ifv_swe_cv90_equipment
-				amount = 20
-				producer = "NTO"
-				variant_name = "CV90"
-			}
-			add_equipment_to_stockpile = {
-				type = tank_ger_leopard2_equipment
-				amount = 5
-				producer = "NTO"
-				variant_name = "Leopard 2A7"
-			}
-			hidden_effect = {
-				if = { limit = { UKR = { controls_province = 2348 } }
-					load_oob = UKR_21ma
+			if = {
+				limit = { has_country_flag = UKR_june_pending_formations_initialized }
+				hidden_effect = {
+					if = {
+						limit = { controls_province = 2348 }
+						203 = { UKR_deploy_june_21 = yes }
+					}
+					else = { capital_scope = { UKR_deploy_june_21 = yes } }
 				}
-				else = { load_oob = UKR_21ma_alt }
+			}
+			else = {
+				add_equipment_to_stockpile = {
+					type = ifv_swe_cv90_equipment
+					amount = 20
+					producer = "NTO"
+					variant_name = "CV90"
+				}
+				add_equipment_to_stockpile = {
+					type = tank_ger_leopard2_equipment
+					amount = 5
+					producer = "NTO"
+					variant_name = "Leopard 2A7"
+				}
+				hidden_effect = {
+					if = { limit = { UKR = { controls_province = 2348 } }
+						load_oob = UKR_21ma
+					}
+					else = { load_oob = UKR_21ma_alt }
+				}
 			}
 		}
 		fire_only_once = yes
@@ -6147,8 +6254,13 @@ UKR_New_brigades_category = {
 		priority = 4590
 		icon = GFX_decision_UKR_Form_22TH
 		available = {
-			has_manpower > 5464
-			date > 2023.01.4
+			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				AND = {
+					has_manpower > 5464
+					date > 2023.01.4
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10000000
@@ -6156,42 +6268,61 @@ UKR_New_brigades_category = {
 		visible = {
 			original_tag = UKR
 			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				has_decision = UKR_Form_22
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
-			tag = UKR
-			has_completed_focus = UKR_prepare_for_final_push
-
+					NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
+					tag = UKR
+					has_completed_focus = UKR_prepare_for_final_push
 				}
 			}
 		}
 		days_remove = 30
-		cost = 50
+		cost = UKR_june_formation_cost?50
 		complete_effect = {
-			add_manpower = -5465
-			hidden_effect = {
-				set_variable = { UKR_Form_22_reserved_manpower = 5465 }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = -5465
+				hidden_effect = {
+					set_variable = { UKR_Form_22_reserved_manpower = 5465 }
+				}
 			}
 		}
 		cancel_effect = {
-			add_manpower = var:UKR_Form_22_reserved_manpower
-			hidden_effect = { clear_variable = UKR_Form_22_reserved_manpower }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = var:UKR_Form_22_reserved_manpower
+				hidden_effect = { clear_variable = UKR_Form_22_reserved_manpower }
+			}
 		}
 		remove_effect = {
 			hidden_effect = { clear_variable = UKR_Form_22_reserved_manpower }
 			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_22"
 			custom_effect_tooltip = UKR_Form_22_tt
-			hidden_effect = {
-				if = {
-					limit = {
-						UKR = {
-							controls_province = 5928
-						}
+			if = {
+				limit = { has_country_flag = UKR_june_pending_formations_initialized }
+				hidden_effect = {
+					if = {
+						limit = { controls_province = 6223 }
+						1017 = { UKR_deploy_june_22 = yes }
 					}
-					load_oob = UKR_22ma
+					else = { capital_scope = { UKR_deploy_june_22 = yes } }
 				}
-				else = {
-					load_oob = UKR_22ma_alt
+			}
+			else = {
+				hidden_effect = {
+					if = {
+						limit = {
+							UKR = {
+								controls_province = 5928
+							}
+						}
+						load_oob = UKR_22ma
+					}
+					else = {
+						load_oob = UKR_22ma_alt
+					}
 				}
 			}
 		}
@@ -6364,18 +6495,24 @@ UKR_New_brigades_category = {
 		priority = 4550
 		icon = GFX_decision_UKR_Form_32TH
 		available = {
-			has_manpower > 4254
-			date > 2023.02.28
+			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				AND = {
+					has_manpower > 4254
+					date > 2023.02.28
+				}
+			}
 		}
 		visible = {
 			original_tag = UKR
 			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				has_decision = UKR_Form_32
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
-			tag = UKR
-			has_completed_focus = UKR_prepare_for_final_push
-
+					NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
+					tag = UKR
+					has_completed_focus = UKR_prepare_for_final_push
 				}
 			}
 		}
@@ -6383,32 +6520,50 @@ UKR_New_brigades_category = {
 			factor = 10000000
 		}
 		days_remove = 30
-		cost = 50
+		cost = UKR_june_formation_cost?50
 		complete_effect = {
-			add_manpower = -4255
-			hidden_effect = {
-				set_variable = { UKR_Form_32_reserved_manpower = 4255 }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = -4255
+				hidden_effect = {
+					set_variable = { UKR_Form_32_reserved_manpower = 4255 }
+				}
 			}
 		}
 		cancel_effect = {
-			add_manpower = var:UKR_Form_32_reserved_manpower
-			hidden_effect = { clear_variable = UKR_Form_32_reserved_manpower }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = var:UKR_Form_32_reserved_manpower
+				hidden_effect = { clear_variable = UKR_Form_32_reserved_manpower }
+			}
 		}
 		remove_effect = {
 			hidden_effect = { clear_variable = UKR_Form_32_reserved_manpower }
 			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_32"
 			custom_effect_tooltip = New_brigades_tt
-			hidden_effect = {
-				if = {
-					limit = {
-						UKR = {
-							controls_province = 16404
-						}
+			if = {
+				limit = { has_country_flag = UKR_june_pending_formations_initialized }
+				hidden_effect = {
+					if = {
+						limit = { controls_province = 16404 }
+						115 = { UKR_deploy_june_32 = yes }
 					}
-					load_oob = UKR_32ma
+					else = { capital_scope = { UKR_deploy_june_32 = yes } }
 				}
-				else = {
-					load_oob = UKR_32ma_alt
+			}
+			else = {
+				hidden_effect = {
+					if = {
+						limit = {
+							UKR = {
+								controls_province = 16404
+							}
+						}
+						load_oob = UKR_32ma
+					}
+					else = {
+						load_oob = UKR_32ma_alt
+					}
 				}
 			}
 		}
@@ -6481,8 +6636,13 @@ UKR_New_brigades_category = {
 		priority = 4530
 		icon = GFX_decision_UKR_Form_41TH
 		available = {
-			has_manpower > 6064
-			date > 2023.02.24
+			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				AND = {
+					has_manpower > 6064
+					date > 2023.02.24
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10000000
@@ -6490,42 +6650,61 @@ UKR_New_brigades_category = {
 		visible = {
 			original_tag = UKR
 			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				has_decision = UKR_Form_41
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
-			tag = UKR
-			has_completed_focus = UKR_prepare_for_final_push
-
+					NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
+					tag = UKR
+					has_completed_focus = UKR_prepare_for_final_push
 				}
 			}
 		}
 		days_remove = 30
-		cost = 50
+		cost = UKR_june_formation_cost?50
 		complete_effect = {
-			add_manpower = -6065
-			hidden_effect = {
-				set_variable = { UKR_Form_41_reserved_manpower = 6065 }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = -6065
+				hidden_effect = {
+					set_variable = { UKR_Form_41_reserved_manpower = 6065 }
+				}
 			}
 		}
 		cancel_effect = {
-			add_manpower = var:UKR_Form_41_reserved_manpower
-			hidden_effect = { clear_variable = UKR_Form_41_reserved_manpower }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = var:UKR_Form_41_reserved_manpower
+				hidden_effect = { clear_variable = UKR_Form_41_reserved_manpower }
+			}
 		}
 		remove_effect = {
 			hidden_effect = { clear_variable = UKR_Form_41_reserved_manpower }
 			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_41"
 			custom_effect_tooltip = New_brigades_tt
-			hidden_effect = {
-				if = {
-					limit = {
-						UKR = {
-							controls_province = 16495
-						}
+			if = {
+				limit = { has_country_flag = UKR_june_pending_formations_initialized }
+				hidden_effect = {
+					if = {
+						limit = { controls_province = 16495 }
+						256 = { UKR_deploy_june_41 = yes }
 					}
-					load_oob = UKR_41ma
+					else = { capital_scope = { UKR_deploy_june_41 = yes } }
 				}
-				else = {
-					load_oob = UKR_41ma_alt
+			}
+			else = {
+				hidden_effect = {
+					if = {
+						limit = {
+							UKR = {
+								controls_province = 16495
+							}
+						}
+						load_oob = UKR_41ma
+					}
+					else = {
+						load_oob = UKR_41ma_alt
+					}
 				}
 			}
 		}
@@ -6589,8 +6768,13 @@ UKR_New_brigades_category = {
 		priority = 4510
 		icon = GFX_decision_UKR_Form_43tn
 		available = {
-			has_manpower > 7342
-			date > 2023.03.02
+			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				AND = {
+					has_manpower > 7342
+					date > 2023.03.02
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10000000
@@ -6598,42 +6782,61 @@ UKR_New_brigades_category = {
 		visible = {
 			original_tag = UKR
 			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				has_decision = UKR_Form_43_mekhanizovana
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
-			tag = UKR
-			has_completed_focus = UKR_prepare_for_final_push
-
+					NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
+					tag = UKR
+					has_completed_focus = UKR_prepare_for_final_push
 				}
 			}
 		}
 		days_remove = 30
-		cost = 50
+		cost = UKR_june_formation_cost?50
 		complete_effect = {
-			add_manpower = -7343
-			hidden_effect = {
-				set_variable = { UKR_Form_43_mekhanizovana_reserved_manpower = 7343 }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = -7343
+				hidden_effect = {
+					set_variable = { UKR_Form_43_mekhanizovana_reserved_manpower = 7343 }
+				}
 			}
 		}
 		cancel_effect = {
-			add_manpower = var:UKR_Form_43_mekhanizovana_reserved_manpower
-			hidden_effect = { clear_variable = UKR_Form_43_mekhanizovana_reserved_manpower }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = var:UKR_Form_43_mekhanizovana_reserved_manpower
+				hidden_effect = { clear_variable = UKR_Form_43_mekhanizovana_reserved_manpower }
+			}
 		}
 		remove_effect = {
 			hidden_effect = { clear_variable = UKR_Form_43_mekhanizovana_reserved_manpower }
 			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_43_mekhanizovana"
 			custom_effect_tooltip = New_brigades_tt
-			hidden_effect = {
-				if = {
-					limit = {
-						UKR = {
-							controls_province = 6609
-						}
+			if = {
+				limit = { has_country_flag = UKR_june_pending_formations_initialized }
+				hidden_effect = {
+					if = {
+						limit = { controls_province = 6609 }
+						187 = { UKR_deploy_june_43 = yes }
 					}
-					load_oob = UKR_43mekhanizovana
+					else = { capital_scope = { UKR_deploy_june_43 = yes } }
 				}
-				else = {
-					load_oob = UKR_43mekhanizovana_alt
+			}
+			else = {
+				hidden_effect = {
+					if = {
+						limit = {
+							UKR = {
+								controls_province = 6609
+							}
+						}
+						load_oob = UKR_43mekhanizovana
+					}
+					else = {
+						load_oob = UKR_43mekhanizovana_alt
+					}
 				}
 			}
 		}
@@ -6643,9 +6846,14 @@ UKR_New_brigades_category = {
 		priority = 4500
 		icon = GFX_decision_UKR_Form_44tn
 		available = {
-			has_manpower > 5956
-			has_country_flag = UKR_33_brigade_formation_started
-			date > 2023.03.2
+			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				AND = {
+					has_manpower > 5956
+					has_country_flag = UKR_33_brigade_formation_started
+					date > 2023.03.2
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10000000
@@ -6653,42 +6861,61 @@ UKR_New_brigades_category = {
 		visible = {
 			original_tag = UKR
 			OR = {
+				has_country_flag = UKR_restoring_june_formations
+				has_decision = UKR_Form_44_mekhanizovana
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
-			tag = UKR
-			has_completed_focus = UKR_prepare_for_final_push
-
+					NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
+					tag = UKR
+					has_completed_focus = UKR_prepare_for_final_push
 				}
 			}
 		}
 		days_remove = 30
-		cost = 50
+		cost = UKR_june_formation_cost?50
 		complete_effect = {
-			add_manpower = -5957
-			hidden_effect = {
-				set_variable = { UKR_Form_44_mekhanizovana_reserved_manpower = 5957 }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = -5957
+				hidden_effect = {
+					set_variable = { UKR_Form_44_mekhanizovana_reserved_manpower = 5957 }
+				}
 			}
 		}
 		cancel_effect = {
-			add_manpower = var:UKR_Form_44_mekhanizovana_reserved_manpower
-			hidden_effect = { clear_variable = UKR_Form_44_mekhanizovana_reserved_manpower }
+			if = {
+				limit = { NOT = { has_country_flag = UKR_june_pending_formations_initialized } }
+				add_manpower = var:UKR_Form_44_mekhanizovana_reserved_manpower
+				hidden_effect = { clear_variable = UKR_Form_44_mekhanizovana_reserved_manpower }
+			}
 		}
 		remove_effect = {
 			hidden_effect = { clear_variable = UKR_Form_44_mekhanizovana_reserved_manpower }
-			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_43_mekhanizovana"
+			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_44_mekhanizovana"
 			custom_effect_tooltip = New_brigades_tt
-			hidden_effect = {
-				if = {
-					limit = {
-						UKR = {
-							controls_province = 14804
-						}
+			if = {
+				limit = { has_country_flag = UKR_june_pending_formations_initialized }
+				hidden_effect = {
+					if = {
+						limit = { controls_province = 14804 }
+						69 = { UKR_deploy_june_44 = yes }
 					}
-					load_oob = UKR_44mekhanizovana
+					else = { capital_scope = { UKR_deploy_june_44 = yes } }
 				}
-				else = {
-					load_oob = UKR_44mekhanizovana_alt
+			}
+			else = {
+				hidden_effect = {
+					if = {
+						limit = {
+							UKR = {
+								controls_province = 14804
+							}
+						}
+						load_oob = UKR_44mekhanizovana
+					}
+					else = {
+						load_oob = UKR_44mekhanizovana_alt
+					}
 				}
 			}
 		}
@@ -7008,31 +7235,47 @@ UKR_New_brigades_category = {
 		priority = 4460
 		icon = GFX_decision_UKR_Form_67TH
 		available = {
-			has_manpower > 6922
-			date > 2022.11.01
+			OR = {
+				AND = {
+					check_variable = { global.SCENARIO_SELECTED = 3 }
+					has_manpower > 4042
+				}
+				AND = {
+					NOT = { check_variable = { global.SCENARIO_SELECTED = 3 } }
+					has_manpower > 6922
+				}
+			}
+			OR = {
+				AND = { check_variable = { global.SCENARIO_SELECTED = 1 } date > 2022.11.01 }
+				AND = { check_variable = { global.SCENARIO_SELECTED > 1 } date > 2022.09.30 }
+			}
 		}
 		ai_will_do = {
 			factor = 10000000
 		}
 		visible = {
 			original_tag = UKR
+			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
+			NOT = { has_country_flag = UKR_67_formation_done }
 			OR = {
 				has_country_flag = UKR_debug_all_brigade_formations_visible
-				AND = {
-			NOT = { has_country_flag = UKR_september_67_assault_formed }
-			NOT = { has_country_flag = es_ukr_2023_preformed_brigades }
-			tag = UKR
-			has_completed_focus = UKR_operational_pause
-
-				}
+				check_variable = { global.SCENARIO_SELECTED = 3 }
+				AND = { tag = UKR has_completed_focus = UKR_operational_pause }
 			}
 		}
 		days_remove = 45
 		cost = 50
 		complete_effect = {
-			add_manpower = -6923
-			hidden_effect = {
-				set_variable = { UKR_Form_67_mekhanizovana_reserved_manpower = 6923 }
+			if = {
+				limit = { check_variable = { global.SCENARIO_SELECTED = 3 } }
+				# Deduct three mechanized battalions and one rifle battalion already on the map.
+				# 6923 - (3 * 695 + 795) = 4043
+				add_manpower = -4043
+				hidden_effect = { set_variable = { UKR_Form_67_mekhanizovana_reserved_manpower = 4043 } }
+			}
+			else = {
+				add_manpower = -6923
+				hidden_effect = { set_variable = { UKR_Form_67_mekhanizovana_reserved_manpower = 6923 } }
 			}
 		}
 		cancel_effect = {
@@ -7042,8 +7285,13 @@ UKR_New_brigades_category = {
 		remove_effect = {
 			hidden_effect = { clear_variable = UKR_Form_67_mekhanizovana_reserved_manpower }
 			log = "[GetDateText]: [Root.GetName]: Decision UKR_Form_67_mekhanizovana"
-			custom_effect_tooltip = New_brigades_tt
+			if = {
+				limit = { check_variable = { global.SCENARIO_SELECTED = 3 } }
+				custom_effect_tooltip = UKR_67_duk_tt
+			}
+			else = { custom_effect_tooltip = New_brigades_tt }
 			hidden_effect = {
+				set_country_flag = UKR_67_formation_done
 				if = {
 					limit = {
 						UKR = {
@@ -12989,22 +13237,30 @@ UKR_New_brigades_category = {
 		icon = GFX_decision_UKR_assault_1_kotsiubailo_battalion
 		visible = {
 			original_tag = UKR
+			NOT = { has_country_flag = es_unit_group_ukr_assault_kotsiubailo_battalion }
 			OR = {
+				has_country_flag = UKR_restoring_kotsiubailo
+				has_decision = UKR_form_kotsiubailo_battalion
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
-			NOT = { custom_trigger_tooltip = { tooltip = UKR_assault_condition_2023_preformed_tt has_country_flag = es_ukr_2023_preformed_brigades } }
-			NOT = { has_country_flag = UKR_september_67_assault_formed }
-			tag = UKR
-			custom_trigger_tooltip = { tooltip = UKR_assault_condition_formation_unlocked_tt has_country_flag = UKR_assault_template_editing_unlocked }
-
+					tag = UKR
+					custom_trigger_tooltip = { tooltip = UKR_assault_condition_formation_unlocked_tt has_country_flag = UKR_assault_template_editing_unlocked }
 				}
 			}
 		}
 		available = {
-			date > 2023.05.09
+			OR = {
+				has_country_flag = UKR_restoring_kotsiubailo
+				AND = { check_variable = { global.SCENARIO_SELECTED = 1 } date > 2023.05.09 }
+				AND = {
+					check_variable = { global.SCENARIO_SELECTED > 1 }
+					date > 2023.06.20
+					custom_trigger_tooltip = { tooltip = UKR_67_required_tt has_country_flag = UKR_67_formation_done }
+				}
+			}
 			OR = { controls_province = 18569 controls_province = 11555 }
 		}
-		cost = 10
+		cost = UKR_kotsiubailo_cost?10
 		days_remove = 10
 		fire_only_once = yes
 		cancel_trigger = {
@@ -13016,7 +13272,12 @@ UKR_New_brigades_category = {
 			}
 		}
 		remove_effect = {
-			custom_effect_tooltip = UKR_form_kotsiubailo_battalion_effect_tt
+			if = {
+				limit = { check_variable = { global.SCENARIO_SELECTED > 1 } }
+				custom_effect_tooltip = UKR_kotsiubailo_transfer_tt
+				hidden_effect = { delete_unit = { id = 11006701 disband = yes } }
+			}
+			else = { custom_effect_tooltip = UKR_form_kotsiubailo_battalion_effect_tt }
 			hidden_effect = {
 				if = {
 					limit = { controls_province = 18569 }
@@ -13356,7 +13617,6 @@ UKR_New_brigades_category = {
 				has_country_flag = UKR_debug_all_brigade_formations_visible
 				AND = {
 			NOT = { custom_trigger_tooltip = { tooltip = UKR_assault_condition_formation_precompleted_tt has_country_flag = es_ukr_assault_formation_precompleted } }
-			NOT = { has_country_flag = UKR_september_67_assault_formed }
 			tag = UKR
 
 				}

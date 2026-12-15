@@ -24286,6 +24286,10 @@ RUS_real_man_business_categories = {
 			log = "[GetDateText]: [Root.GetName]: Decision RUS_55_Marine_Division"
 			custom_effect_tooltip = 55_Marine_Division_tt
 			hidden_effect = { 
+				if = {
+					limit = { check_variable = { global.SCENARIO_SELECTED = 2 } }
+					set_country_flag = es_rus_tiger_reorganized
+				}
 				load_oob = RUS_55_Marine_Division
 				es_remove_rus_8dc15014c855 = yes
 				es_remove_rus_4d2acc14f2d8 = yes
@@ -31031,6 +31035,7 @@ RUS_Genshtab_redoubt = {
 		timeout_effect = {
 			custom_effect_tooltip = RUS_expand_5_terek_tt
 			hidden_effect = {
+				set_country_flag = es_rus_enisei_integrated
 				delete_unit = { id = 27802001 disband = yes }
 				ensure_unit_template_RUS_shturmovoy_batalion = yes
 				if = {
@@ -31780,12 +31785,19 @@ RUS_Genshtab_redoubt = {
 			factor = 110
 		}
 		visible = {
-		    NOT = { check_variable = { global.SCENARIO_SELECTED > 1 } }
+			OR = {
+				check_variable = { global.SCENARIO_SELECTED = 1 }
+				check_variable = { global.SCENARIO_SELECTED = 2 }
+			}
+			NOT = { has_country_flag = es_rus_tiger_reorganized }
 		}
-
 		available = {
-
+			OR = {
+				check_variable = { global.SCENARIO_SELECTED = 1 }
+				date > 2022.05.31
+			}
 		}
+		cancel_trigger = { has_country_flag = es_rus_tiger_reorganized }
 		complete_effect = {
 			hidden_effect = {
 				add_command_power = -5
@@ -31804,44 +31816,10 @@ RUS_Genshtab_redoubt = {
 				RUS_Redut_artilleriyskoe_podrazdelenie_Genshtaba_equipment_40 = yes
 				RUS_Redut_motorizovannoe_podrazdelenie_Genshtaba_equipment_40 = yes
 				if = {
-				    limit = {
-						has_country_flag = RUS_training_obrspn_16_cf
-					}
-					39 = {
-						create_unit = {
-							division = "name = \"Dobrovol'cheskiy otryad «Tigr» 155-y otdel'noy brigady morskoy pekhoty\" division_template = \"Dobrovol'cheskoe podrazdelenie Genshtaba (Redut)\" force_equipment_variants = { sov_artillery_d30_equipment = { owner = \"RUS\" amount = 6 } imv_medium_1_equipment = { owner = \"RUS\" version_name = \"\\\"Tigr\\\"\" } imv_light_3_equipment = { owner = \"RUS\" version_name = \"Ural-6350\" } } start_experience_factor = 0.3 start_equipment_factor = 1"
-							owner = RUS
-							prioritize_location = 1466
-							count = 1
-							id = 27807301
-						}
-							create_unit = {
-							division = "name = \"2-y artilleriyskiy batal'on Spetsial'nogo podrazdeleniya Genshtaba «Tigr»\" division_template = \"Artilleriyskiy batalion (Redut)\" start_experience_factor = 0.35 start_equipment_factor = 0.01 force_equipment_variants = { imv_light_3_equipment = { owner = \"RUS\" version_name = \"Ural-6350\" } }"
-							owner = RUS
-							prioritize_location = 13922
-							count = 1
-							id = 27807302
-				    	}
-			    	}
+					limit = { check_variable = { global.SCENARIO_SELECTED = 2 } }
+					844 = { es_rus_spawn_redut_tiger = yes }
 				}
-				else = {
-					39 = {
-						create_unit = {
-							division = "name = \"Dobrovol'cheskiy otryad «Tigr» 155-y otdel'noy brigady morskoy pekhoty\" division_template = \"Dobrovol'cheskoe podrazdelenie Genshtaba (Redut)\" force_equipment_variants = { sov_artillery_d30_equipment = { owner = \"RUS\" amount = 6 } imv_medium_1_equipment = { owner = \"RUS\" version_name = \"\\\"Tigr\\\"\" } imv_light_3_equipment = { owner = \"RUS\" version_name = \"Ural-6350\" } } start_experience_factor = 0.3 start_equipment_factor = 1"
-							owner = RUS
-							prioritize_location = 1466
-							count = 1
-							id = 27807301
-						}
-							create_unit = {
-							division = "name = \"2-y artilleriyskiy batal'on Spetsial'nogo podrazdeleniya Genshtaba «Tigr»\" division_template = \"Artilleriyskiy batalion (Redut)\" start_experience_factor = 0.2 start_equipment_factor = 0.01 force_equipment_variants = { imv_light_3_equipment = { owner = \"RUS\" version_name = \"Ural-6350\" } }"
-							owner = RUS
-							prioritize_location = 13922
-							count = 1
-							id = 27807302
-				    	}
-			    	}
-				}
+				else = { 39 = { es_rus_spawn_redut_tiger = yes } }
 			}	
 		}
 	}
@@ -33903,6 +33881,64 @@ RUS_Genshtab_redoubt = {
 		}
     }
 
+	# Ordinary recruitment decisions in the April and September bookmarks.
+	# The January bookmark keeps its original Redut mission chain.
+	RUS_Arbat = {
+		icon = GFX_RUS_Arbat
+		fire_only_once = yes
+		days_remove = 45
+		visible = {
+			OR = {
+				check_variable = { global.SCENARIO_SELECTED = 2 }
+				check_variable = { global.SCENARIO_SELECTED = 3 }
+			}
+		}
+		available = { date > 2022.08.04 }
+		ai_will_do = { factor = 110 }
+		remove_effect = {
+			custom_effect_tooltip = RUS_first_batalion_arbat_cet
+			hidden_effect = { es_rus_spawn_delayed_arbat = yes }
+		}
+	}
+
+	RUS_form_enisei = {
+		icon = GFX_RUS_genshtab_specforces
+		fire_only_once = yes
+		days_remove = 45
+		visible = {
+			OR = {
+				check_variable = { global.SCENARIO_SELECTED = 2 }
+				check_variable = { global.SCENARIO_SELECTED = 3 }
+			}
+			NOT = { has_country_flag = es_rus_enisei_integrated }
+		}
+		available = { date > 2022.08.31 }
+		cancel_trigger = { has_country_flag = es_rus_enisei_integrated }
+		ai_will_do = { factor = 110 }
+		remove_effect = {
+			custom_effect_tooltip = RUS_form_enisei_tt
+			hidden_effect = { es_rus_spawn_delayed_enisei = yes }
+		}
+	}
+
+	RUS_Stalingrad = {
+		icon = GFX_RUS_Stalingrad
+		fire_only_once = yes
+		days_remove = 45
+		visible = {
+			OR = {
+				check_variable = { global.SCENARIO_SELECTED = 2 }
+				check_variable = { global.SCENARIO_SELECTED = 3 }
+			}
+		}
+		available = { date > 2022.10.31 }
+		ai_will_do = { factor = 110 }
+		remove_effect = {
+			custom_effect_tooltip = RUS_first_batalion_stalingrad_cet
+			hidden_effect = { es_rus_spawn_delayed_stalingrad = yes }
+		}
+	}
+
 	RUS_first_batalion_arbat = {
         icon = GFX_RUS_Arbat
 
@@ -33922,7 +33958,7 @@ RUS_Genshtab_redoubt = {
                 flag = RUS_allow_dobr_podz_2_cf
                 days > 30
             }
-			NOT = { check_variable = { global.SCENARIO_SELECTED > 2 } }
+			check_variable = { global.SCENARIO_SELECTED = 1 }
 		}
 
 		timeout_effect = {
@@ -33993,7 +34029,7 @@ RUS_Genshtab_redoubt = {
                 flag = RUS_allow_dobr_podz_2_cf
                 days > 60
             }
-			NOT = { check_variable = { global.SCENARIO_SELECTED > 2 } }
+			check_variable = { global.SCENARIO_SELECTED = 1 }
 		}
 
 		timeout_effect = {
