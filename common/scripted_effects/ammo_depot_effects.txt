@@ -441,6 +441,7 @@ ammo_depot_mark_front = {
 		set_temp_variable = { ammo_depot_mf = THIS }
 		every_controlled_state = {
 			clr_state_flag = ammo_depot_front
+			clr_state_flag = ammo_depot_artillery
 			if = {
 				limit = {
 					any_neighbor_state = {
@@ -448,6 +449,19 @@ ammo_depot_mark_front = {
 					}
 				}
 				set_state_flag = ammo_depot_front
+				# Есть ли в области артиллерия любой воюющей страны. Проверка meta_trigger — здесь, в эффекте
+				# (главный поток), а рейд читает только флаг: в триггерах рейда meta_trigger вызывал вылет в мультиплеере
+				set_temp_variable = { ammo_depot_state = THIS }
+				if = {
+					limit = {
+						any_country = {
+							has_war = yes
+							divisions_in_state = { state = var:ammo_depot_state size > 0 }
+							ammo_depot_has_consumers_in_hit_state = yes
+						}
+					}
+					set_state_flag = ammo_depot_artillery
+				}
 			}
 		}
 	}
@@ -456,6 +470,7 @@ ammo_depot_mark_front = {
 		every_controlled_state = {
 			limit = { has_state_flag = ammo_depot_front }
 			clr_state_flag = ammo_depot_front
+			clr_state_flag = ammo_depot_artillery
 		}
 	}
 }

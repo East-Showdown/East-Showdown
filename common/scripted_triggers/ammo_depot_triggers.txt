@@ -1,19 +1,9 @@
 # num_battalions_in_states принимает только числа в тексте: стейт и порог подставляет meta_trigger.
+# 2026-12-21: meta_trigger — ТОЛЬКО в эффектах (главный поток). В триггерах рейдов (show_target/available/launchable)
+# его нельзя: игра проверяет цели рейдов в нескольких потоках, meta_trigger там падает (вылет в мультиплеере 2026-12-13).
 # Переменная со стейтом хранит не номер: номер даёт GetID, формат [?var|0] выводит мусор
 
-# В триггерах рейда; требует temp target_state, scope — страна-жертва
-ammo_depot_state_has_consumers = {
-	meta_trigger = {
-		text = {
-			num_battalions_in_states = {
-				count > 0
-				states = { [STATE] }
-				types = { towed_art artillery sp_art support_spa sp_heavy_art support_heavy_spa MRLS support_mlrs TOS support_tos }
-			}
-		}
-		STATE = "[?target_state.GetID]"
-	}
-}
+
 
 # Требует temp ammo_depot_state, ammo_depot_type (1-4), ammo_depot_probe; scope — страна-жертва.
 # 2026-11-10: 4 группы с одинаковым расходом вместо 10 типов (каждая проверка перебирает всю армию страны)
@@ -115,18 +105,7 @@ ammo_depot_side_has_drone_recon = {
 	}
 }
 
-# В триггерах рейда; scope — атакующий, требует temp target_state.
-# Сначала дешёвая проверка контролёра (FROM), полный перебор стран — только если у него нет артиллерии в области
-ammo_depot_enemy_consumers_in_target = {
-	OR = {
-		FROM = { ammo_depot_state_has_consumers = yes }
-		any_country = {
-			has_war_with = ROOT
-			divisions_in_state = { state = var:target_state size > 0 }
-			ammo_depot_state_has_consumers = yes
-		}
-	}
-}
+
 
 # Есть ли у страны (scope) артиллерия, расходующая боеприпасы, в области temp ammo_depot_state — одна проверка
 ammo_depot_has_consumers_in_hit_state = {
