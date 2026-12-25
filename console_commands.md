@@ -6,6 +6,7 @@ add_ammunition <число> - добавляет готовые к примен�
 Позиция <pos> = номер объекта 0-28 (как в рейдах и решениях). Вывод — в консоль и game.log.
 <pos> = object position 0-28 (same as raids/decisions). Output goes to the console and game.log.
 
+bridge_rail [pos] - контроллеры островка и берега, наличие ЖД (по умолчанию 22) / island and bank controllers, rail path (default 22)
 bridge_list - список всех мостов/дамб: HP, порог блокировки, заблокирован, разрушен, эрозия, владелец / list all objects
 bridge_info <pos> - информация об одном объекте (позиция обязательна, напр. bridge_info 16) / one object (position required, e.g. bridge_info 16)
 bridge_hp <pos> <hp> - задать HP и сразу применить блокировку/разрушение / set HP, apply blocking and destruction at once

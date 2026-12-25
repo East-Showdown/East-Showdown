@@ -1,0 +1,181 @@
+# Dnipro object indices are stable across scenarios. Preserve Kyiv's original ID.
+# tools/bake_dnipro_dams.py aligns the meshes and poses. Keep all map yaw at zero.
+# Keep the six objects active across zoom levels (max camera height 3000).
+# The Kakhovka crossing runs in reverse CSV order to face downstream.
+es_dnipro_hpp_spawn_if_missing = {
+	if = {
+		limit = { NOT = { has_global_flag = es_dnipro_hpps_aligned_v2 } }
+		# 0 - kyiv
+		create_entity = {
+			entity = es_kyiv_hpp_entity
+			min_zoom = 4000
+			id = 159497
+			x = 1839
+			y = 1520
+			z = 0
+			rotation = 0
+			scale = 1
+		}
+		if = {
+			limit = { check_variable = { global.dnipro_obj_is_destroyed^0 = 1 } }
+			set_entity_animation = { id = 159497 animation = "ruin" }
+			set_global_flag = es_kyiv_hpp_breached
+		}
+		# 8 - kaniv
+		create_entity = {
+			entity = es_kaniv_hpp_entity
+			min_zoom = 4000
+			id = 159505
+			x = 1980
+			y = 1333.5
+			z = 0.15
+			rotation = 0
+			scale = 0.8
+		}
+		if = {
+			limit = { check_variable = { global.dnipro_obj_is_destroyed^8 = 1 } }
+			set_entity_animation = { id = 159505 animation = "ruin" }
+			set_global_flag = es_kaniv_hpp_breached
+		}
+		# 10 - kremenchuk
+		create_entity = {
+			entity = es_kremenchuk_hpp_entity
+			min_zoom = 4000
+			id = 159507
+			x = 2240
+			y = 1179
+			z = 0.2
+			rotation = 0
+			scale = 0.75
+		}
+		if = {
+			limit = { check_variable = { global.dnipro_obj_is_destroyed^10 = 1 } }
+			set_entity_animation = { id = 159507 animation = "ruin" }
+			set_global_flag = es_kremenchuk_hpp_breached
+		}
+		# 12 - kamianske
+		create_entity = {
+			entity = es_kamianske_hpp_entity
+			min_zoom = 4000
+			id = 159509
+			x = 2429.92
+			y = 1061.76
+			z = 0
+			rotation = 0
+			scale = 1.04
+		}
+		if = {
+			limit = { check_variable = { global.dnipro_obj_is_destroyed^12 = 1 } }
+			set_entity_animation = { id = 159509 animation = "ruin" }
+			set_global_flag = es_kamianske_hpp_breached
+		}
+		# 19 - dnipro
+		create_entity = {
+			entity = es_dnipro_hpp_entity
+			min_zoom = 4000
+			id = 159516
+			x = 2509
+			y = 912
+			z = 0.08
+			rotation = 0
+			scale = 0.89
+		}
+		if = {
+			limit = { check_variable = { global.dnipro_obj_is_destroyed^19 = 1 } }
+			set_entity_animation = { id = 159516 animation = "ruin" }
+			set_global_flag = es_dnipro_hpp_breached
+		}
+		# 21 - kakhovka
+		create_entity = {
+			entity = es_kakhovka_hpp_entity
+			min_zoom = 4000
+			id = 159518
+			x = 2256.5
+			y = 676
+			z = 0.12
+			rotation = 0
+			scale = 0.84
+		}
+		if = {
+			limit = { check_variable = { global.dnipro_obj_is_destroyed^21 = 1 } }
+			set_entity_animation = { id = 159518 animation = "ruin" }
+			set_global_flag = es_kakhovka_hpp_breached
+		}
+		set_global_flag = es_dnipro_hpps_aligned_v2
+	}
+}
+
+# next_state changes the visible pose. Also persist ruin in the map entity.
+es_dnipro_hpp_breach = {
+	es_dnipro_hpp_spawn_if_missing = yes
+	if = {
+		limit = { check_variable = { i = 0 } }
+		set_entity_animation = { id = 159497 animation = "breach" }
+		set_global_flag = es_kyiv_hpp_breached
+		BOR = { country_event = { id = es_hpp_settle.1 hours = 6 } }
+	}
+	else_if = {
+		limit = { check_variable = { i = 8 } }
+		set_entity_animation = { id = 159505 animation = "breach" }
+		set_global_flag = es_kaniv_hpp_breached
+		BOR = { country_event = { id = es_hpp_settle.9 hours = 6 } }
+	}
+	else_if = {
+		limit = { check_variable = { i = 10 } }
+		set_entity_animation = { id = 159507 animation = "breach" }
+		set_global_flag = es_kremenchuk_hpp_breached
+		BOR = { country_event = { id = es_hpp_settle.11 hours = 6 } }
+	}
+	else_if = {
+		limit = { check_variable = { i = 12 } }
+		set_entity_animation = { id = 159509 animation = "breach" }
+		set_global_flag = es_kamianske_hpp_breached
+		BOR = { country_event = { id = es_hpp_settle.13 hours = 6 } }
+	}
+	else_if = {
+		limit = { check_variable = { i = 19 } }
+		set_entity_animation = { id = 159516 animation = "breach" }
+		set_global_flag = es_dnipro_hpp_breached
+		BOR = { country_event = { id = es_hpp_settle.20 hours = 6 } }
+	}
+	else_if = {
+		limit = { check_variable = { i = 21 } }
+		set_entity_animation = { id = 159518 animation = "breach" }
+		set_global_flag = es_kakhovka_hpp_breached
+		BOR = { country_event = { id = es_hpp_settle.22 hours = 6 } }
+	}
+}
+
+# A reset clears is_destroyed. Never restart idle on an unchanged station.
+es_dnipro_hpp_restore_if_needed = {
+	if = {
+		limit = { check_variable = { i = 0 } has_global_flag = es_kyiv_hpp_breached }
+		set_entity_animation = { id = 159497 animation = "idle" }
+		clr_global_flag = es_kyiv_hpp_breached
+	}
+	else_if = {
+		limit = { check_variable = { i = 8 } has_global_flag = es_kaniv_hpp_breached }
+		set_entity_animation = { id = 159505 animation = "idle" }
+		clr_global_flag = es_kaniv_hpp_breached
+	}
+	else_if = {
+		limit = { check_variable = { i = 10 } has_global_flag = es_kremenchuk_hpp_breached }
+		set_entity_animation = { id = 159507 animation = "idle" }
+		clr_global_flag = es_kremenchuk_hpp_breached
+	}
+	else_if = {
+		limit = { check_variable = { i = 12 } has_global_flag = es_kamianske_hpp_breached }
+		set_entity_animation = { id = 159509 animation = "idle" }
+		clr_global_flag = es_kamianske_hpp_breached
+	}
+	else_if = {
+		limit = { check_variable = { i = 19 } has_global_flag = es_dnipro_hpp_breached }
+		set_entity_animation = { id = 159516 animation = "idle" }
+		clr_global_flag = es_dnipro_hpp_breached
+	}
+	else_if = {
+		limit = { check_variable = { i = 21 } has_global_flag = es_kakhovka_hpp_breached }
+		set_entity_animation = { id = 159518 animation = "idle" }
+		clr_global_flag = es_kakhovka_hpp_breached
+	}
+}
