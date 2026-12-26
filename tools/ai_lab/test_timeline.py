@@ -60,6 +60,21 @@ class TimelineTests(unittest.TestCase):
 
     def test_audited_historical_events_use_their_calendar_dates(self):
         expected = {
+            "ukr.71": date(2022, 4, 21),
+            "DPR.9": date(2022, 8, 3),
+            "rus.96": date(2023, 7, 21),
+            "ukr_volunteer.2": date(2024, 8, 7),
+            "gpt.2": date(2024, 9, 12),
+            "holy_news.4": date(2025, 5, 2),
+            "kaz.1": date(2022, 1, 4),
+            "news.105": date(2022, 1, 5),
+            "news.106": date(2022, 1, 6),
+            "rus.221": date(2022, 1, 16),
+            "re_event_u.2": date(2022, 2, 25),
+            "re_event_r.5": date(2022, 11, 18),
+            "news.1023": date(2026, 2, 1),
+            "pol.11": date(2023, 9, 15),
+            "news.208": date(2024, 7, 13),
             "ukr.799": date(2022, 1, 13),
             "rus.222": date(2022, 1, 18),
             "news.347": date(2022, 1, 21),
@@ -114,7 +129,7 @@ class TimelineTests(unittest.TestCase):
             "events/RUS.txt", "events/WGN.txt", "events/SMO.txt", "events/UKR.txt",
             "common/on_actions/ES_caucasus_on_actions.txt", "common/on_actions/es_on_actions.txt",
             "common/national_focus/RUS_before_start_SMO.txt", "events/DPR.txt", "events/NewsEvents.txt",
-            "events/BOR.txt",
+            "events/BOR.txt", "events/KAZ.txt", "events/RandomEvent.txt",
         ):
             calls = re.findall(r"(?m)^[ \t]+[^\n]*?" + event_call, read(path))
             self.assertFalse(set(expected).intersection(calls), path)
@@ -143,6 +158,12 @@ class TimelineTests(unittest.TestCase):
         rus = children(read("history/countries/RUS - Russia.txt"))["2022.04.01"]
         self.assertIn("retire_character = vladimir_zhirinovsky", rus)
         self.assertIn("leonid_slutsky = { promote_character = yes }", rus)
+
+    def test_polish_election_countdown_starts_with_the_campaign(self):
+        event = next(body for name, _, _, body in blocks(read("events/POL.txt"))
+                     if name == "country_event" and re.search(r"\bid\s*=\s*pol\.11\b", body))
+        self.assertIn("activate_mission = POL_elections", children(event)["immediate"])
+        self.assertIn("days_mission_timeout = 30", read("common/decisions/POL_decisions.txt"))
 
     def test_congress_chain_retains_correct_vote_date(self):
         news = read("events/NewsEvents.txt")
