@@ -39,7 +39,8 @@ def unit_ids(filename):
 class TimelineTests(unittest.TestCase):
     def test_calendar_has_one_day_and_one_persistent_flag_per_row(self):
         flags = []
-        event_ids = set()
+        calls = set()
+        previous_day = date.min
         for row in calendar_rows():
             limit = children(row)["limit"]
             day = parse_date(re.search(r"NOT\s*=\s*\{\s*date < ([\d.]+)", limit)[1])
@@ -50,70 +51,107 @@ class TimelineTests(unittest.TestCase):
             guard = re.search(r"NOT\s*=\s*\{\s*has_global_flag = (\w+)\s*\}", limit)[1]
             self.assertEqual(re.findall(r"set_global_flag = (\w+)", row), [guard])
             self.assertRegex(row, r"(?:country|news|unit_leader)_event\s*=\s*\{\s*id\s*=")
-            event_ids.update(re.findall(r"(?:country|news|unit_leader)_event\s*=\s*\{\s*id\s*=\s*([\w.]+)", row))
+            calls.update(re.findall(r"(\w+_event)\s*=\s*\{\s*id\s*=\s*([\w.]+)", row))
+            self.assertGreaterEqual(day, previous_day)
+            previous_day = day
             flags.append(guard)
         self.assertEqual(len(flags), len(set(flags)))
-        defined = set()
+        defined = Counter()
         for path in (ROOT / "events").glob("*.txt"):
-            defined.update(re.findall(r"(?m)^\s*id\s*=\s*([\w.]+)\s*$", clean(path.read_text(encoding="utf-8-sig"))))
-        self.assertFalse(event_ids - defined)
+            for kind, _, _, body in blocks(read(path)):
+                match = re.search(r"\bid\s*=\s*([\w.]+)", body)
+                if match:
+                    defined[kind, match[1]] += 1
+        for call in calls:
+            self.assertEqual(defined[call], 1, call)
 
     def test_audited_historical_events_use_their_calendar_dates(self):
         expected = {
-            "ukr.71": date(2022, 4, 21),
-            "DPR.9": date(2022, 8, 3),
-            "rus.96": date(2023, 7, 21),
-            "ukr_volunteer.2": date(2024, 8, 7),
-            "gpt.2": date(2024, 9, 12),
-            "holy_news.4": date(2025, 5, 2),
             "kaz.1": date(2022, 1, 4),
             "news.105": date(2022, 1, 5),
             "news.106": date(2022, 1, 6),
-            "rus.221": date(2022, 1, 16),
-            "re_event_u.2": date(2022, 2, 25),
-            "re_event_r.5": date(2022, 11, 18),
-            "news.1023": date(2026, 2, 1),
-            "pol.11": date(2023, 9, 15),
-            "news.208": date(2024, 7, 13),
+            "ukr_petliura_content.4": date(2022, 1, 6),
             "ukr.799": date(2022, 1, 13),
+            "rus.221": date(2022, 1, 16),
+            "ukr_petliura_content.5": date(2022, 1, 17),
             "rus.222": date(2022, 1, 18),
+            "WGN.51": date(2022, 1, 19),
+            "kaz.3": date(2022, 1, 19),
+            "che.28": date(2022, 1, 21),
             "news.347": date(2022, 1, 21),
             "ukr_hidden.1": date(2022, 1, 30),
             "rus.214": date(2022, 2, 7),
+            "ukr_rus_branch.1": date(2022, 2, 8),
             "rus.223": date(2022, 2, 9),
             "ukr_hidden.2": date(2022, 2, 10),
+            "rus.224": date(2022, 2, 11),
             "ukr_hidden.3": date(2022, 2, 13),
             "news.372": date(2022, 2, 15),
+            "re_event_u.2": date(2022, 2, 25),
             "ukr.70": date(2022, 3, 2),
-            "rus.33": date(2022, 3, 18),
-            "rus.2": date(2022, 4, 6),
-            "ukr.96": date(2023, 9, 7),
-            "news.190": date(2023, 9, 28),
-            "news.209": date(2023, 3, 1),
-            "news.207": date(2024, 11, 6),
-            "ukr_advisors_events.9": date(2026, 1, 5),
-            "che.28": date(2022, 1, 21),
             "DPR.2": date(2022, 3, 5),
+            "re_event_u.14": date(2022, 3, 16),
+            "rus.33": date(2022, 3, 18),
+            "re_event_r.1": date(2022, 3, 27),
             "word.16": date(2022, 4, 1),
+            "rus.2": date(2022, 4, 6),
+            "re_event_u.3": date(2022, 4, 8),
+            "ukr.71": date(2022, 4, 21),
             "news.362": date(2022, 5, 9),
+            "DPR.9": date(2022, 8, 3),
             "word.17": date(2022, 8, 9),
+            "WGN.33": date(2022, 9, 26),
             "rus.36": date(2022, 9, 26),
             "ukr.97": date(2022, 10, 23),
+            "rus.247": date(2022, 10, 24),
             "WGN.23": date(2022, 11, 13),
+            "re_event_r.5": date(2022, 11, 18),
+            "rus.238": date(2022, 12, 27),
+            "es_ukr_recon_expansion.1": date(2023, 1, 1),
+            "rus.231": date(2023, 1, 5),
+            "WGN.24": date(2023, 2, 6),
+            "rus_hidden.11": date(2023, 2, 16),
+            "news.209": date(2023, 3, 1),
             "rus.34": date(2023, 4, 2),
             "rus.35": date(2023, 4, 2),
             "news.197": date(2023, 4, 4),
             "WGN.28": date(2023, 4, 23),
             "rus.249": date(2023, 5, 21),
             "WGN.54": date(2023, 6, 2),
-            "news.323": date(2023, 10, 3),
+            "es_grain_deal.1": date(2023, 7, 17),
+            "rus.96": date(2023, 7, 21),
+            "ukr.96": date(2023, 9, 7),
+            "pol.11": date(2023, 9, 15),
+            "news.190": date(2023, 9, 28),
+            "news.323": date(2023, 9, 30),
+            "news.324": date(2023, 12, 6),
+            "news.326": date(2023, 12, 14),
+            "news.325": date(2024, 1, 10),
+            "news.327": date(2024, 1, 22),
+            "news.328": date(2024, 1, 27),
+            "news.329": date(2024, 2, 7),
+            "news.330": date(2024, 2, 12),
             "rus.291": date(2024, 2, 16),
+            "news.786": date(2024, 3, 1),
             "news.198": date(2024, 3, 7),
+            "news.331": date(2024, 3, 12),
+            "news.332": date(2024, 4, 16),
+            "news.333": date(2024, 4, 20),
             "ukr_news.1": date(2024, 7, 8),
+            "news.208": date(2024, 7, 13),
             "ukr.107": date(2024, 7, 19),
+            "ukr_volunteer.2": date(2024, 8, 7),
+            "gpt.2": date(2024, 9, 12),
+            "news.207": date(2024, 11, 6),
             "ukr_news.2": date(2025, 2, 12),
             "ukr.104": date(2025, 3, 14),
             "ukr.105": date(2025, 5, 1),
+            "holy_news.4": date(2025, 5, 2),
+            "es_ukr_153.1": date(2025, 6, 1),
+            "rus.950": date(2025, 10, 3),
+            "ukr_advisors_events.11": date(2026, 1, 2),
+            "ukr_advisors_events.9": date(2026, 1, 5),
+            "news.1023": date(2026, 2, 1),
         }
         found = {}
         event_call = r"(?:country|news)_event\s*=\s*\{\s*id\s*=\s*([\w.]+)"
@@ -125,15 +163,40 @@ class TimelineTests(unittest.TestCase):
                     found[event_id] = day
         self.assertEqual(found, expected)
 
-        for path in (
-            "events/RUS.txt", "events/WGN.txt", "events/SMO.txt", "events/UKR.txt",
-            "common/on_actions/ES_caucasus_on_actions.txt", "common/on_actions/es_on_actions.txt",
-            "common/national_focus/RUS_before_start_SMO.txt", "events/DPR.txt", "events/NewsEvents.txt",
-            "events/BOR.txt", "events/KAZ.txt", "events/RandomEvent.txt",
-        ):
-            calls = re.findall(r"(?m)^[ \t]+[^\n]*?" + event_call, read(path))
-            self.assertFalse(set(expected).intersection(calls), path)
-        self.assertFalse((ROOT / "common/on_actions/ES_news_word_on_actions.txt").exists())
+        # Both ID forms can schedule an event, including from nested options.
+        production_call = re.compile(
+            r"\b(?:country|news|unit_leader)_event\s*=\s*(?:\{\s*id\s*=\s*)?([\w]+\.\d+)\b"
+        )
+        for folder in ("events", "common/on_actions", "common/national_focus",
+                       "common/scripted_effects", "common/decisions", "history/countries"):
+            for path in (ROOT / folder).glob("*.txt"):
+                if path.name in ("ES_calendar_on_actions.txt", "Debug_decisions.txt"):
+                    continue
+                source = read(path)
+                if folder == "events":
+                    source = "\n".join(body for _, _, _, body in blocks(source))
+                self.assertFalse(set(expected).intersection(production_call.findall(source)), path)
+
+    def test_wagner_influence_does_not_restart_after_the_march(self):
+        triggers = children(read("common/scripted_triggers/WGN_march_triggers.txt"))
+        check = triggers["es_wgn_influence_can_start"]
+        self.assertIn("has_start_date < 2023.6.1", check)
+        self.assertIn("NOT = { has_global_flag = WGN_march_flag }", check)
+        self.assertIn("NOT = { has_global_flag = es_wgn_influence_started }", check)
+        rus = read("events/RUS.txt")
+        daily = read("common/on_actions/es_on_actions.txt")
+        for script in (daily, rus):
+            self.assertIn("NOT = { has_global_flag = es_wgn_influence_queued }", script)
+            self.assertIn("set_global_flag = es_wgn_influence_queued", script)
+        self.assertNotIn("set_global_flag = RUS_WGN_Shell_def_started", read("common/on_actions/ES_scenarios_on_actions.txt"))
+        self.assertIn("trigger = { es_wgn_influence_can_start = yes }", rus)
+        self.assertIn("set_global_flag = es_wgn_influence_started", rus)
+        self.assertNotIn("id = rus.171", read("events/WGN.txt"))
+        for script, key, end in ((rus, "rus.239", "2022.9.27"), (read("events/WGN.txt"), "WGN.33", "2022.9.27"),
+                                 (read("events/WGN.txt"), "WGN.23", "2022.11.14"), (read("events/NewsEvents.txt"), "news.154", "2022.11.14")):
+            event = next(body for _, _, _, body in blocks(script)
+                         if re.search(r"^\s*id\s*=\s*" + re.escape(key) + r"\b", body))
+            self.assertIn("date < " + end, children(event)["trigger"], key)
 
     def test_nuzhin_effect_is_deferred_if_balance_is_not_initialized(self):
         wgn = read("events/WGN.txt")
@@ -165,11 +228,18 @@ class TimelineTests(unittest.TestCase):
         self.assertIn("activate_mission = POL_elections", children(event)["immediate"])
         self.assertIn("days_mission_timeout = 30", read("common/decisions/POL_decisions.txt"))
 
-    def test_congress_chain_retains_correct_vote_date(self):
-        news = read("events/NewsEvents.txt")
-        self.assertNotIn("id = news.323 days = 510", news)
-        self.assertIn("id = news.332 days = 24", news)
-        self.assertIn("id = news.333 days = 4", news)
+    def test_congress_aid_freeze_cannot_outlive_the_vote(self):
+        row = next(row for row in calendar_rows() if "id = news.333" in row)
+        self.assertIn("NTO = { has_country_flag = JONSON_AXYEL }", children(row)["limit"])
+        self.assertNotIn("has_war_with", children(row)["limit"])
+        for tag in ("NTO", "UKR"):
+            self.assertIn("clr_country_flag = JONSON_AXYEL", children(row)[tag])
+
+    def test_presidential_office_does_not_restart_the_defense_ministry_event(self):
+        government = children(read("common/decisions/UKR_decisions.txt"))["UKR_government_of_ukraine"]
+        appointment = children(government)["UKR_new_head_of_president_office"]
+        self.assertNotIn("ukr_advisors_events.12", appointment)
+        self.assertIn("activate_advisor = UKR_kyryl_budanov_head_president_office", appointment)
 
     def test_late_bookmarks_restore_the_zhoga_succession(self):
         snapshot = children(read("history/countries/DPR - Donetzk.txt"))["2022.04.01"]
@@ -241,11 +311,21 @@ class TimelineTests(unittest.TestCase):
         self.assertIn("UKR_andriy_biletsky_available", history)
         self.assertIn("UKR_denys_prokopenko_available", history)
 
-    def test_spiderweb_countdown_uses_the_same_absolute_target(self):
-        starts = [date(2022, 1, 1), date(2022, 4, 15), date(2022, 9, 6), date(2023, 6, 1)]
-        values = re.findall(r"UKR_spiderweb_calendar_days_remaining\s*=\s*(\d+)", read("history/countries/UKR - Ukraine.txt"))
-        self.assertEqual([start + timedelta(days=int(days)) for start, days in zip(starts, values)], [date(2025, 6, 2)] * 4)
-        self.assertIn("days_mission_timeout = UKR_spiderweb_calendar_days_remaining", read("common/decisions/UKR_spiderweb_decisions.txt"))
+    def test_spiderweb_countdown_uses_the_game_clock_once_per_day(self):
+        effects = children(read("common/scripted_effects/UKR_scenario_effects.txt"))
+        timer = effects["UKR_sync_spiderweb_timer"]
+        target = int(re.search(r"UKR_spiderweb_calendar_days_remaining\s*=\s*(\d+)", timer)[1])
+        # HOI4 uses 365 days per year, including 2024.
+        self.assertEqual(target, 2025 * 365 + 151)
+        self.assertIn("UKR_spiderweb_calendar_days_remaining = global.num_days", timer)
+        self.assertIn("days_mission_timeout@UKR_start_spiderweb_operation", timer)
+        self.assertNotIn("UKR_spiderweb_calendar_days_remaining", read("common/on_actions/es_on_actions.txt"))
+        hooks = children(children(read("common/on_actions/ES_scenarios_on_actions.txt"))["on_actions"])
+        for action in ("on_startup", "on_daily_UKR"):
+            self.assertIn("UKR_sync_spiderweb_timer = yes", hooks[action])
+        mission = children(read("common/decisions/UKR_spiderweb_decisions.txt"))["UKR_spiderweb_category"]
+        self.assertIn("days_mission_timeout = UKR_spiderweb_calendar_days_remaining", mission)
+        self.assertIn("date < 2025.6.1", children(children(mission)["UKR_start_spiderweb_operation"])["activation"])
 
     def test_polish_nato_reinforcement_files_create_promised_strength(self):
         for suffix, count in (("", 10), ("2", 5), ("3", 15)):

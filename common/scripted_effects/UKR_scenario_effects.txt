@@ -225,6 +225,22 @@ UKR_init_september_scenario_map_plan = {
 	map_plan_attack_prepare_scripted = yes
 }
 
+# global.num_days counts fixed 365-day years. 1 June 2025 is 2025 * 365 + 151.
+# Recompute from the clock to support late unlocks and existing campaigns.
+UKR_sync_spiderweb_timer = {
+	set_variable = { UKR_spiderweb_calendar_days_remaining = 739276 }
+	subtract_from_variable = { UKR_spiderweb_calendar_days_remaining = global.num_days }
+	if = {
+		limit = {
+			has_active_mission = UKR_start_spiderweb_operation
+			NOT = { check_variable = { UKR_spiderweb_calendar_days_remaining = days_mission_timeout@UKR_start_spiderweb_operation } }
+		}
+		set_temp_variable = { es_spiderweb_adjustment = UKR_spiderweb_calendar_days_remaining }
+		subtract_from_temp_variable = { es_spiderweb_adjustment = days_mission_timeout@UKR_start_spiderweb_operation }
+		add_days_mission_timeout = { mission = UKR_start_spiderweb_operation days = es_spiderweb_adjustment }
+	}
+}
+
 UKR_init_scenario_focus_timers = {
 	if = {
 		limit = { has_start_date > 2022.04.14 has_start_date < 2022.04.16 }
@@ -232,7 +248,7 @@ UKR_init_scenario_focus_timers = {
 		add_to_variable = { UKR_steel_general_unlock_day = 130 }
 	}
 	else_if = {
-		limit = { has_start_date > 2022.09.05 has_start_date < 2022.09.07 }
+		limit = { has_start_date > 2022.09.05 }
 		set_variable = { UKR_steel_general_unlock_day = global.num_days }
 	}
 }

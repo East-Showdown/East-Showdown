@@ -3306,6 +3306,12 @@ add_equipment_production = {
 	efficiency = 40
 }
 
+# Initial values used if the first Wagner contracts expire during this campaign.
+set_variable = { RUS_crime_surge_modifier_min_export = -0.075 }
+set_variable = { RUS_crime_surge_modifier_stability_factor = -0.1 }
+set_variable = { RUS_crime_surge_modifier_political_power_factor = -0.1 }
+set_variable = { RUS_crime_surge_modifier_consumer_goods_factor = 0.05 }
+
 # 2022.04.15 Start Date politics
 2022.04.01 = {
 	set_country_flag = RUS_form_don_predecessor_done
@@ -4394,10 +4400,6 @@ add_equipment_production = {
 	set_variable = { RUS_contraband_modifer_army_morale_factor = -0.1 }
 	set_variable = { RUS_contraband_modifer_org_loss_at_low_org_factor = 0.1 }
 	set_variable = { RUS_contraband_SMO_dynamic_days = 25 }
-	set_variable = { RUS_crime_surge_modifier_min_export = -0.075 }
-	set_variable = { RUS_crime_surge_modifier_stability_factor = -0.1 }
-	set_variable = { RUS_crime_surge_modifier_political_power_factor = -0.1 }
-	set_variable = { RUS_crime_surge_modifier_consumer_goods_factor = 0.05 }
 				
 	add_to_variable = { RUS_VCRF_training_time_army_factor = -0.1 }
 	add_to_variable = { RUS_VCRF_mobilization_speed = 0.05 }
@@ -5233,6 +5235,10 @@ add_equipment_production = {
 }
 
 2023.6.1 = {
+	# October's UVZ visit and the January end of the first Wagner contracts.
+	swap_ideas = { remove_idea = RUS_samples_of_equipment add_idea = RUS_samples_of_equipment_T72_1 }
+	set_country_flag = RUS_crime_surge_cf
+	add_dynamic_modifier = { modifier = RUS_crime_surge_modifier days = 218 }
 
 	add_equipment_to_stockpile = { type = imv_medium_2_equipment variant_name = "Iveco LMV" amount = -20 producer = NTO }
 
@@ -5585,7 +5591,10 @@ add_equipment_production = {
 		}
 		WGN = { set_country_flag = WGN_mikhail_mizintsev_PMC_commander }
 	}
-	else = { retire_character = mikhail_mizintsev }
+	if = {
+		limit = { NOT = { country_exists = WGN } }
+		retire_character = mikhail_mizintsev
+	}
 
 	add_trait = {  character = vladimir_putin  ideology = authoritarian_democracy_rus_postwar  trait = last_hope }
 	

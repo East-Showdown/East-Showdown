@@ -5612,10 +5612,10 @@ country_event = {
 					id = rus.270
 					days = 3
 				}
-				country_event = {
-					id = rus.216
-					days = 60
-				}	
+				if = {
+					limit = { is_historical_focus_on = no }
+					country_event = { id = rus.216 days = 60 }
+				}
 			}
 
 		}
@@ -5844,45 +5844,55 @@ country_event = {
 	picture = GFX_country_event_132
     fire_only_once = yes
 	is_triggered_only = yes
+	trigger = { es_wgn_influence_can_start = yes }
 	option = {
 		name = rus.171.a
 		log = "[GetDateText]: [This.GetName]: rus.171.a executed"
-		custom_effect_tooltip = RUS_171_tooltip
-		hidden_effect = {
-			set_power_balance = {
-				id = RUS_power_balance
-				left_side = default_left_side
-				right_side = default_right_side
-			}
-			add_dynamic_modifier = {
-				modifier = WGN_start_ideas_modifier
-			}
-            WGN = {
+		# An already open event can outlive the balance or the start of the march.
+		if = {
+			limit = { es_wgn_influence_can_start = yes }
+			custom_effect_tooltip = RUS_171_tooltip
+			hidden_effect = {
+				set_global_flag = es_wgn_influence_started
+				clr_global_flag = es_wgn_influence_queued
 				set_power_balance = {
-                	id = WGN_power_balance
-                	left_side = default_left_side
-                	right_side = default_right_side
-            	}
-				add_dynamic_modifier = {
-					modifier = WGN_start_ideas_modifier
+					id = RUS_power_balance
+					left_side = default_left_side
+					right_side = default_right_side
 				}
-				country_event = WGN.29
-			}
-			# The historical event may precede the balance's initialization.
-			if = {
-				limit = { has_country_flag = es_nuzhin_bop_pending }
-				add_power_balance_value = { id = RUS_power_balance value = -0.1 }
-				clr_country_flag = es_nuzhin_bop_pending
-			}
-			WGN = {
+				add_dynamic_modifier = { modifier = WGN_start_ideas_modifier }
+				if = {
+					limit = { has_country_flag = es_wgn_ammo_balance_pending }
+					add_power_balance_value = { id = RUS_power_balance value = 0.25 }
+					clr_country_flag = es_wgn_ammo_balance_pending
+				}
 				if = {
 					limit = { has_country_flag = es_nuzhin_bop_pending }
-					add_power_balance_value = { id = WGN_power_balance value = -0.1 }
+					add_power_balance_value = { id = RUS_power_balance value = -0.1 }
 					clr_country_flag = es_nuzhin_bop_pending
+				}
+				WGN = {
+					set_power_balance = {
+						id = WGN_power_balance
+						left_side = default_left_side
+						right_side = default_right_side
+					}
+					add_dynamic_modifier = { modifier = WGN_start_ideas_modifier }
+					if = {
+						limit = { has_country_flag = es_wgn_ammo_balance_pending }
+						add_power_balance_value = { id = WGN_power_balance value = 0.25 }
+						clr_country_flag = es_wgn_ammo_balance_pending
+					}
+					if = {
+						limit = { has_country_flag = es_nuzhin_bop_pending }
+						add_power_balance_value = { id = WGN_power_balance value = -0.1 }
+						clr_country_flag = es_nuzhin_bop_pending
+					}
+					country_event = WGN.29
 				}
 			}
 		}
-    }
+	}
 }
 
 #ДШРГ Русич в ЧВК «Редут»
@@ -7628,6 +7638,13 @@ country_event = {
 	picture = GFX_country_event_010
     fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2022.10.9
+		OR = {
+			is_historical_focus_on = no
+			AND = { NOT = { date < 2022.10.8 } date < 2022.10.9 }
+		}
+	}
 
 	option = {
 		name = rus.216.a
@@ -7697,11 +7714,6 @@ country_event = {
 			add_opinion_modifier = {
 				target = RUS
 				modifier = RUS_NTO_neg_suc
-			}
-		}
-		hidden_effect = {
-			UKR = {
-				country_event = { id = ukr_rus_branch.1 days = 1 }
 			}
 		}
 	}
@@ -7879,6 +7891,11 @@ country_event = {
 	picture = GFX_country_event_219
     fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2022.2.12
+		NOT = { date < 2022.2.11 }
+		date < 2022.2.12
+	}
 
 	option = {
 		name = rus.224.a
@@ -8159,7 +8176,10 @@ country_event = {
 		name = rus.231.a
 		log = "[GetDateText]: [This.GetName]: rus.231.a executed"
 		add_political_power = -50
-		add_dynamic_modifier = { modifier = RUS_crime_surge_modifier days = 365  }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = RUS_crime_surge_modifier } } }
+			add_dynamic_modifier = { modifier = RUS_crime_surge_modifier days = 365 }
+		}
 		set_country_flag = RUS_crime_surge_cf
 	}
 }
@@ -8262,15 +8282,27 @@ country_event = {
 					surrender_progress < 0.75
 				}
 			}
+			if = {
+				limit = {
+					NOT = { has_global_flag = es_wgn_influence_queued }
+					es_wgn_influence_can_start = yes
+				}
+				set_global_flag = es_wgn_influence_queued
+				country_event = { id = rus.171 days = 14 }
+			}
 			country_event = { id = rus.235 days = 1 }
 			country_event = { id = rus.236 days = 5 }
 			WGN = {
 				add_dynamic_modifier = { modifier = WGN_shell_hunger_modifier }
 				country_event = { id = rus.235 days = 2 }
 				country_event = { id = WGN.2 days = 5 }
-				add_power_balance_value = {
-					id = WGN_power_balance
-					value = 0.25
+				if = {
+					limit = { has_power_balance = { id = WGN_power_balance } }
+					add_power_balance_value = { id = WGN_power_balance value = 0.25 }
+				}
+				else_if = {
+					limit = { has_global_flag = es_wgn_influence_queued }
+					set_country_flag = es_wgn_ammo_balance_pending
 				}
 			}
 			CHE = {
@@ -8282,40 +8314,13 @@ country_event = {
 			LPR = {
 				country_event = { id = rus.235 days = 4 }
 			}
-			add_power_balance_value = {
-				id = RUS_power_balance
-				value = 0.25
-			}
-		}
-		if = {
-			limit = {
-				has_war_with = UKR
-				has_country_flag = RUS_failure_SMO
-				UKR = {
-					surrender_progress < 0.75
-				}
-				NOT = {
-					has_power_balance = {
-						id = RUS_power_balance
-					}
-				}
-			}
-			WGN = {
-				country_event = { id = WGN.33 days = 3 }
-			}
-		}
-		hidden_effect = {
 			if = {
-				limit = {
-					date < 2022.12.27 
-				}
-				set_global_flag = RUS_WGN_Shell_def_started
+				limit = { has_power_balance = { id = RUS_power_balance } }
+				add_power_balance_value = { id = RUS_power_balance value = 0.25 }
 			}
-			if = {
-				limit = {
-					date > 2022.12.27 
-				}
-				country_event = { id = rus.238 days = 14 }
+			else_if = {
+				limit = { has_global_flag = es_wgn_influence_queued }
+				set_country_flag = es_wgn_ammo_balance_pending
 			}
 		}
 	}
@@ -8391,13 +8396,17 @@ country_event = {
 	desc = rus.238.desc
 	picture = GFX_country_event_235
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2022.12.28
+		NOT = { date < 2022.12.27 }
+		date < 2022.12.28
+	}
 	fire_only_once = yes
 	immediate = {
 		hidden_effect = {
 		    WGN = {
 				country_event = { id = WGN.34 days = 1 }
 			}
-			country_event = { id = rus_hidden.11 days = 51 }
 		}
 	}
 
@@ -8424,6 +8433,11 @@ country_event = {
 	fire_only_once = yes
 	is_triggered_only = yes
 	hidden = yes
+	trigger = {
+		has_start_date < 2023.2.17
+		NOT = { date < 2023.2.16 }
+		date < 2023.2.17
+	}
 	option = {
 		name = rus_hidden.11.a
 		log = "[GetDateText]: [This.GetName]: rus_hidden.11.a executed"
@@ -8443,11 +8457,16 @@ country_event = {
 	desc = rus.239.desc
 	picture = GFX_country_event_234
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2022.9.27
+		NOT = { date < 2022.9.26 }
+		date < 2022.9.27
+		NOT = { has_global_flag = WGN_march_flag }
+	}
 	fire_only_once = yes
 	option = {
 		name = rus.239.a
 		log = "[GetDateText]: [This.GetName]: rus.239.a executed"
-		country_event = { id = rus.171 days = 10 }
 	}
 }
 
@@ -8478,6 +8497,11 @@ country_event = {
 	desc = rus.240.desc
 	picture = GFX_country_event_237
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2023.2.17
+		NOT = { date < 2023.2.16 }
+		date < 2023.2.17
+	}
 	fire_only_once = yes
 	immediate = {
 		hidden_effect = {
@@ -9987,10 +10011,7 @@ country_event = {
 	picture = GFX_country_event_006
 	immediate = {
 		hidden_effect = {
-			news_event = {
-				id = news.786
-				days = 14
-			}
+			news_event = { id = news.1021 }
 			country_event = {
 				id = rus.292
 				days = 3

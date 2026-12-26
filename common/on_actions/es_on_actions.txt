@@ -1426,9 +1426,6 @@ on_actions = {
 				
 				set_variable = { WGN_March_power_balance_SUCCES_var = 100 }
 				set_variable = { WGN_March_power_balance_FALL_var = 100 }
-				if = { limit = { check_variable = { global.SCENARIO_SELECTED = 1 } }
-					country_event = { id = WGN.51 days = 15 }
-				}
 			}
 			UKR = {
 				if = {
@@ -1439,21 +1436,11 @@ on_actions = {
 						days = 10
 					}
 					
-					country_event = {
-						id = ukr_petliura_content.2
-						days = 1
-					}
+					# This law was already in force at the first bookmark.
+					country_event = { id = ukr_petliura_content.2 }
 					country_event = {
 						id = ukr_petliura_content.3
 						days = 2
-					}
-					country_event = {
-						id = ukr_petliura_content.4
-						days = 5
-					}
-					country_event = {
-						id = ukr_petliura_content.5
-						days = 16
 					}
 
 
@@ -1798,14 +1785,7 @@ on_actions = {
 	}
 	on_daily = {
 		effect = {
-		        UKR = {
-				if = {
-					limit = {
-						check_variable = { UKR_spiderweb_calendar_days_remaining > 1 }
-						NOT = { has_active_mission = UKR_start_spiderweb_operation }
-					}
-					subtract_from_variable = { UKR_spiderweb_calendar_days_remaining = 1 }
-				}
+			UKR = {
 				if = {
 					limit = {
 						has_country_flag = UKR_foreign_journalism
@@ -1853,42 +1833,6 @@ on_actions = {
 			}
 			if = {
 				limit = {
-					UKR = {
-		    			has_war_with = RUS
-					}
-					NOT = { date < 2022.3.27 }
-					date < 2022.3.28
-				}
-				RUS = {
-					country_event = {
-			    		id = re_event_r.1
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
-					UKR = {
-		    			has_war_with = RUS
-					}
-					UKR = { 
-				        controls_province = 18594 
-					    controls_province = 11011 
-					    controls_province = 18593 
-					    controls_province = 18697 
-				    }
-					NOT = { date < 2022.4.8 }
-					date < 2022.4.9
-				}
-				UKR = {
-					country_event = {
-			    		id = re_event_u.3 
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
 					WGN = {
 						has_country_flag = RUS_Wagner_march_for_24_june
 					}
@@ -1897,23 +1841,6 @@ on_actions = {
 				WGN = {
 					country_event = WGN_hidden.1
 					clr_country_flag = RUS_Wagner_march_for_24_june
-				}
-			}
-			if = {
-				limit = {
-					UKR = {
-		    			has_war_with = RUS
-						controls_province = 18499
-					}
-					NOT = { date < 2022.3.16 }
-					date < 2022.3.17
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				UKR = {
-					country_event = {
-			    		id = re_event_u.14
-						days = 0
-					}
 				}
 			}
 			if = {
@@ -1927,33 +1854,6 @@ on_actions = {
 				RUS = {
 					country_event = {
 			    		id = rus.118
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
-					WGN = {
-		    			has_war_with = UKR
-						UKR = {
-							controls_province = 18753
-						}
-						NOT = {
-							OR = {
-								has_global_flag = WGN_bakhmut_taken_se
-								has_global_flag = RUS_bakhmut_taken_se
-							}
-						}
-						evgeniy_prigozhin = {
-							is_country_leader = yes
-						}
-						NOT = { date < 2023.2.6 }
-						date < 2023.2.7
-					}
-				}
-				WGN = {
-					country_event = {
-			    		id = WGN.24
 						days = 0
 					}
 				}
@@ -1994,47 +1894,23 @@ on_actions = {
 					}
 				}
 			}
+			# Keep the former 12 h + 1 d + 10 d influence delay. The declaration has its own date.
 			if = {
 				limit = {
-				    date > 2022.12.27
-					has_global_flag = RUS_WGN_Shell_def_started
-					NOT = { check_variable = { global.SCENARIO_SELECTED > 3 } }
-				}
-				RUS = {
-					country_event = { id = rus.238 hours = 12 }
-				}
-			}
-			if = {
-				limit = {
-				    WGN = {
-						NOT = {
-							has_power_balance = {
-								id = WGN_power_balance
+					NOT = { has_global_flag = es_wgn_influence_queued }
+					es_wgn_influence_can_start = yes
+					OR = {
+						WGN = {
+							OR = {
+								has_army_manpower = { size > 20000 }
+								check_variable = { var = WGN_successful_stormings value = 2 compare = greater_than_or_equals }
 							}
 						}
-						OR = {
-							OR = {
-								has_army_manpower = {
-									size > 20000
-								}
-								check_variable = {
-									var = WGN_successful_stormings
-									value = 2
-									compare = greater_than_or_equals
-								}
-							}
-							UKR = {
-								casualties_inflicted_by = {
-									opponent = WGN
-									thousands > 4
-								}
-							}
-						}	
+						UKR = { casualties_inflicted_by = { opponent = WGN thousands > 4 } }
 					}
 				}
-				WGN = {
-					country_event = { id = WGN.33 hours = 12 }
-				}
+				set_global_flag = es_wgn_influence_queued
+				RUS = { country_event = { id = rus.171 days = 11 hours = 12 } }
 			}
 
 			#естественное восстановление разведывательной сети
