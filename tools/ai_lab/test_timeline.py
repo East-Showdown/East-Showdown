@@ -58,6 +58,83 @@ class TimelineTests(unittest.TestCase):
             defined.update(re.findall(r"(?m)^\s*id\s*=\s*([\w.]+)\s*$", clean(path.read_text(encoding="utf-8-sig"))))
         self.assertFalse(event_ids - defined)
 
+    def test_audited_historical_events_use_their_calendar_dates(self):
+        expected = {
+            "che.28": date(2022, 1, 21),
+            "DPR.2": date(2022, 3, 5),
+            "word.16": date(2022, 4, 1),
+            "news.362": date(2022, 5, 9),
+            "word.17": date(2022, 8, 9),
+            "rus.36": date(2022, 9, 26),
+            "ukr.97": date(2022, 10, 23),
+            "WGN.23": date(2022, 11, 13),
+            "rus.34": date(2023, 4, 2),
+            "rus.35": date(2023, 4, 2),
+            "news.197": date(2023, 4, 4),
+            "WGN.28": date(2023, 4, 23),
+            "rus.249": date(2023, 5, 21),
+            "WGN.54": date(2023, 6, 2),
+            "news.323": date(2023, 10, 3),
+            "rus.291": date(2024, 2, 16),
+            "news.198": date(2024, 3, 7),
+            "ukr_news.1": date(2024, 7, 8),
+            "ukr.107": date(2024, 7, 19),
+            "ukr_news.2": date(2025, 2, 12),
+            "ukr.104": date(2025, 3, 14),
+            "ukr.105": date(2025, 5, 1),
+        }
+        found = {}
+        event_call = r"(?:country|news)_event\s*=\s*\{\s*id\s*=\s*([\w.]+)"
+        for row in calendar_rows():
+            day = parse_date(re.search(r"NOT\s*=\s*\{\s*date < ([\d.]+)", row)[1])
+            for event_id in re.findall(event_call, row):
+                if event_id in expected:
+                    self.assertNotIn(event_id, found)
+                    found[event_id] = day
+        self.assertEqual(found, expected)
+
+        for path in (
+            "events/RUS.txt", "events/WGN.txt", "events/SMO.txt", "events/UKR.txt",
+            "common/on_actions/ES_caucasus_on_actions.txt", "common/on_actions/es_on_actions.txt",
+            "common/national_focus/RUS_before_start_SMO.txt", "events/DPR.txt", "events/NewsEvents.txt",
+        ):
+            calls = re.findall(r"(?m)^[ \t]+[^\n]*?" + event_call, read(path))
+            self.assertFalse(set(expected).intersection(calls), path)
+        self.assertFalse((ROOT / "common/on_actions/ES_news_word_on_actions.txt").exists())
+
+    def test_nuzhin_effect_is_deferred_if_balance_is_not_initialized(self):
+        wgn = read("events/WGN.txt")
+        rus = read("events/RUS.txt")
+        event = next(body for name, _, _, body in blocks(wgn)
+                     if name == "country_event" and re.search(r"\bid\s*=\s*WGN\.23\b", body))
+        self.assertIn("has_power_balance = { id = WGN_power_balance }", event)
+        self.assertIn("has_power_balance = { id = RUS_power_balance }", event)
+        self.assertEqual(event.count("set_country_flag = es_nuzhin_bop_pending"), 2)
+        init = next(body for name, _, _, body in blocks(rus)
+                    if name == "country_event" and re.search(r"\bid\s*=\s*rus\.171\b", body))
+        self.assertEqual(init.count("has_country_flag = es_nuzhin_bop_pending"), 2)
+        self.assertEqual(init.count("clr_country_flag = es_nuzhin_bop_pending"), 2)
+        self.assertIn("add_power_balance_value = { id = WGN_power_balance value = -0.1 }", init)
+        self.assertIn("add_power_balance_value = { id = RUS_power_balance value = -0.1 }", init)
+        self.assertNotIn("RUS_WGN_event_23_def_started", rus + read("common/on_actions/es_on_actions.txt"))
+
+    def test_congress_chain_retains_correct_vote_date(self):
+        news = read("events/NewsEvents.txt")
+        self.assertNotIn("id = news.323 days = 510", news)
+        self.assertIn("id = news.332 days = 24", news)
+        self.assertIn("id = news.333 days = 4", news)
+
+    def test_late_bookmarks_restore_the_zhoga_succession(self):
+        snapshot = children(read("history/countries/DPR - Donetzk.txt"))["2022.04.01"]
+        self.assertIn("retire_character = vladimir_joga", snapshot)
+        self.assertIn("character = artem_joga", children(snapshot)["add_field_marshal_role"])
+
+    def test_later_bookmarks_restore_the_chechen_arrest_modifier(self):
+        history = read("history/countries/CHE - Chechnya.txt")
+        snapshot = children(history)["2022.1.31"]
+        self.assertIn("CHE_adat_political_power_cost = 0.5", snapshot)
+        self.assertIn("add_dynamic_modifier = { modifier = CHE_adat }", snapshot)
+
     def test_late_campaign_keeps_all_future_historical_chains(self):
         events = Counter()
         for row in calendar_rows():
