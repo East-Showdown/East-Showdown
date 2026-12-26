@@ -485,10 +485,14 @@ calculate_energy_in_state = {
 		subtract_from_variable = { energy_netto = energy_transfer_cap }
 
 		# Высчитываем фактор обеспечения электричеством
-		set_variable = { energy_netto_factor = energy_consumption }
-		add_to_variable = { energy_netto_factor = energy_netto }
-		divide_variable = { energy_netto_factor = energy_consumption }
-		clamp_variable = { var = energy_netto_factor min = 0 max = 1 }
+		set_variable = { energy_netto_factor = 1 }
+		if = {
+			limit = { check_variable = { energy_consumption > 0 } }
+			set_variable = { energy_netto_factor = energy_consumption }
+			add_to_variable = { energy_netto_factor = energy_netto }
+			divide_variable = { energy_netto_factor = energy_consumption }
+			clamp_variable = { var = energy_netto_factor min = 0 max = 1 }
+		}
 	}
 	
 	# Эффект локального блекаута
@@ -520,9 +524,14 @@ postcalculate_energy_in_country = {
 	calculate_energy_country_import_export = yes
 
 	# Высчитываем фактор обеспечения электричеством
-	set_variable = { energy_netto_factor = energy_connected_consumption }
-	add_to_variable = { energy_netto_factor = energy_netto }
-	divide_variable = { energy_netto_factor = energy_connected_consumption }
+	# Without connected demand, local outages are counted separately.
+	set_variable = { energy_netto_factor = 1 }
+	if = {
+		limit = { check_variable = { energy_connected_consumption > 0 } }
+		set_variable = { energy_netto_factor = energy_connected_consumption }
+		add_to_variable = { energy_netto_factor = energy_netto }
+		divide_variable = { energy_netto_factor = energy_connected_consumption }
+	}
 
 	# Считаем дебафы от локальных блекаутов
 	calculate_global_blackout_effects = yes
@@ -574,10 +583,14 @@ postcalculate_energy_in_country = {
 # THIS scope is country
 calculate_global_blackout_effects = {
 	# Высчитываем размер дэбафа
-	subtract_from_variable = { energy_debuff_factor = energy_netto_factor }
-	divide_temp_variable = { energy_debuff_factor = energy_blackout_treshold_factor }
-
-	clamp_temp_variable = { var = energy_debuff_factor min = 0 max = 1 }
+	set_temp_variable = { energy_debuff_factor_temp = 0 }
+	if = {
+		limit = { check_variable = { energy_blackout_treshold_factor > 0 } }
+		set_temp_variable = { energy_debuff_factor_temp = energy_blackout_treshold_factor }
+		subtract_from_temp_variable = { energy_debuff_factor_temp = energy_netto_factor }
+		divide_temp_variable = { energy_debuff_factor_temp = energy_blackout_treshold_factor }
+		clamp_temp_variable = { var = energy_debuff_factor_temp min = 0 max = 1 }
+	}
 
 	# TODO Добавить каким-либо образом учёт всех других эффектов от модификаторов, чтобы можно было полностью отключать производство и т.п.
 
@@ -611,16 +624,21 @@ calculate_global_blackout_effects = {
 	# Считаем, сколько населения сидит на отключениях по графикам
 	set_variable = { energy_scheduled_blackout_population_k = max_manpower_k }
 	subtract_from_variable = { energy_scheduled_blackout_population_k = energy_cutout_blackout_population_k }
-	multiply_variable = { energy_scheduled_blackout_population_k = energy_debuff_factor }
+	clamp_variable = { var = energy_scheduled_blackout_population_k min = 0 }
+	multiply_variable = { energy_scheduled_blackout_population_k = energy_debuff_factor_temp }
 
 	# Считаем, сколько всего населения сидит с отключенным светом
 	set_variable = { energy_all_blackout_population_k = energy_cutout_blackout_population_k }
 	add_to_variable = { energy_all_blackout_population_k = energy_scheduled_blackout_population_k }
 
 	# Эффект на стабильность от энергоснабжения населения
-	set_variable = { energy_blackout_stability_factor = energy_all_blackout_population_k }
-	multiply_variable = { energy_blackout_stability_factor = global.energy_blackout_stability_factor }
-	divide_variable = { energy_blackout_stability_factor = max_manpower_k }
+	set_variable = { energy_blackout_stability_factor = 0 }
+	if = {
+		limit = { check_variable = { max_manpower_k > 0 } }
+		set_variable = { energy_blackout_stability_factor = energy_all_blackout_population_k }
+		multiply_variable = { energy_blackout_stability_factor = global.energy_blackout_stability_factor }
+		divide_variable = { energy_blackout_stability_factor = max_manpower_k }
+	}
 
 	# Эффект на ускорение производства на военных заводах
 	if = {
@@ -630,7 +648,7 @@ calculate_global_blackout_effects = {
 	else = {
 		set_variable = { energy_blackout_production_factory_efficiency_gain_factor = modifier@arms_factories }
 		subtract_from_variable = { energy_blackout_production_factory_efficiency_gain_factor = energy_blackout_arms_factories }
-		multiply_variable = { energy_blackout_production_factory_efficiency_gain_factor = energy_debuff_factor }
+		multiply_variable = { energy_blackout_production_factory_efficiency_gain_factor = energy_debuff_factor_temp }
 		add_to_variable = { energy_blackout_production_factory_efficiency_gain_factor = energy_blackout_arms_factories }
 		multiply_variable = { energy_blackout_production_factory_efficiency_gain_factor = global.energy_blackout_production_factory_efficiency_gain_factor }
 		divide_variable = { energy_blackout_production_factory_efficiency_gain_factor = modifier@arms_factories }
@@ -644,7 +662,7 @@ calculate_global_blackout_effects = {
 	else = {
 		set_variable = { energy_blackout_industrial_capacity_factory_factor = modifier@arms_factories }
 		subtract_from_variable = { energy_blackout_industrial_capacity_factory_factor = energy_blackout_arms_factories }
-		multiply_variable = { energy_blackout_industrial_capacity_factory_factor = energy_debuff_factor }
+		multiply_variable = { energy_blackout_industrial_capacity_factory_factor = energy_debuff_factor_temp }
 		add_to_variable = { energy_blackout_industrial_capacity_factory_factor = energy_blackout_arms_factories }
 		multiply_variable = { energy_blackout_industrial_capacity_factory_factor = global.energy_blackout_industrial_capacity_factory_factor }
 		divide_variable = { energy_blackout_industrial_capacity_factory_factor = modifier@arms_factories }
@@ -658,7 +676,7 @@ calculate_global_blackout_effects = {
 	else = {
 		set_variable = { energy_blackout_ammunition_plants_efficiency_factor = modifier@ammunition_plants }
 		subtract_from_variable = { energy_blackout_ammunition_plants_efficiency_factor = energy_blackout_ammunition_plants }
-		multiply_variable = { energy_blackout_ammunition_plants_efficiency_factor = energy_debuff_factor }
+		multiply_variable = { energy_blackout_ammunition_plants_efficiency_factor = energy_debuff_factor_temp }
 		add_to_variable = { energy_blackout_ammunition_plants_efficiency_factor = energy_blackout_ammunition_plants }
 		multiply_variable = { energy_blackout_ammunition_plants_efficiency_factor = global.energy_blackout_ammunition_plants_efficiency_factor }
 		divide_variable = { energy_blackout_ammunition_plants_efficiency_factor = modifier@ammunition_plants }
@@ -672,7 +690,7 @@ calculate_global_blackout_effects = {
 	else = {
 		set_variable = { energy_blackout_production_speed_buildings_factor = modifier@industrial_complexes }
 		subtract_from_variable = { energy_blackout_production_speed_buildings_factor = energy_blackout_industrial_complexes }
-		multiply_variable = { energy_blackout_production_speed_buildings_factor = energy_debuff_factor }
+		multiply_variable = { energy_blackout_production_speed_buildings_factor = energy_debuff_factor_temp }
 		add_to_variable = { energy_blackout_production_speed_buildings_factor = energy_blackout_industrial_complexes }
 		multiply_variable = { energy_blackout_production_speed_buildings_factor = global.energy_blackout_production_speed_buildings_factor }
 		divide_variable = { energy_blackout_production_speed_buildings_factor = modifier@industrial_complexes }
@@ -686,7 +704,7 @@ calculate_global_blackout_effects = {
 	else = {
 		set_variable = { energy_blackout_industry_free_repair_factor = modifier@industrial_complexes }
 		subtract_from_variable = { energy_blackout_industry_free_repair_factor = energy_blackout_industrial_complexes }
-		multiply_variable = { energy_blackout_industry_free_repair_factor = energy_debuff_factor }
+		multiply_variable = { energy_blackout_industry_free_repair_factor = energy_debuff_factor_temp }
 		add_to_variable = { energy_blackout_industry_free_repair_factor = energy_blackout_industrial_complexes }
 		multiply_variable = { energy_blackout_industry_free_repair_factor = global.energy_blackout_industry_free_repair_factor }
 		divide_variable = { energy_blackout_industry_free_repair_factor = modifier@industrial_complexes }
@@ -700,7 +718,7 @@ calculate_global_blackout_effects = {
 	else = {
 		set_variable = { energy_blackout_industrial_capacity_dockyard_factor = modifier@dockyards }
 		subtract_from_variable = { energy_blackout_industrial_capacity_dockyard_factor = energy_blackout_dockyards }
-		multiply_variable = { energy_blackout_industrial_capacity_dockyard_factor = energy_debuff_factor }
+		multiply_variable = { energy_blackout_industrial_capacity_dockyard_factor = energy_debuff_factor_temp }
 		add_to_variable = { energy_blackout_industrial_capacity_dockyard_factor = energy_blackout_dockyards }
 		multiply_variable = { energy_blackout_industrial_capacity_dockyard_factor = global.energy_blackout_industrial_capacity_dockyard_factor }
 		divide_variable = { energy_blackout_industrial_capacity_dockyard_factor = modifier@dockyards }
@@ -714,7 +732,7 @@ calculate_global_blackout_effects = {
 	else = {
 		set_variable = { energy_blackout_production_oil_factor = modifier@synthetic_refineries }
 		subtract_from_variable = { energy_blackout_production_oil_factor = energy_blackout_synthetic_refineries }
-		multiply_variable = { energy_blackout_production_oil_factor = energy_debuff_factor }
+		multiply_variable = { energy_blackout_production_oil_factor = energy_debuff_factor_temp }
 		add_to_variable = { energy_blackout_production_oil_factor = energy_blackout_synthetic_refineries }
 		multiply_variable = { energy_blackout_production_oil_factor = global.energy_blackout_production_oil_factor }
 		divide_variable = { energy_blackout_production_oil_factor = modifier@synthetic_refineries }
