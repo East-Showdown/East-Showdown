@@ -142,10 +142,10 @@ country_event = {
 				hours = 9
 			}
 			country_event = {
-				id = che.26
+				id = che.27
 				days = 1
 				hours = 12
-				}
+			}
 		}
 				
 		if = {
@@ -642,16 +642,13 @@ country_event = {
 	picture = GFX_country_event_033
 	fire_only_once = yes
 	is_triggered_only = yes
+	immediate = {
+		RUS = { country_event = { id = rus.101 hours = 1 } }
+	}
 	option = {
 		name = WGN.12.a
 		army_experience = 20
 		add_command_power = 10
-		RUS = {
-		    country_event = {
-				id = rus.101
-				hours = 1
-			}
-		}
 	}
 }
 
@@ -663,16 +660,13 @@ country_event = {
 	picture = GFX_country_event_034
 	fire_only_once = yes
 	is_triggered_only = yes
+	immediate = {
+		RUS = { country_event = { id = rus.102 hours = 1 } }
+	}
 	option = {
 		name = WGN.13.a
 		add_command_power = 15
 		add_political_power = 30
-		RUS = {
-		    country_event = {
-				id = rus.102
-				hours = 1
-			}
-		}
 		hidden_effect = {
 		    if = {
 			    limit = {
@@ -694,25 +688,16 @@ country_event = {
 	picture = GFX_country_event_035
 	fire_only_once = yes
 	is_triggered_only = yes
-	option = {
-		name = WGN.14.a
-		add_political_power = -300
-		army_experience = -80
-		add_stability = -0.6
-		add_war_support = -0.2
-		RUS = {
-		    country_event = {
-				id = rus.103
-				hours = 0
-			}
-		}
-		news_event = {
-			id = news.132
-			hours = 4
-		}
-		custom_effect_tooltip = WGN_Prigoshin_F
+	trigger = {
+		NOT = { date < 2023.8.23 }
+		NOT = { has_global_flag = WGN_death_prigozhin_utkin_global }
+		evgeniy_prigozhin = { is_country_leader = yes }
+	}
+	immediate = {
+		RUS = { country_event = { id = rus.103 } }
+		news_event = { id = news.132 hours = 4 }
 		hidden_effect = {
-		    set_country_flag = WGN_death_prigozhin_utkin
+			set_country_flag = WGN_death_prigozhin_utkin
 			set_global_flag = WGN_death_prigozhin_utkin_global
 			remove_dynamic_modifier = { modifier = WGN_shell_hunger_modifier }
 			clr_global_flag = WGN_shell_hunger_flag
@@ -720,8 +705,8 @@ country_event = {
 			clr_global_flag = WGN_shell_hunger_flag_worse
 			clr_global_flag = WGN_prigozhin_troll_factory_CF
 			mark_focus_tree_layout_dirty = yes
-			clr_country_flag = head_of_gov_enabled_flag			
-		    country_event = {
+			clr_country_flag = head_of_gov_enabled_flag
+			country_event = {
 				id = super.5
 				hours = 3
 			}
@@ -743,6 +728,14 @@ country_event = {
 				}
 			}
 		}
+	}
+	option = {
+		name = WGN.14.a
+		add_political_power = -300
+		army_experience = -80
+		add_stability = -0.6
+		add_war_support = -0.2
+		custom_effect_tooltip = WGN_Prigoshin_F
 	}
 }
 
@@ -847,11 +840,12 @@ country_event = {
 	}
 	option = {
 		name = WGN.16.c
+		set_country_flag = es_wgn_council_field_marshal
 		ai_chance = { base = 10 }
 		add_political_power = 40
 		add_stability = -0.05
 		add_field_marshal_role = {
-			Character = council_commanders_PMC
+			character = council_commanders_PMC
 			traits = { wgn_leader }
 			skill = 3
 			attack_skill = 2
@@ -936,19 +930,24 @@ country_event = {
 		add_war_support = 0.15
 		custom_effect_tooltip = WGN_son_Prigoshin
 		hidden_effect = {
-		    anton_elizarov = {
-			    remove_country_leader_role = {  ideology = wgn_n }
+			if = {
+				limit = { anton_elizarov = { is_country_leader = yes } }
+				anton_elizarov = { remove_country_leader_role = { ideology = wgn_n } }
 			}
-			Andrey_Troshev = {
-			    remove_country_leader_role = {  ideology = wgn_n }
-				remove_unit_leader = yes
+			if = {
+				limit = { has_character = Andrey_Troshev }
+				Andrey_Troshev = { remove_unit_leader = yes }
 			}
 			council_commanders_PMC = {
-			    remove_country_leader_role = {  ideology = wgn_d }
-				remove_country_leader_role = {  ideology = wgn }
-				remove_country_leader_role = {  ideology = wgn_c }
-				remove_country_leader_role = {  ideology = wgn_n }
-				remove_unit_leader = yes
+				remove_country_leader_role = { ideology = wgn_d }
+				remove_country_leader_role = { ideology = wgn }
+				remove_country_leader_role = { ideology = wgn_c }
+				remove_country_leader_role = { ideology = wgn_n }
+			}
+			if = {
+				limit = { has_country_flag = es_wgn_council_field_marshal }
+				council_commanders_PMC = { remove_unit_leader = yes }
+				clr_country_flag = es_wgn_council_field_marshal
 			}
 		    set_politics = {
 			    ruling_party = fascism
@@ -999,12 +998,6 @@ country_event = {
 	option = {
 		name = WGN.20.a
 		add_political_power = 10
-		hidden_effect = {
-			country_event = {
-				id = WGN.21
-				days = 93
-			}
-		}
 	}
 }
 
@@ -1674,6 +1667,11 @@ country_event = {
 	picture = GFX_country_event_252
     fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2022.1.12
+		NOT = { date < 2022.1.11 }
+		date < 2022.1.12
+	}
 	option = {
 		name = WGN.52.a
 		custom_effect_tooltip = WGN_event_52_Mali

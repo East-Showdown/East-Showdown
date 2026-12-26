@@ -1812,27 +1812,6 @@ on_actions = {
 			}
 			if = {
 				limit = {
-					UKR = {
-		    			has_war_with = RUS
-						NOT = {
-							controls_province = 3822
-							controls_province = 18501
-							controls_province = 18500
-							controls_province = 18499
-							controls_province = 1517
-						}
-					}
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				UKR = {
-					country_event = {
-						id = ukr.45
-						hours = 4
-					}
-				}
-			}
-			if = {
-				limit = {
 					WGN = {
 						has_country_flag = RUS_Wagner_march_for_24_june
 					}
@@ -1841,57 +1820,6 @@ on_actions = {
 				WGN = {
 					country_event = WGN_hidden.1
 					clr_country_flag = RUS_Wagner_march_for_24_june
-				}
-			}
-			if = {
-				limit = {
-					RUS = {
-		    			has_war_with = UKR
-						controls_province = 10145
-					}
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				RUS = {
-					country_event = {
-			    		id = rus.118
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
-					UKR = {
-					    OR = {
-					        divisions_in_state = { size > 4  state = 280 }
-							divisions_in_state = { size > 4  state = 290 }
-							divisions_in_state = { size > 4  state = 314 }
-						}
-					}
-				}
-				RUS = {
-					country_event = {
-			    		id = rus.161
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
-					RUS = {
-					    OR = {
-					        controls_state = 86
-							controls_state = 73
-							divisions_in_state = { size > 0  state = 94 }
-							divisions_in_state = { size > 0  state = 95 }
-						}
-					}
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				UKR = {
-					country_event = {
-			    		id = ukr.62
-						days = 0
-					}
 				}
 			}
 			# Keep the former 12 h + 1 d + 10 d influence delay. The declaration has its own date.
@@ -2476,19 +2404,119 @@ on_actions = {
 		}
 	}
 
+	# Check territorial events once per recipient. Several countries can run on_daily
+	# before the same delayed event arrives, even with fire_only_once on the event.
 	on_daily_RUS = {
 		effect = {
 			if = {
 				limit = {
+					check_variable = { global.SCENARIO_SELECTED = 1 }
+					NOT = { has_country_flag = es_znpp_captured }
 					has_war_with = UKR
 					controls_province = 10145
-					check_variable = { global.SCENARIO_SELECTED = 1 }
 				}
-				RUS = {
-					country_event = {
-						id = rus.118
-						days = 0
+				set_country_flag = es_znpp_captured
+				country_event = { id = rus.118 }
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = es_crimea_defense_started }
+					has_war_with = UKR
+					UKR = {
+						OR = {
+							divisions_in_state = { size > 4 state = 280 }
+							divisions_in_state = { size > 4 state = 290 }
+							divisions_in_state = { size > 4 state = 314 }
+						}
 					}
+				}
+				set_country_flag = es_crimea_defense_started
+				country_event = { id = rus.161 }
+			}
+		}
+	}
+
+	on_daily_UKR = {
+		effect = {
+			if = {
+				limit = {
+					check_variable = { global.SCENARIO_SELECTED = 1 }
+					NOT = { has_country_flag = es_azovstal_retreat }
+					has_war_with = RUS
+					controls_province = 18122
+					NOT = {
+						controls_province = 3822
+						controls_province = 18501
+						controls_province = 18500
+						controls_province = 18499
+						controls_province = 1517
+					}
+				}
+				set_country_flag = es_azovstal_retreat
+				country_event = { id = ukr.45 hours = 4 }
+			}
+			if = {
+				limit = {
+					check_variable = { global.SCENARIO_SELECTED = 1 }
+					NOT = { has_country_flag = es_battle_for_kyiv_started }
+					has_war_with = RUS
+					RUS = {
+						OR = {
+							controls_state = 86
+							controls_state = 73
+							divisions_in_state = { size > 0 state = 94 }
+							divisions_in_state = { size > 0 state = 95 }
+						}
+					}
+				}
+				set_country_flag = es_battle_for_kyiv_started
+				country_event = { id = ukr.62 }
+			}
+		}
+	}
+
+	on_weekly_RUS = {
+		effect = {
+			if = {
+				limit = {
+					check_variable = { global.SCENARIO_SELECTED = 1 }
+					has_war_with = UKR
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = es_protests_kherson }
+						controls_state = 253
+						controls_province = 10681
+					}
+					set_country_flag = es_protests_kherson
+					country_event = { id = rus.114 }
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = es_protests_berdyansk }
+						controls_state = 242
+						controls_province = 16333
+					}
+					set_country_flag = es_protests_berdyansk
+					country_event = { id = rus.115 }
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = es_protests_melitopol }
+						controls_state = 246
+						controls_province = 18387
+					}
+					set_country_flag = es_protests_melitopol
+					country_event = { id = rus.116 }
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = es_protests_enerhodar }
+						controls_state = 226
+						controls_province = 11891
+					}
+					set_country_flag = es_protests_enerhodar
+					country_event = { id = rus.117 }
 				}
 			}
 		}
@@ -2505,90 +2533,6 @@ on_actions = {
 				set_temp_variable = { temp_country_tag = LPR }
 				set_temp_variable = { temp_selected_region_index = global.selected_region_luganskaya_oblast_index }
 				ESAPI_selected_region_transfer_states_to_country_if_controlled_by_ally = yes
-			}
-
-			if = {
-				limit = {
-					RUS = {
-		    			has_war_with = UKR
-						controls_province = 10681
-						controls_province = 18407
-						controls_province = 16280
-						controls_province = 8233
-						controls_province = 10313
-						controls_province = 8233
-						controls_province = 6752
-						controls_province = 18405
-						controls_province = 9544
-					}
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				RUS = {
-					country_event = {
-			    		id = rus.114
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
-					RUS = {
-		    			has_war_with = UKR
-						controls_province = 8058
-						controls_province = 16333
-						controls_province = 12813
-						controls_province = 3341
-						controls_province = 15279
-					}
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				RUS = {
-					country_event = {
-			    		id = rus.115
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
-					RUS = {
-		    			has_war_with = UKR
-						controls_province = 18387
-						controls_province = 18385
-						controls_province = 15500
-						controls_province = 728
-						controls_province = 2312
-						controls_province = 18386
-						controls_province = 4758
-						controls_province = 11871
-						controls_province = 8861
-					}
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				RUS = {
-					country_event = {
-			    		id = rus.116
-						days = 0
-					}
-				}
-			}
-			if = {
-				limit = {
-					RUS = {
-		    			has_war_with = UKR
-						controls_province = 11891
-						controls_province = 10145
-						controls_province = 18394
-						controls_province = 18393
-					}
-					check_variable = { global.SCENARIO_SELECTED = 1 }
-				}
-				RUS = {
-					country_event = {
-			    		id = rus.117
-						days = 0
-					}
-				}
 			}
 
 			# обновление ИИ-операций агентств (ванильная логика)
@@ -2642,6 +2586,24 @@ on_actions = {
 			}
 		}
 	}
+	# The business focus can be completed before the plant in Mariupol changes hands.
+	on_daily_CHE = {
+		effect = {
+			if = {
+				limit = {
+					has_country_flag = es_ilyich_management_pending
+					OR = {
+						controls_province = 16210
+						RUS = { controls_province = 16210 }
+						DPR = { controls_province = 16210 }
+					}
+				}
+				clr_country_flag = es_ilyich_management_pending
+				news_event = { id = news.505 }
+			}
+		}
+	}
+
 	on_monthly_CHE = {
 		effect = {
 			subtract_from_variable = {

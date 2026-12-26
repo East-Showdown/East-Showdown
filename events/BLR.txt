@@ -119,14 +119,11 @@ country_event = {
 	is_triggered_only = yes
     fire_only_once = yes
 	
+	immediate = {
+		country_event = { id = blrref.1 days = 10 }
+	}
 	option = {
 		name = blrref.0.a
-		hidden_effect = {
-			country_event = {
-				id = blrref.1
-				days = 10
-			}
-		}
 		custom_effect_tooltip = blrref_third_referendum_tt
 	}
 }
@@ -144,14 +141,10 @@ country_event = {
 		ai_chance = {
 			base = 100
 		}
-		remove_advisor_role = {
-			slot = foreign_affairs_minister
-			character = BLR_vladimir_makey
-		}
-		activate_advisor = BLR_sergey_aleynik
 	}
 	option = {
 		name = blrref.1.b
+		ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
 		#--New Assambley
 		#--removing minister characters and add new
 		#Characters
@@ -262,11 +255,9 @@ country_event = {
 	}
 	#ДОБАВИТЬ СОВБЕЗ С КГБ
 	immediate = {
-		hidden_effect = {
-			country_event = {
-				id = blrref.4
-				days = 10
-			}
+		if = {
+			limit = { NOT = { has_global_flag = es_calendar_blrref_0 } }
+			country_event = { id = blrref.4 days = 10 }
 		}
 	}
 }
@@ -285,6 +276,10 @@ country_event = {
 		swap_ideas = {
 			remove_idea = BLR_outdated_third_constitution
 			add_idea = BLR_fourth_constitution
+		}
+		if = {
+			limit = { NOT = { has_completed_focus = BLR_plan_the_third_republic_referendum } }
+			complete_national_focus = BLR_plan_the_third_republic_referendum
 		}
 		complete_national_focus = BLR_end_of_referendum
 	}
@@ -838,4 +833,58 @@ news_event = {
 	option = {
 		name = blr_news.6.a
 	}
+}
+
+country_event = {
+	id = blr.19
+	title = blr.19.t
+	desc = blr.19.d
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		has_start_date < 2022.11.27
+		NOT = { date < 2022.11.26 }
+		date < 2022.11.27
+	}
+	immediate = {
+		remove_advisor_role = { slot = foreign_affairs_minister character = BLR_vladimir_makey }
+		set_country_flag = es_blr_foreign_minister_vacant
+	}
+	option = { name = blr.19.a }
+}
+
+country_event = {
+	id = blr.20
+	title = blr.20.t
+	desc = blr.20.d
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		has_start_date < 2022.12.14
+		NOT = { date < 2022.12.13 }
+		date < 2022.12.14
+	}
+	immediate = {
+		activate_advisor = BLR_sergey_aleynik
+		clr_country_flag = es_blr_foreign_minister_vacant
+	}
+	option = { name = blr.20.a }
+}
+
+country_event = {
+	id = blr.21
+	title = blr.21.t
+	desc = blr.21.d
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		has_start_date < 2024.6.28
+		NOT = { date < 2024.6.27 }
+		date < 2024.6.28
+	}
+	immediate = {
+		deactivate_advisor = BLR_sergey_aleynik
+		activate_advisor = BLR_maxim_rizhenkov
+	}
+	option = { name = blr.21.a }
 }

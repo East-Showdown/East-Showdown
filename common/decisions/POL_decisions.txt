@@ -278,28 +278,15 @@ POL_parlament_elections_category = {
 		}
 	}
 
+	# Visible countdown only. The calendar handles the appointment, including old saves.
 	third_kabinet_tuska = {
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = POL_3_kabinet_moravetskogo_tt
-				has_country_flag = POL_3_kabinet_moravetskogo
-			}
-		}
-		activation = {
-			always = no
-		}
+		available = { has_country_flag = POL_3_kabinet_tuska }
+		activation = { always = no }
 		icon = mission_icon
 		is_good = yes
-		days_mission_timeout = 65
+		days_mission_timeout = 59
 		selectable_mission = no
-		complete_effect = {
-		}
-		timeout_effect = {
-			log = "[GetDateText]: [Root.GetName]: Decision third_kabinet_tuska: timeout_effect"
-			country_event = {
-				id = pol.15
-			}
-		}
+		timeout_effect = { }
 	}
 
 	POL_elections = {
@@ -319,46 +306,25 @@ POL_parlament_elections_category = {
 		}
 		timeout_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision elections: timeout_effect"
-		    IF = {
+			clr_country_flag = POL_unlock_parlament_elections_decisions
+			if = {
+				limit = { is_ai = yes is_historical_focus_on = yes }
+				country_event = pol.13
+			}
+			else_if = {
+				limit = { check_variable = { POL_platform_support > POL_pis_support } }
+				country_event = pol.12
+			}
+			else_if = {
 				limit = {
-					AND = {
-						check_variable = { POL_pis_support > POL_platform_support }
-						check_variable = { POL_pis_support > 30 }
-					}
+					check_variable = { POL_pis_support > POL_platform_support }
+					check_variable = { POL_pis_support > 30 }
 				}
-				#activate_advisor = POL_Mateusz_Morawiecki
-				deactivate_advisor = POL_Mariusz_Blaszczak
-				deactivate_advisor = POL_Magdalena_Rzeczkowska
-				deactivate_advisor = POL_Adam_Bodnar
-				deactivate_advisor = POL_Zbigniew_Ziobro
 				country_event = pol.14
-				else_if = {
-					limit = {
-						AND = {
-							check_variable = { POL_pis_support > POL_platform_support }
-							check_variable = { POL_pis_support < 35 }
-						}
-					}
-					deactivate_advisor = POL_Mariusz_Blaszczak
-					deactivate_advisor = POL_Magdalena_Rzeczkowska
-					deactivate_advisor = POL_Adam_Bodnar
-					deactivate_advisor = POL_Zbigniew_Ziobro
-					country_event = pol.13
-				}
-				else_if = {
-					limit = {
-						AND = {
-							check_variable = { POL_pis_support < POL_platform_support }
-						}
-					}
-					country_event = pol.12
-
-					deactivate_advisor = POL_Mateusz_Morawiecki
-					deactivate_advisor = POL_Alvin_Gayadur
-					deactivate_advisor = POL_Wladyslaw_Kosiniak
-					deactivate_advisor = POL_Andrzej_Kostowniak
-					deactivate_advisor = POL_Szymon_Szynkowski
-				}
+			}
+			else = {
+				# A tie or a narrow PiS lead leaves the government without a majority.
+				country_event = pol.13
 			}
 		}
 	}

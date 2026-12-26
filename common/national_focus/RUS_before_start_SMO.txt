@@ -1211,7 +1211,8 @@ focus_tree = {
 			}
 			increase_escalation_by_5 = yes
 			hidden_effect = {
-				country_event = { id = rus.202 hours = 16 }
+				# Leave time for all nine speeches and the signing on the focus completion day.
+				country_event = { id = rus.202 hours = 7 }
 			}
 		}
 	}
@@ -6744,26 +6745,23 @@ focus_tree = {
 		completion_reward={
 			log = "[GetDateText]: [Root.GetName]: Focus RUS_delete_Wagner"
 			hidden_effect = {
+				# Earlier completions are handled by the shared 23 August calendar entry.
 				if = {
 					limit = {
-						is_ai = yes
+						NOT = { date < 2023.8.23 }
+						date < 2023.8.24
+						NOT = { has_global_flag = es_calendar_WGN_14 }
 					}
-					WGN = {
-						country_event = {
-							id = WGN.14
-							days = 60
-						}
-					}
+					WGN = { country_event = { id = WGN.14 } }
 				}
-				if = {
-					limit = {
-						is_ai = no
+				else_if = {
+					limit = { NOT = { date < 2023.8.24 } }
+					if = {
+						limit = { is_ai = yes }
+						WGN = { country_event = { id = WGN.14 days = 60 } }
 					}
-					WGN = {
-						country_event = {
-							id = WGN.14
-							days = 46
-						}
+					else = {
+						WGN = { country_event = { id = WGN.14 days = 46 } }
 					}
 				}
 			}
