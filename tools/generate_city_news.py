@@ -29,14 +29,21 @@ def event_id(city, side):
 
 def verified_pictures():
     result = set()
-    text = (ROOT / "interface/events_pictures.gfx").read_text(encoding="utf-8-sig")
-    for name, path in re.findall(r'name\s*=\s*"?([A-Za-z0-9_]+)"?\s*texturefile\s*=\s*"([^"]+)"', text, re.I):
-        if (ROOT / path).is_file():
-            result.add(name)
+    for filename in ("interface/events_pictures.gfx", "interface/ES_city_news_art.gfx"):
+        gfx = ROOT / filename
+        if not gfx.is_file():
+            continue
+        text = gfx.read_text(encoding="utf-8-sig")
+        for name, path in re.findall(r'name\s*=\s*"?([A-Za-z0-9_]+)"?\s*texturefile\s*=\s*"([^"]+)"', text, re.I):
+            if (ROOT / path).is_file():
+                result.add(name)
     return result
 
 
 def news_picture(city, side, pictures):
+    specific = city.get(f"picture_{side}")
+    if specific in pictures:
+        return specific
     if city["picture"] in pictures:
         return city["picture"]
     return "GFX_country_event_map2" if city["home"] == side else "GFX_country_event_map1"
