@@ -17,7 +17,7 @@ The mod was, is, and will remain neutral. We strongly condemn the events / certa
 [![Steam Workshop](https://img.shields.io/badge/Steam-Workshop-green.svg)](https://steamcommunity.com/sharedfiles/filedetails/?id=2948642461)
 [![License](https://img.shields.io/badge/license-EPL--2.0-orange.svg)](LICENSE)
 
-Комплексная модификация-конверсия для Hearts of Iron IV. Мод разрабатывается на русском языке с переводом на английский и украинский.
+Комплексная модификация-конверсия для Hearts of Iron IV. Мод разрабатывается на русском языке с переводом на английский. Украинская локализация в текущей версии репозитория отсутствует.
 
 ---
 
@@ -78,7 +78,7 @@ git clone https://github.com/East-Showdown/East-Showdown.git
 
 #### Инструмент локализации
 
-Мод включает ~30,688 ключей локализации на трёх языках. Исходный код инструмента находится в `tools/loc_tool/`.
+Мод включает ключи локализации на двух языках. Исходный код инструмента находится в `tools/loc_tool/`.
 
 Подробнее: [`tools/loc_tool/README.md`](tools/loc_tool/README.md)
 
@@ -88,7 +88,7 @@ git clone https://github.com/East-Showdown/East-Showdown.git
 common/           Основные данные игры (фокусы, решения, идеи, ИИ)
 events/           События (33 файла)
 interface/        UI/GUI
-localisation/     Локализация (russian/, english/, ukrainian/)
+localisation/     Локализация (russian/, english/)
 gfx/              Графические ресурсы (1.4GB)
 map/              Данные карты
 history/          Стартовые конфигурации стран
@@ -154,7 +154,7 @@ Ensure commits have meaningful descriptions and comment your code for other deve
 
 #### Localization tool
 
-The mod includes ~30,688 localization keys across three languages. Source code for the tool is located in `tools/loc_tool/`.
+The mod includes localization keys in Russian and English. Ukrainian localization is currently unavailable in the repository. Source code for the tool is located in `tools/loc_tool/`.
 
 Details: [`tools/loc_tool/README.md`](tools/loc_tool/README.md)
 
@@ -164,7 +164,7 @@ Details: [`tools/loc_tool/README.md`](tools/loc_tool/README.md)
 common/           Core game data (focuses, decisions, ideas, AI)
 events/           Events (33 files)
 interface/        UI/GUI definitions
-localisation/     Multi-language text (russian/, english/, ukrainian/)
+localisation/     Multi-language text (russian/, english/)
 gfx/              Graphics assets (1.4GB)
 map/              Map data
 history/          Starting country configurations
@@ -177,7 +177,7 @@ tools/            Development tools
 
 - **Supported HOI4 version:** 1.20.*
 - **Steam Workshop ID:** 2948642461
-- **Languages:** Russian (primary), English, Ukrainian
+- **Languages:** Russian (primary), English
 - **Replace paths:** 66 directives replacing base game content
 
 ## 🛠️ Development Tools
