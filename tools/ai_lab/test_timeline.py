@@ -264,6 +264,31 @@ class TimelineTests(unittest.TestCase):
                 for upper in re.findall(r"(?m)^\s*(?:has_start_)?date < ([\d.]+)", triggers[key]):
                     self.assertGreater(parse_date(upper), day, key)
 
+    def test_nordic_accessions_do_not_depend_on_historical_ai_focus_speed(self):
+        rule = children(read("common/scripted_triggers/00_scripted_triggers.txt"))["es_nto_can_report_nordic_accession"]
+        self.assertIn("has_completed_focus = nto_start_membership_process", rule)
+        fallback = children(children(rule)["OR"])["AND"]
+        self.assertIn("is_ai = yes", fallback)
+        self.assertIn("is_historical_focus_on = yes", fallback)
+        self.assertIn("has_completed_focus = nto_Russian_Ukrainian_War", fallback)
+        for key in ("news.197", "news.198"):
+            row = next(row for row in calendar_rows() if key in event_calls(row))
+            event = event_body("events/NewsEvents.txt", key)
+            for text in (row, event):
+                self.assertIn("NTO = { es_nto_can_report_nordic_accession = yes }", text)
+
+    def test_belarusian_foreign_ministry_cannot_fill_the_vacancy_early(self):
+        characters = children(children(read("common/characters/BLR.txt"))["characters"])
+        for key, day in (("BLR_sergey_aleynik", "2022.12.13"), ("BLR_maxim_rizhenkov", "2024.6.27")):
+            availability = children(children(characters[key])["advisor"])["available"]
+            self.assertIn(f"NOT = {{ date < {day} }}", availability)
+            self.assertIn("is_ai = no", availability)
+            self.assertIn("is_historical_focus_on = no", availability)
+        vacancy = event_body("events/BLR.txt", "blr.19")
+        self.assertIn("flag = es_blr_foreign_minister_vacant days = 18", vacancy)
+        appointment = event_body("events/BLR.txt", "blr.20")
+        self.assertIn("clr_country_flag = es_blr_foreign_minister_vacant", appointment)
+
     def test_capture_and_promotion_are_not_delays_from_russian_focuses(self):
         history = children(read("history/countries/RUS - Russia.txt"))
         self.assertIn("set_global_flag = RUS_Medvedchuk_arrested", history["2022.04.01"])
