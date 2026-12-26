@@ -1,0 +1,25 @@
+# There is no on_province_control_changed in the installed game. State-controller
+# changes alone do not detect the last city cell if state ownership remains unchanged.
+# Run a bounded daily scan once (RUS), and only during the RUS-UKR war.
+on_actions = {
+	on_daily_RUS = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = es_city_news_initialized } }
+				es_city_news_initialize = yes
+				set_global_flag = es_city_news_initialized
+				if = { limit = { has_war_with = UKR } set_global_flag = es_city_news_active_war }
+			}
+			else_if = {
+				limit = { has_war_with = UKR }
+				set_global_flag = es_city_news_active_war
+				es_city_news_scan = yes
+			}
+			else_if = {
+				limit = { has_global_flag = es_city_news_active_war }
+				clr_global_flag = es_city_news_active_war
+				es_city_news_initialize = yes
+			}
+		}
+	}
+}
