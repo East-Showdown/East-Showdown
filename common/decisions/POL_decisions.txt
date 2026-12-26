@@ -319,12 +319,10 @@ POL_parlament_elections_category = {
 		}
 		timeout_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision elections: timeout_effect"
-		    IF = {
+			if = {
 				limit = {
-					AND = {
-						check_variable = { POL_pis_support > POL_platform_support }
-						check_variable = { POL_pis_support > 30 }
-					}
+					check_variable = { POL_pis_support > POL_platform_support }
+					check_variable = { POL_pis_support > 30 }
 				}
 				#activate_advisor = POL_Mateusz_Morawiecki
 				deactivate_advisor = POL_Mariusz_Blaszczak
@@ -332,33 +330,25 @@ POL_parlament_elections_category = {
 				deactivate_advisor = POL_Adam_Bodnar
 				deactivate_advisor = POL_Zbigniew_Ziobro
 				country_event = pol.14
-				else_if = {
-					limit = {
-						AND = {
-							check_variable = { POL_pis_support > POL_platform_support }
-							check_variable = { POL_pis_support < 35 }
-						}
-					}
-					deactivate_advisor = POL_Mariusz_Blaszczak
-					deactivate_advisor = POL_Magdalena_Rzeczkowska
-					deactivate_advisor = POL_Adam_Bodnar
-					deactivate_advisor = POL_Zbigniew_Ziobro
-					country_event = pol.13
+			}
+			else_if = {
+				limit = {
+					NOT = { check_variable = { POL_pis_support < POL_platform_support } }
 				}
-				else_if = {
-					limit = {
-						AND = {
-							check_variable = { POL_pis_support < POL_platform_support }
-						}
-					}
-					country_event = pol.12
+				deactivate_advisor = POL_Mariusz_Blaszczak
+				deactivate_advisor = POL_Magdalena_Rzeczkowska
+				deactivate_advisor = POL_Adam_Bodnar
+				deactivate_advisor = POL_Zbigniew_Ziobro
+				country_event = pol.13
+			}
+			else = {
+				country_event = pol.12
 
-					deactivate_advisor = POL_Mateusz_Morawiecki
-					deactivate_advisor = POL_Alvin_Gayadur
-					deactivate_advisor = POL_Wladyslaw_Kosiniak
-					deactivate_advisor = POL_Andrzej_Kostowniak
-					deactivate_advisor = POL_Szymon_Szynkowski
-				}
+				deactivate_advisor = POL_Mateusz_Morawiecki
+				deactivate_advisor = POL_Alvin_Gayadur
+				deactivate_advisor = POL_Wladyslaw_Kosiniak
+				deactivate_advisor = POL_Andrzej_Kostowniak
+				deactivate_advisor = POL_Szymon_Szynkowski
 			}
 		}
 	}
@@ -552,11 +542,12 @@ POL_support_ukraine_category = {
 		icon = GFX_lend_leas_NTO
 		fire_only_once = no
 		available = {
+			country_exists = UKR
 			custom_trigger_tooltip = {
 				tooltip = POL_has_enough_bullets_tt
-			check_variable = {
-				ammunition_value_k > 299
-			}
+				check_variable = {
+					ammunition_value_k > 299
+				}
 			}
 		}
 		visible = {
@@ -566,12 +557,17 @@ POL_support_ukraine_category = {
 		cost = 10
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision POL_send_ukraine_ammunition: remove_effect"
-			UKR = { add_to_variable = { ammunition_value_k = 50 } }
-			POL = { add_to_variable = { ammunition_value_k = -50 } }
-			custom_effect_tooltip = POL_send_ammunition_var_tt
-			add_to_variable = {
-				_POL_weapons_list_ammunition_var = 50000
+			if = {
+				limit = {
+					country_exists = UKR
+					NOT = { check_variable = { ammunition_value_k < 50 } }
+				}
+				UKR = { add_to_variable = { ammunition_value_k = 50 } }
+				add_to_variable = { ammunition_value_k = -50 }
+				custom_effect_tooltip = POL_send_ammunition_var_tt
+				add_to_variable = { _POL_weapons_list_ammunition_var = 50000 }
 			}
+			else = { add_political_power = 10 }
 		}
 
 		ai_will_do = {
@@ -614,6 +610,7 @@ POL_support_ukraine_category = {
 		icon = GFX_lend_leas_NTO
 		fire_only_once = no
 		available = {
+			country_exists = UKR
 			has_equipment = {
 				imv_light_1_equipment > 499
 			}	
@@ -626,14 +623,19 @@ POL_support_ukraine_category = {
 		cost = 10
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision POL_send_ukraine_trucks: remove_effect"
-			send_equipment = {
-				equipment = imv_light_1_equipment
-				amount = 100
-				target = UKR
+			if = {
+				limit = {
+					country_exists = UKR
+					has_equipment = { imv_light_1_equipment > 99 }
+				}
+				send_equipment = {
+					equipment = imv_light_1_equipment
+					amount = 100
+					target = UKR
+				}
+				add_to_variable = { _POL_weapons_list_motorized_equipmente_var = 100 }
 			}
-			add_to_variable = {
-				_POL_weapons_list_motorized_equipmente_var = 100
-			}
+			else = { add_political_power = 10 }
 		}
 
 		ai_will_do = {
