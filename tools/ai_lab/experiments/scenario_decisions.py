@@ -238,8 +238,8 @@ def wgn_template(raw):
 
 
 def unique_mobilization(candidates, day, actions):
-    """The two automatic mobilizations use identical names and IDs in RUS.
-    Attribute a new engine ID only when one timer ended on this exact date.
+    """Older builds used identical names and IDs for both Donbas decisions.
+    Attribute a new engine ID in those archived runs only when one timer ended that day.
     """
     if candidates != {"DPR_mobilization_decision", "LPR_mobilization_decision"}:
         return None

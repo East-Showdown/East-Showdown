@@ -5364,6 +5364,7 @@ add_equipment_production = {
 	set_country_flag = CIS_Surovikin
 
 	set_country_flag = RUS_gazprom_detachments_formed
+	set_country_flag = ivan_popov_promoted
 	set_country_flag = RUS_patron_companies_cf
 	set_country_flag = RUS_form_ural_predecessor_done
 	set_country_flag = RUS_10_don_formed
@@ -5487,6 +5488,13 @@ add_equipment_production = {
 	add_to_variable = { RUS_Vpk_dynamic_mod_production_factory_max_efficiency_factor = 0.05 }
 	add_to_variable = { RUS_Vpk_dynamic_mod_consumer_goods_factor = -0.005 }
 
+	# Previously completed volunteer corps repair decision.
+	set_country_flag = RUS_volunteer_corps_repair_completed
+	add_to_variable = { var = RUS_VCRF_equipment_upgrade_xp_cost value = -0.05 }
+	add_to_variable = { var = RUS_VCRF_army_morale_factor value = 0.05 }
+	add_to_variable = { var = RUS_VCRF_army_org_factor value = 0.025 }
+	add_to_variable = { var = RUS_VCRF_equipment_capture_factor value = 0.05 }
+
 		#RUS_stabilize_the_front
 	add_to_variable = { RUS_VCRF_army_org_factor = 0.1 }
 	add_to_variable = { RUS_VCRF_modifier_command_power_gain_mult = 0.05 }
@@ -5556,7 +5564,27 @@ add_equipment_production = {
 		logistics_skill = 1
     }
 
-	retire_character = mikhail_mizintsev
+	# Wagner has already completed WGN_continue_the_battle and WGN_military_improvisation.
+	# Restore the transfer and the advisor role normally awarded by that chain.
+	if = {
+		limit = { country_exists = WGN }
+		set_country_flag = RUS_mizintsev_na_butilky
+		mikhail_mizintsev = {
+			set_nationality = WGN
+			add_unit_leader_trait = wgn_commander
+			set_portraits = { army = { large = "gfx/leaders/WGN/mikhail_mizintsev.dds" } }
+			add_advisor_role = {
+				advisor = {
+					slot = army_chief
+					cost = 700
+					idea_token = WGN_mikhail_mizintsev
+					traits = { army_logistics_2 }
+				}
+			}
+		}
+		WGN = { set_country_flag = WGN_mikhail_mizintsev_PMC_commander }
+	}
+	else = { retire_character = mikhail_mizintsev }
 
 	add_trait = {  character = vladimir_putin  ideology = authoritarian_democracy_rus_postwar  trait = last_hope }
 	

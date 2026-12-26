@@ -183,7 +183,9 @@ class ScenarioTests(unittest.TestCase):
             # ROOT is the country taking the LPR decision. Ignore owners embedded in variant strings.
             self.assertEqual(re.findall(r"(?m)^\s*owner\s*=\s*(\w+)", action), ["ROOT"] * count)
             self.assertNotIn("owner = DPR", re.sub(r"#.*", "", action))
-        self.assertIn("owner = RUS", block(decisions, "LPR_mobilization_decision"))
+        mobilization = block(decisions, "LPR_mobilization_decision")
+        self.assertNotIn("create_unit =", mobilization)
+        self.assertIn("add_equipment_to_stockpile", mobilization)
         source = script("national_focus/DPR.txt")
         self.assertLess(source.index("ensure_unit_template_DPR_Teretorialnaya_oborona = yes"),
                         source.index("es_spawn_dpr_ccbda5caa6d6 = yes"))

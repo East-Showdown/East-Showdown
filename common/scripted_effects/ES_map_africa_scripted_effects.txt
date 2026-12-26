@@ -592,20 +592,22 @@ map_africa_tick = {
 
 # THIS scope is COUNTRY
 map_africa_tick_ai_country_regions_manpower_pools = {
-	# Remove all menpower resources from all regions to pool_free
+	# Reassign only the regions managed by the AI. Fixed deployments such as
+	# Mali must keep their personnel while their region is disabled in the UI.
+	set_temp_variable = { temp_sum_recommended = 0 }
 	for_loop_effect = {
 		end = global.map_africa_region_indexes_count
 		value = pointer
-		
-		add_to_variable = { map_africa_manpower_pool_free = map_africa_military_instructors_pool_indexes^pointer }
-		add_to_variable = { map_africa_manpower_pool_free = map_africa_military_personnel_pool_indexes^pointer }
-
-		set_variable = { map_africa_military_instructors_pool_indexes^pointer = 0 }
-		set_variable = { map_africa_military_personnel_pool_indexes^pointer = 0 }
+		if = {
+			limit = { check_variable = { map_africa_enabled_region_indexes^pointer = 1 } }
+			add_to_variable = { map_africa_manpower_pool_free = map_africa_military_instructors_pool_indexes^pointer }
+			add_to_variable = { map_africa_manpower_pool_free = map_africa_military_personnel_pool_indexes^pointer }
+			add_to_temp_variable = { temp_sum_recommended = map_africa_military_instructors_recommended_pool_indexes^pointer }
+			add_to_temp_variable = { temp_sum_recommended = map_africa_military_personnel_recommended_pool_indexes^pointer }
+			set_variable = { map_africa_military_instructors_pool_indexes^pointer = 0 }
+			set_variable = { map_africa_military_personnel_pool_indexes^pointer = 0 }
+		}
 	}
-	
-	set_temp_variable = { temp_sum_recommended = map_africa_military_instructors_sum_recommended }
-	add_to_temp_variable = { temp_sum_recommended = map_africa_military_personnel_sum_recommended }
 
 	# Считаем, сколько нужно передать менпавра между Африкой и основным пуллом
 	set_temp_variable = { temp_delta = temp_sum_recommended }
@@ -613,28 +615,30 @@ map_africa_tick_ai_country_regions_manpower_pools = {
 	# Передаём менпавер
 	map_africa_transfer_manpower_to_africa = yes
 
-	set_temp_variable = { temp_manpower_factor = map_africa_manpower_pool_free }
-	divide_temp_variable = { temp_manpower_factor = temp_sum_recommended }
+	set_temp_variable = { temp_manpower_factor = 0 }
+	if = {
+		limit = { check_variable = { temp_sum_recommended > 0 } }
+		set_temp_variable = { temp_manpower_factor = map_africa_manpower_pool_free }
+		divide_temp_variable = { temp_manpower_factor = temp_sum_recommended }
+	}
 	
 	clamp_temp_variable = { var = temp_manpower_factor min = 0 max = 1 }
 
 	for_loop_effect = {
 		end = global.map_africa_region_indexes_count
 		value = pointer
-
-		set_variable = { map_africa_political_strategists_pool_indexes^pointer = map_africa_political_strategists_recommended_pool_indexes^pointer }
-
-		set_variable = { map_africa_military_instructors_pool_indexes^pointer = temp_manpower_factor }
-		multiply_variable = { map_africa_military_instructors_pool_indexes^pointer = map_africa_military_instructors_recommended_pool_indexes^pointer }
-
-		set_variable = { map_africa_military_personnel_pool_indexes^pointer = temp_manpower_factor }
-		multiply_variable = { map_africa_military_personnel_pool_indexes^pointer = map_africa_military_personnel_recommended_pool_indexes^pointer }
-
-		round_variable = map_africa_military_instructors_pool_indexes^pointer
-		round_variable = map_africa_military_personnel_pool_indexes^pointer
-
-		subtract_from_variable = { map_africa_manpower_pool_free = map_africa_military_instructors_pool_indexes^pointer }
-		subtract_from_variable = { map_africa_manpower_pool_free = map_africa_military_personnel_pool_indexes^pointer }
+		if = {
+			limit = { check_variable = { map_africa_enabled_region_indexes^pointer = 1 } }
+			set_variable = { map_africa_political_strategists_pool_indexes^pointer = map_africa_political_strategists_recommended_pool_indexes^pointer }
+			set_variable = { map_africa_military_instructors_pool_indexes^pointer = temp_manpower_factor }
+			multiply_variable = { map_africa_military_instructors_pool_indexes^pointer = map_africa_military_instructors_recommended_pool_indexes^pointer }
+			set_variable = { map_africa_military_personnel_pool_indexes^pointer = temp_manpower_factor }
+			multiply_variable = { map_africa_military_personnel_pool_indexes^pointer = map_africa_military_personnel_recommended_pool_indexes^pointer }
+			round_variable = map_africa_military_instructors_pool_indexes^pointer
+			round_variable = map_africa_military_personnel_pool_indexes^pointer
+			subtract_from_variable = { map_africa_manpower_pool_free = map_africa_military_instructors_pool_indexes^pointer }
+			subtract_from_variable = { map_africa_manpower_pool_free = map_africa_military_personnel_pool_indexes^pointer }
+		}
 	}
 }
 
@@ -891,19 +895,32 @@ WGN_syria_button_effect = {
 	set_variable = { WGN_local_stategical_map_RUS_2_button_Y_position = 245 }
 }
 
-# Иницилизация значений Африки на сценариях
+# The deployment state is shared by the event and later bookmark snapshots.
+# Manpower is paid by the actual deployment event; history already supplies the
+# later starting manpower, so restoring the deployment does not charge it again.
+es_wgn_mali_deployment_state = {
+	set_country_flag = WGN_mali_operation_is_on
+	set_variable = { map_africa_enabled_region_indexes^global.map_africa_sahel_region_index = 0 }
+	set_variable = { map_africa_military_personnel_pool_indexes^global.map_africa_sahel_region_index = 350 }
+	set_variable = { map_africa_political_strategists_pool_indexes^global.map_africa_sahel_region_index = 5 }
+	set_variable = { map_africa_military_instructors_pool_indexes^global.map_africa_sahel_region_index = 50 }
+	set_variable = { map_africa_interpreter_RUS^global.map_africa_sahel_region_index = 4 }
+	set_variable = { map_africa_interpreter_NTO^global.map_africa_sahel_region_index = 2 }
+}
+
+# Apply the latest known historical deployment as of the selected date.
 init_map_africa_scenario = {
-	if = { limit = { has_start_date > 2022.04.14 has_start_date < 2022.04.16 }
+	if = { limit = { has_start_date > 2022.01.25 }
+		WGN = { es_wgn_mali_deployment_state = yes }
+	}
+	if = { limit = { has_start_date > 2022.04.14 }
 		WGN = {
 			add_to_variable = {	var = map_africa_interpreter_RUS^global.map_africa_sahel_region_index value = 2 }
 			add_to_variable = {	var = map_africa_interpreter_RUS^global.map_africa_center_region_index value = 0.5 }
 		}
 	}
-	if = { limit = { has_start_date > 2022.09.05 has_start_date < 2022.09.07 }
+	if = { limit = { has_start_date > 2022.09.05 }
 		WGN = {
-			add_to_variable = {	var = map_africa_interpreter_RUS^global.map_africa_sahel_region_index value = 2 }
-			add_to_variable = {	var = map_africa_interpreter_RUS^global.map_africa_center_region_index value = 0.5 }
-		
 			# Middle East
 			set_variable = { map_africa_military_personnel_pool_indexes^global.map_africa_middle_east_region_index = 814 }
 			set_variable = { map_africa_political_strategists_pool_indexes^global.map_africa_middle_east_region_index = 10 }
