@@ -1,4 +1,5 @@
 # Shared historical event calendar for all bookmarks.
+# The calendar prevents repeats. fire_only_once on a major news event suppresses the other recipients.
 # An event can fire once on its calendar day and never replays before the chosen start date.
 # War-start chains, player decisions and the Kakhovka infrastructure timeline keep their own triggers.
 on_actions = {
@@ -429,6 +430,20 @@ on_actions = {
 			}
 			if = {
 				limit = {
+					has_start_date < 2022.4.13
+					NOT = { date < 2022.4.12 }
+					date < 2022.4.13
+					country_exists = UKR
+					NOT = { has_global_flag = es_calendar_ukr_60 }
+					UKR = { has_war_with = RUS }
+					NOT = { has_global_flag = RUS_Medvedchuk_arrested }
+					NOT = { has_global_flag = RUS_Medvedchuk_saved }
+				}
+				set_global_flag = es_calendar_ukr_60
+				UKR = { country_event = { id = ukr.60 } }
+			}
+			if = {
+				limit = {
 					has_start_date < 2022.4.15
 					NOT = { date < 2022.4.14 }
 					date < 2022.4.15
@@ -512,6 +527,18 @@ on_actions = {
 			}
 			if = {
 				limit = {
+					has_start_date < 2022.6.17
+					NOT = { date < 2022.6.16 }
+					date < 2022.6.17
+					country_exists = RUS
+					NOT = { has_global_flag = es_calendar_rus_unit_leader_event_6 }
+					RUS = { has_war_with = UKR has_character = michael_teplinsky }
+				}
+				set_global_flag = es_calendar_rus_unit_leader_event_6
+				RUS = { michael_teplinsky = { unit_leader_event = { id = rus_unit_leader_event.6 } } }
+			}
+			if = {
+				limit = {
 					has_start_date < 2022.6.24
 					NOT = { date < 2022.6.23 }
 					date < 2022.6.24
@@ -585,6 +612,20 @@ on_actions = {
 				set_global_flag = es_calendar_news_306
 				UKR = { news_event = { id = news.306 } }
 			}
+			# Kryvyi Rih: use actual control on the Inhulets. Later starts do not run the pre-war plan.
+			if = {
+				limit = {
+					has_start_date < 2022.9.15
+					NOT = { date < 2022.9.14 }
+					date < 2022.9.15
+					country_exists = RUS
+					NOT = { has_global_flag = es_calendar_news_785 }
+					RUS = { has_war_with = UKR controls_province = 13477 }
+					UKR = { controls_state = 197 }
+				}
+				set_global_flag = es_calendar_news_785
+				RUS = { news_event = { id = news.785 } }
+			}
 			if = {
 				limit = {
 					has_start_date < 2022.9.21
@@ -604,7 +645,18 @@ on_actions = {
 					date < 2022.9.23
 					country_exists = RUS
 					NOT = { has_global_flag = es_calendar_news_300 }
-					RUS = { OR = { has_country_flag = RUS_start_SMO has_war_with = UKR } }
+					RUS = { has_war_with = UKR }
+					NOT = { has_global_flag = es_medvedchuk_offer_pending }
+					NOT = { has_global_flag = es_medvedchuk_offer_declined }
+					OR = {
+						has_global_flag = RUS_Medvedchuk_saved
+						AND = {
+							is_historical_focus_on = yes
+							has_global_flag = RUS_Medvedchuk_arrested
+							RUS = { is_ai = yes }
+							UKR = { is_ai = yes }
+						}
+					}
 				}
 				set_global_flag = es_calendar_news_300
 				RUS = { news_event = { id = news.300 } }
@@ -729,6 +781,20 @@ on_actions = {
 				}
 				set_global_flag = es_calendar_ukr_volunteer_1
 				UKR = { country_event = { id = ukr_volunteer.1 } }
+			}
+			if = {
+				limit = {
+					has_start_date < 2022.11.12
+					NOT = { date < 2022.11.11 }
+					date < 2022.11.12
+					country_exists = BLR
+					NOT = { has_global_flag = es_calendar_blr_14 }
+					is_historical_focus_on = yes
+					BLR = { is_ai = yes }
+					RUS = { has_war_with = UKR }
+				}
+				set_global_flag = es_calendar_blr_14
+				BLR = { country_event = { id = blr.14 } }
 			}
 			# The Nuzhin news is tied to its historical date, even if the BOP is established later.
 			if = {
@@ -1036,6 +1102,18 @@ on_actions = {
 				}
 				set_global_flag = es_calendar_news_197
 				NTO = { news_event = { id = news.197 } }
+			}
+			if = {
+				limit = {
+					has_start_date < 2023.4.19
+					NOT = { date < 2023.4.18 }
+					date < 2023.4.19
+					country_exists = BLR
+					NOT = { has_global_flag = es_calendar_blr_news_4 }
+					BLR = { has_country_flag = es_blr_makby_pending }
+				}
+				set_global_flag = es_calendar_blr_news_4
+				BLR = { news_event = { id = blr_news.4 } }
 			}
 			if = {
 				limit = {
@@ -1354,6 +1432,31 @@ on_actions = {
 			}
 			if = {
 				limit = {
+					has_start_date < 2024.2.9
+					NOT = { date < 2024.2.8 }
+					date < 2024.2.9
+					country_exists = UKR
+					NOT = { has_global_flag = es_calendar_ukr_800 }
+					is_historical_focus_on = yes
+					UKR = {
+						is_ai = yes
+						has_war_with = RUS
+						has_character = valeriy_zaluzhnyy
+						NOT = { has_country_flag = CIS_Changed }
+						has_power_balance = { id = UKR_power_balance }
+						power_balance_value = { id = UKR_power_balance value > 0.99 }
+					}
+				}
+				set_global_flag = es_calendar_ukr_800
+				UKR = {
+					add_political_power = -50
+					clr_country_flag = UKR_army_politics_confrontation
+					country_event = { id = ukr.800 }
+					set_power_balance = { id = UKR_power_balance set_value = 0 }
+				}
+			}
+			if = {
+				limit = {
 					has_start_date < 2024.2.13
 					NOT = { date < 2024.2.12 }
 					date < 2024.2.13
@@ -1465,6 +1568,25 @@ on_actions = {
 				}
 				NTO = { clr_country_flag = JONSON_AXYEL }
 				UKR = { clr_country_flag = JONSON_AXYEL }
+			}
+			if = {
+				limit = {
+					has_start_date < 2024.5.10
+					NOT = { date < 2024.5.9 }
+					date < 2024.5.10
+					country_exists = UKR
+					NOT = { has_global_flag = es_calendar_ukr_advisors_events_10 }
+					is_historical_focus_on = yes
+					UKR = {
+						is_ai = yes
+						has_character = valeriy_zaluzhnyy
+						has_country_flag = UKR_zalyuzhny_removed_from_gsh
+						NOT = { has_country_flag = UKR_zaluzhniy_in_gb }
+						NOT = { has_country_flag = UKR_zaluzhniy_in_ukraine }
+					}
+				}
+				set_global_flag = es_calendar_ukr_advisors_events_10
+				UKR = { country_event = { id = ukr_advisors_events.10 } }
 			}
 			if = {
 				limit = {

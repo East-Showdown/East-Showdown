@@ -208,6 +208,7 @@ country_event = {
 	fire_only_once = yes
 	is_triggered_only = yes
 	trigger = {
+		OR = { is_ai = no is_historical_focus_on = no NOT = { date < 2022.7.18 } }
 		has_start_date < 2022.7.19
 		has_character = vasily_malyuk_sbu
 		NOT = { evgen_khmara = { is_hired_as_advisor = yes } }
@@ -249,6 +250,11 @@ country_event = {
 	picture = GFX_ukr_advisors_events_10
 	fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		OR = { is_ai = no is_historical_focus_on = no NOT = { date < 2024.5.9 } }
+		NOT = { has_country_flag = UKR_zaluzhniy_in_gb }
+		NOT = { has_country_flag = UKR_zaluzhniy_in_ukraine }
+	}
 
 	option = {
 		name = ukr_advisors_events.10.a
@@ -291,7 +297,10 @@ country_event = {
 	picture = GFX_ukr_advisors_events_12
 	fire_only_once = yes
 	is_triggered_only = yes
-	trigger = { alexey_reznikov = { is_hired_as_advisor = yes } }
+	trigger = {
+		OR = { is_ai = no is_historical_focus_on = no NOT = { date < 2023.9.6 } }
+		alexey_reznikov = { is_hired_as_advisor = yes }
+	}
 
 	option = {
 		name = ukr_advisors_events.12.a
@@ -402,6 +411,7 @@ country_event = {
 	option = {
 		name = ukr_advisors_events.16.a
 
+		clr_country_flag = UKR_zaluzhniy_in_gb
 		set_country_flag = UKR_zaluzhniy_in_ukraine
 	}
 }
@@ -2254,6 +2264,15 @@ country_event = {
 	picture = GFX_country_event_117
 	fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2022.4.13
+		NOT = { date < 2022.4.12 }
+		date < 2022.4.13
+	}
+	immediate = {
+		set_global_flag = RUS_Medvedchuk_arrested
+		RUS = { country_event = { id = rus.159 hours = 2 } }
+	}
 	option = {
 		name = ukr.60.u
 		log = "[GetDateText]: [This.GetName]: ukr.60.u executed"
@@ -2262,15 +2281,6 @@ country_event = {
 		add_popularity = {
 			ideology = neutrality
 			popularity = -0.15
-		}
-		hidden_effect = {
-			RUS = {
-				country_event = {
-					id = rus.159
-					hours = 2
-				}
-			}
-			set_global_flag = RUS_Medvedchuk_arrested
 		}
 	}
 }
@@ -2282,8 +2292,15 @@ country_event = {
 	desc = ukr.61.desc
 	fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		has_start_date < 2022.9.23
+		has_global_flag = RUS_Medvedchuk_arrested
+		NOT = { has_global_flag = RUS_Medvedchuk_saved }
+	}
 	option = {
 		name = ukr.61.u
+		ai_chance = { factor = 1 }
+		clr_global_flag = es_medvedchuk_offer_pending
 		log = "[GetDateText]: [This.GetName]: ukr.61.u executed"
 		add_political_power = -25
 		custom_effect_tooltip = UKR_Medvedchuk_offer_cet
@@ -2314,6 +2331,12 @@ country_event = {
 	}
 	option = {
 		name = ukr.61.a
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		clr_global_flag = es_medvedchuk_offer_pending
+		set_global_flag = es_medvedchuk_offer_declined
 		log = "[GetDateText]: [This.GetName]: ukr.61.a executed"
 		add_political_power = 30
 		hidden_effect = {
@@ -3681,7 +3704,6 @@ news_event = {
 	id = ukr_news.2
 	title = ukr_news.2.t
 	desc = ukr_news.2.desc
-	fire_only_once = yes
 	major = yes
 	is_triggered_only = yes
 	picture = GFX_ukr_news_2	
@@ -3689,7 +3711,7 @@ news_event = {
 		has_start_date < 2025.2.13
 		NOT = { date < 2025.2.12 }
 		date < 2025.2.13
-		has_war_with = RUS
+		UKR = { has_war_with = RUS }
 	}
 	option = {
 		name = ukr_news.2.a
@@ -3715,7 +3737,6 @@ news_event = {
 	id = ukr_news.1
 	title = ukr_news.1.t
 	desc = ukr_news.1.desc
-	fire_only_once = yes
 	major = yes
 	picture = GFX_ukr_news_1
 	is_triggered_only = yes
@@ -3723,7 +3744,7 @@ news_event = {
 		has_start_date < 2024.7.9
 		NOT = { date < 2024.7.8 }
 		date < 2024.7.9
-		has_war_with = RUS
+		UKR = { has_war_with = RUS }
 		UKR = { 
 			controls_state = 94
 		}

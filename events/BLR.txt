@@ -509,51 +509,43 @@ country_event = {
 country_event = {
 	id = blr.14
 	title = blr.14.t
-    desc = blr.14.d
-	picture = GFX_blr_14
+	desc = blr.14.d
 	is_triggered_only = yes
-    fire_only_once = yes
-	
+	fire_only_once = yes
 	option = {
 		name = blr.14.a
-		modify_timed_idea = {
-			idea = BLR_crisis_echo_with_RUS
-			days = -30
+		ai_chance = { factor = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
+		if = {
+			limit = { has_idea = BLR_crisis_echo_with_RUS }
+			modify_timed_idea = { idea = BLR_crisis_echo_with_RUS days = -30 }
 		}
-		swap_ideas = {
-			remove_idea = BLR_economic_dependence_on_russia
-			add_idea = BLR_economic_dependence_on_russia_2
+		if = {
+			limit = { has_idea = BLR_economic_dependence_on_russia }
+			swap_ideas = {
+				remove_idea = BLR_economic_dependence_on_russia
+				add_idea = BLR_economic_dependence_on_russia_2
+			}
 		}
 		add_political_power = 35
 		hidden_effect = {
-			RUS = {
-				news_event = {
-					id = blr_news.3
-					months = 1
-				}
-			}
-			BLR = {
-				news_event = {
-					id = blr_news.3
-					months = 1
-				}
-			}
+			RUS = { news_event = { id = blr_news.3 days = 30 } }
+			news_event = { id = blr_news.3 days = 30 }
 		}
 	}
 	option = {
 		name = blr.14.b
+		ai_chance = { factor = 1 }
 		add_political_power = 15
-		modify_timed_idea = {
-			idea = BLR_crisis_echo_with_RUS
-			days = -50
+		if = {
+			limit = { has_idea = BLR_crisis_echo_with_RUS }
+			modify_timed_idea = { idea = BLR_crisis_echo_with_RUS days = -50 }
 		}
 		hidden_effect = {
-			BLR = {
-				news_event = {
-					id = blr_news.4
-					months = 1
-				}
+			if = {
+				limit = { has_global_flag = es_calendar_blr_14 date < 2023.4.18 }
+				set_country_flag = es_blr_makby_pending
 			}
+			else = { news_event = { id = blr_news.4 days = 30 } }
 		}
 	}
 }
@@ -807,6 +799,7 @@ news_event = {
 	title = blr_news.4.t
 	desc = blr_news.4.d
 	is_triggered_only = yes
+	immediate = { clr_country_flag = es_blr_makby_pending }
 	option = {
 		name = blr_news.4.a
 	}

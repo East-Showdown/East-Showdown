@@ -110,10 +110,14 @@ class TimelineTests(unittest.TestCase):
             "word.16": date(2022, 4, 1),
             "rus.2": date(2022, 4, 6),
             "re_event_u.3": date(2022, 4, 8),
+            "ukr.60": date(2022, 4, 12),
             "ukr.71": date(2022, 4, 21),
             "news.362": date(2022, 5, 9),
+            "rus_unit_leader_event.6": date(2022, 6, 16),
             "DPR.9": date(2022, 8, 3),
             "word.17": date(2022, 8, 9),
+            "news.785": date(2022, 9, 14),
+            "news.300": date(2022, 9, 22),
             "WGN.33": date(2022, 9, 26),
             "rus.36": date(2022, 9, 26),
             "LPR.5": date(2022, 10, 19),
@@ -121,6 +125,8 @@ class TimelineTests(unittest.TestCase):
             "rus.247": date(2022, 10, 24),
             "WGN.23": date(2022, 11, 13),
             "re_event_r.5": date(2022, 11, 18),
+            "blr.19": date(2022, 11, 26),
+            "blr.20": date(2022, 12, 13),
             "rus.238": date(2022, 12, 27),
             "es_ukr_recon_expansion.1": date(2023, 1, 1),
             "rus.231": date(2023, 1, 5),
@@ -145,6 +151,7 @@ class TimelineTests(unittest.TestCase):
             "news.190": date(2023, 9, 28),
             "news.323": date(2023, 9, 30),
             "news.324": date(2023, 12, 6),
+            "pol.15": date(2023, 12, 13),
             "news.326": date(2023, 12, 14),
             "news.325": date(2024, 1, 10),
             "news.327": date(2024, 1, 22),
@@ -157,6 +164,7 @@ class TimelineTests(unittest.TestCase):
             "news.331": date(2024, 3, 12),
             "news.332": date(2024, 4, 16),
             "news.333": date(2024, 4, 20),
+            "blr.21": date(2024, 6, 27),
             "ukr_news.1": date(2024, 7, 8),
             "news.208": date(2024, 7, 13),
             "ukr.107": date(2024, 7, 19),
@@ -165,12 +173,16 @@ class TimelineTests(unittest.TestCase):
             "news.207": date(2024, 11, 6),
             "ukr_news.2": date(2025, 2, 12),
             "ukr.104": date(2025, 3, 14),
+            "holy_news.2": date(2025, 4, 28),
             "ukr.105": date(2025, 5, 1),
             "holy_news.4": date(2025, 5, 2),
+            "holy_news.3": date(2025, 5, 8),
             "es_ukr_153.1": date(2025, 6, 1),
+            "ukr_spiderweb_operation.1": date(2025, 6, 1),
             "rus.950": date(2025, 10, 3),
             "ukr_advisors_events.11": date(2026, 1, 2),
             "ukr_advisors_events.9": date(2026, 1, 5),
+            "ukr_advisors_events.21": date(2026, 1, 14),
             "news.1023": date(2026, 2, 1),
         }
         found = {}
@@ -192,6 +204,124 @@ class TimelineTests(unittest.TestCase):
                 if folder == "events":
                     source = "\n".join(body for _, _, _, body in blocks(source))
                 self.assertFalse(set(expected).intersection(event_calls(source)), path)
+
+    def test_calendar_and_its_followups_have_valid_delivery_and_localization(self):
+        # Walk nested calls as well. A valid dispatch does not guarantee that the
+        # follow-up actually exists or can reach more than the sender.
+        graph = {}
+        for path in (ROOT / "events").glob("*.txt"):
+            for kind, _, _, body in blocks(read(path)):
+                match = re.match(r'\s*id\s*=\s*"?([\w.]+)', body)
+                if match:
+                    graph[match[1]] = (kind, body)
+
+        queue = [key for row in calendar_rows() for key in event_calls(row)]
+        queue.extend(("bridges_destroyed_news.21", "news.193", "news.194", "news.195",
+                      "news.319", "news.320", "news.321", "news.322"))
+        seen, required, advisors = set(), set(), set()
+        while queue:
+            key = queue.pop()
+            if key in seen:
+                continue
+            seen.add(key)
+            self.assertIn(key, graph)
+            kind, body = graph[key]
+            queue.extend(event_calls(body))
+            advisors.update(re.findall(r'\b(?:de)?activate_advisor\s*=\s*(\w+)', body))
+            if kind == "news_event" and re.search(r"\bmajor\s*=\s*yes", body):
+                self.assertNotRegex(body, r"\bfire_only_once\s*=\s*yes", key)
+            if not re.search(r"\bhidden\s*=\s*yes", body):
+                required.update(re.findall(r'\b(?:name|title|desc)\s*=\s*"?(\w+\.\d+\.[\w.]+)', body))
+
+        declared = set()
+        for path in (ROOT / "common/characters").glob("*.txt"):
+            declared.update(re.findall(r"\bidea_token\s*=\s*(\w+)", read(path)))
+        self.assertFalse(advisors - declared, advisors - declared)
+
+        for lang in ("russian", "english"):
+            values = {}
+            for path in (ROOT / "localisation" / lang).rglob("*.yml"):
+                text = path.read_text(encoding="utf-8-sig")
+                values.update(re.findall(r'(?m)^[ \t]*([\w.]+):[ \t]*\d*[ \t]*"([^\n]*)"', text))
+            for key in sorted(required):
+                value = values.get(key, "").strip()
+                self.assertTrue(value, (lang, key))
+                if key.endswith((".t", ".d", ".desc")):
+                    self.assertNotIn(value.casefold(), {"wip", "ок", "ok", "sample text", "типа текст"}, (lang, key))
+
+    def test_independent_dates_also_match_their_event_guards(self):
+        triggers = {}
+        for path in (ROOT / "events").glob("*.txt"):
+            for _, _, _, body in blocks(read(path)):
+                match = re.match(r'\s*id\s*=\s*"?([\w.]+)', body)
+                if match:
+                    triggers[match[1]] = children(body).get("trigger", "")
+        for row in calendar_rows():
+            day = parse_date(re.search(r"NOT\s*=\s*\{\s*date < ([\d.]+)", row)[1])
+            for key in event_calls(row):
+                for lower in re.findall(r"NOT\s*=\s*\{\s*date < ([\d.]+)", triggers[key]):
+                    self.assertLessEqual(parse_date(lower), day, key)
+                for upper in re.findall(r"(?m)^\s*(?:has_start_)?date < ([\d.]+)", triggers[key]):
+                    self.assertGreater(parse_date(upper), day, key)
+
+    def test_capture_and_promotion_are_not_delays_from_russian_focuses(self):
+        history = children(read("history/countries/RUS - Russia.txt"))
+        self.assertIn("set_global_flag = RUS_Medvedchuk_arrested", history["2022.04.01"])
+        self.assertIn("michael_teplinsky = { promote_leader = yes }", history["2022.09.01"])
+        self.assertIn("clr_global_flag = RUS_Medvedchuk_arrested", history["2023.6.1"])
+        self.assertIn("set_global_flag = RUS_Medvedchuk_saved", history["2023.6.1"])
+        arrest = children(event_body("events/UKR.txt", "ukr.60"))
+        self.assertEqual(event_calls(arrest["immediate"]), ["rus.159"])
+        self.assertFalse(event_calls(arrest["option"]))
+        swap = next(row for row in calendar_rows() if "news.300" in event_calls(row))
+        self.assertIn("NOT = { has_global_flag = es_medvedchuk_offer_declined }", swap)
+        self.assertIn("NOT = { has_global_flag = es_medvedchuk_offer_pending }", swap)
+
+    def test_election_results_and_government_transitions_have_calendar_guards(self):
+        reports = {event: row for row in calendar_rows() for event in event_calls(row)}
+        for key, day in {
+            "blrref.0": "2022.1.20", "blrref.4": "2022.2.27",
+            "news.315": "2022.5.9", "news.318": "2022.6.23",
+            "blr.14": "2022.11.11", "blr_news.4": "2023.4.18",
+            "ukr.800": "2024.2.8", "ukr_advisors_events.10": "2024.5.9",
+            "abk.2": "2024.11.15", "abk.3": "2024.11.19", "abk.4": "2025.3.1",
+            "ukr_advisors_events.13": "2025.7.17", "ukr_advisors_events.18": "2025.7.17",
+            "ukr_nabu_skandal.12": "2025.11.28", "ukr_advisors_events.15": "2026.1.2",
+            "ukr_advisors_events.19": "2026.1.14",
+        }.items():
+            self.assertIn(f"NOT = {{ date < {day} }}", reports[key], key)
+        self.assertIn("has_completed_focus = POL_Partial_victory_PiS", reports["pol.15"])
+        poll = children(read("common/decisions/POL_decisions.txt"))["POL_parlament_elections_category"]
+        decision = children(children(poll)["POL_elections"])["timeout_effect"]
+        self.assertIn("country_event = pol.13", children(decision)["if"])
+        self.assertIn("is_historical_focus_on = yes", children(decision)["if"])
+        self.assertNotIn("pol.15", event_calls(poll))
+        self.assertIn("power_balance_value = { id = UKR_power_balance value > 0.99 }", reports["ukr.800"])
+        self.assertIn("has_country_flag = UKR_zalyuzhny_removed_from_gsh", reports["ukr_advisors_events.10"])
+        for key in ("ukr_advisors_events.13", "ukr_advisors_events.18", "ukr_advisors_events.15",
+                    "ukr_nabu_skandal.12", "ukr_advisors_events.19", "ukr_advisors_events.21"):
+            self.assertIn("es_ukr_historical_cabinet = yes", reports[key])
+
+    def test_spiderweb_resolves_once_while_the_mission_is_still_active(self):
+        operation = next(row for row in calendar_rows() if "ukr_spiderweb_operation.1" in event_calls(row))
+        self.assertIn("has_active_mission = UKR_start_spiderweb_operation", children(operation)["limit"])
+        self.assertIn("has_war_with = RUS", children(operation)["limit"])
+        self.assertLess(operation.index("UKR_resolve_spiderweb = yes"), operation.index("remove_mission ="))
+        mission = read("common/decisions/UKR_spiderweb_decisions.txt")
+        self.assertNotIn("ukr_spiderweb_operation.1", event_calls(mission))
+        effects = children(read("common/scripted_effects/UKR_scenario_effects.txt"))
+        self.assertEqual(effects["UKR_resolve_spiderweb"].count("damage_building ="), 4)
+        self.assertEqual(effects["UKR_clear_spiderweb_preparations"].count("_prepared\n"), 4)
+
+    def test_himars_followups_wait_for_delivery_and_keep_their_single_caller(self):
+        focuses = read("common/national_focus/UKR_new_focuses.txt")
+        self.assertIn("set_country_flag = es_himars_reports_pending", focuses)
+        delivery = children(event_body("events/NewsEvents.txt", "news.318"))["immediate"]
+        self.assertIn("has_country_flag = es_himars_reports_pending", delivery)
+        self.assertIn("UKR_schedule_himars_reports = yes", delivery)
+        reports = children(read("common/scripted_effects/UKR_scenario_effects.txt"))["UKR_schedule_himars_reports"]
+        self.assertIn("clr_country_flag = es_himars_reports_pending", reports)
+        self.assertCountEqual(event_calls(reports), ["news.319", "news.320", "news.321"])
 
     def test_followups_are_scheduled_before_the_player_closes_the_report(self):
         for filename, source, expected in (
