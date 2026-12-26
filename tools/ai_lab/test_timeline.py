@@ -231,7 +231,7 @@ class TimelineTests(unittest.TestCase):
             if kind == "news_event" and re.search(r"\bmajor\s*=\s*yes", body):
                 self.assertNotRegex(body, r"\bfire_only_once\s*=\s*yes", key)
             if not re.search(r"\bhidden\s*=\s*yes", body):
-                required.update(re.findall(r'\b(?:name|title|desc)\s*=\s*"?(\w+\.\d+\.[\w.]+)', body))
+                required.update(re.findall(r'\b(?:name|title|desc|text)\s*=\s*"?(\w+\.\d+\.[\w.]+)', body))
 
         declared = set()
         for path in (ROOT / "common/characters").glob("*.txt"):
@@ -263,6 +263,36 @@ class TimelineTests(unittest.TestCase):
                     self.assertLessEqual(parse_date(lower), day, key)
                 for upper in re.findall(r"(?m)^\s*(?:has_start_)?date < ([\d.]+)", triggers[key]):
                     self.assertGreater(parse_date(upper), day, key)
+
+    def test_election_returns_and_cabinet_do_not_wait_for_the_focus_queue(self):
+        reports = {event: row for row in calendar_rows() for event in event_calls(row)}
+        for key, day in (("rus.142", "2024.3.1"), ("rus.141", "2024.3.18"),
+                         ("news.373", "2024.3.21"), ("rus.271", "2024.5.14")):
+            self.assertIn(f"NOT = {{ date < {day} }}", reports[key], key)
+        self.assertIn("es_rus_historical_election = yes", reports["rus.142"])
+        self.assertIn("has_global_flag = es_calendar_rus_141", reports["news.373"])
+        self.assertIn("sergei_shoigy = { is_hired_as_advisor = yes }", reports["rus.271"])
+        self.assertIn("NOT = { has_country_flag = RUS_wagner_peaceful_win }", reports["rus.271"])
+        focus = read("common/national_focus/RUS_before_start_SMO.txt")
+        for key in ("rus_142", "rus_141", "rus_271"):
+            self.assertIn("NOT = { has_global_flag = es_calendar_" + key + " }", focus)
+        effects = children(read("common/scripted_effects/00_scripted_effects.txt"))
+        for path in ("conservatism", "militarisation"):
+            effect = effects[f"RUS_apply_election_{path}"]
+            self.assertIn(f"complete_national_focus = RUS_Election_{path}", effect)
+            self.assertIn(f"clr_country_flag = es_election_{path}_selected", effect)
+        selection = event_body("events/RUS.txt", "rus.276")
+        self.assertIn("id = news.350 hours = 6", selection)
+        self.assertIn("id = news.350 days = 1", selection)
+
+    def test_later_focus_rewards_require_the_character_or_modifier_to_exist(self):
+        source = read("common/national_focus/RUS_before_start_SMO.txt")
+        heroes = next(body for kind, _, _, body in blocks(children(source)["focus_tree"])
+                      if kind == "focus" and re.match(r"\s*id = RUS_Heroes_Z\b", body))
+        self.assertIn("NOT = { has_global_flag = WGN_death_prigozhin_utkin_global }", heroes)
+        self.assertIn("evgeniy_prigozhin = { is_country_leader = yes }", heroes)
+        self.assertIn("has_dynamic_modifier = { modifier = RUS_crime_surge_modifier }",
+                      event_body("events/RUS.txt", "rus.230"))
 
     def test_nordic_accessions_do_not_depend_on_historical_ai_focus_speed(self):
         rule = children(read("common/scripted_triggers/00_scripted_triggers.txt"))["es_nto_can_report_nordic_accession"]

@@ -4950,7 +4950,7 @@ country_event = {
 		}
         hidden_effect = {
 			if = {
-				limit = { has_completed_focus = RUS_Election_conservatism }
+				limit = { OR = { has_completed_focus = RUS_Election_conservatism has_country_flag = es_election_conservatism_selected } }
 				set_portraits = {
 					character = vladimir_putin
 					civilian = {
@@ -4959,7 +4959,7 @@ country_event = {
 				}
 			}
 			if = {
-				limit = { has_completed_focus = RUS_Election_militarisation }
+				limit = { OR = { has_completed_focus = RUS_Election_militarisation has_country_flag = es_election_militarisation_selected } }
 				set_cosmetic_tag = RUS_2024_military
 				set_portraits = {
 					character = vladimir_putin
@@ -4968,9 +4968,9 @@ country_event = {
 					}
 				}
 			}
-			news_event = {
-				id = news.373
-				days = 1
+			if = {
+				limit = { NOT = { has_global_flag = es_calendar_rus_141 } }
+				news_event = { id = news.373 days = 1 }
 			}
 		}
     }
@@ -4988,12 +4988,11 @@ country_event = {
 		log = "[GetDateText]: [This.GetName]: rus.142.a executed"
         custom_effect_tooltip = RUS_142_a_cet
 		hidden_effect = {
-			complete_national_focus = RUS_Election_conservatism
-			add_to_variable = { RUS_state_of_stability_factor = 0.1 }
-			add_to_variable = { RUS_state_of_stability_political_power_factor = 0.1 }
-			add_to_variable = { RUS_state_of_stability_goods = -0.05 }
-			add_to_variable = { RUS_state_of_stability_construction = 0.1 }
-			add_to_variable = { RUS_state_of_stability_mobilization = -0.1 }
+			if = {
+				limit = { has_completed_focus = RUS_preparation_for_the_election_campaign }
+				RUS_apply_election_conservatism = yes
+			}
+			else = { set_country_flag = es_election_conservatism_selected }
 		}
 		ai_chance = {
 			factor = 100
@@ -5008,15 +5007,14 @@ country_event = {
     }
 	option = {
 		name = rus.142.b
-		log = "[GetDateText]: [This.GetName]: rus.142.a executed"
+		log = "[GetDateText]: [This.GetName]: rus.142.b executed"
         custom_effect_tooltip = RUS_142_b_cet
 		hidden_effect = {
-			complete_national_focus = RUS_Election_militarisation
-			add_to_variable = { RUS_state_of_stability_war_support_factor = 0.1 }
-			add_to_variable = { RUS_state_of_stability_mobilization = 0.2 }
-			add_to_variable = { RUS_state_of_stability_command = 0.15 }
-			add_to_variable = { RUS_state_of_stability_output = 0.05 }
-			add_to_variable = { RUS_state_of_stability_factor = -0.05 }
+			if = {
+				limit = { has_completed_focus = RUS_preparation_for_the_election_campaign }
+				RUS_apply_election_militarisation = yes
+			}
+			else = { set_country_flag = es_election_militarisation_selected }
 		}
 		ai_chance = {
 			factor = 100
@@ -8151,7 +8149,10 @@ country_event = {
 			add_to_variable = { RUS_crime_surge_modifier_stability_factor = -0.05 }
 			add_to_variable = { RUS_crime_surge_modifier_political_power_factor = -0.1 }
 			add_to_variable = { RUS_crime_surge_modifier_consumer_goods_factor = 0.025 }
-			remove_dynamic_modifier = { modifier = RUS_crime_surge_modifier }
+			if = {
+				limit = { has_dynamic_modifier = { modifier = RUS_crime_surge_modifier } }
+				remove_dynamic_modifier = { modifier = RUS_crime_surge_modifier }
+			}
 			add_dynamic_modifier = { modifier = RUS_crime_surge_modifier days = 400 }
 			set_country_flag = RUS_establish_storm_V_cf
 		}
@@ -9203,7 +9204,10 @@ country_event = {
 			days = 14
 		}
 		hidden_effect = {
-			retire_character = sergei_shoigy
+			if = {
+				limit = { has_character = sergei_shoigy }
+				retire_character = sergei_shoigy
+			}
 			if = {
 				limit = {
 					NOT = {
@@ -9275,6 +9279,7 @@ country_event = {
 	picture = GFX_country_event_241
 	option = {
 		name = rus.275.a
+		ai_chance = { factor = 1 }
 		log = "[GetDateText]: [This.GetName]: rus.275.a executed"
 		hidden_effect = {
 			country_event = { id = rus.276 days = 0 }
@@ -9282,6 +9287,7 @@ country_event = {
 	}
 	option = {
 		name = rus.275.b
+		ai_chance = { factor = 1 modifier = { factor = 0 has_global_flag = es_calendar_rus_271 } }
 		log = "[GetDateText]: [This.GetName]: rus.275.b executed"
 		hidden_effect = {
 			country_event = { id = rus.277 days = 0 }
@@ -9289,6 +9295,7 @@ country_event = {
 	}
 	option = {
 		name = rus.275.c
+		ai_chance = { factor = 1 modifier = { factor = 0 has_global_flag = es_calendar_rus_271 } }
 		log = "[GetDateText]: [This.GetName]: rus.275.c executed"
 		hidden_effect = {
 			country_event = { id = rus.278 days = 0 }
@@ -9343,11 +9350,16 @@ country_event = {
                     }
                 }
 			}
-			news_event = { id = news.350 days = 1 }
+			if = {
+				limit = { has_global_flag = es_calendar_rus_271 }
+				news_event = { id = news.350 hours = 6 }
+			}
+			else = { news_event = { id = news.350 days = 1 } }
 		}
 	}
 	option = {
 		name = rus.276.b
+		ai_chance = { factor = 1 modifier = { factor = 0 has_global_flag = es_calendar_rus_271 } }
 		log = "[GetDateText]: [This.GetName]: rus.276.b executed"
 		#Мантуров
 		custom_effect_tooltip = RUS_event_76_Manturov_cet
@@ -9383,6 +9395,7 @@ country_event = {
 	}
 	option = {
 		name = rus.276.c
+		ai_chance = { factor = 1 modifier = { factor = 0 has_global_flag = es_calendar_rus_271 } }
 		log = "[GetDateText]: [This.GetName]: rus.276.c executed"
 		#Криворучко
 		custom_effect_tooltip = RUS_event_76_Krivorychko_cet
@@ -9423,6 +9436,7 @@ country_event = {
 	}
 	option = {
 		name = rus.276.d
+		ai_chance = { factor = 1 modifier = { factor = 0 has_global_flag = es_calendar_rus_271 } }
 		log = "[GetDateText]: [This.GetName]: rus.276.d executed"
 		#2 страница
 		hidden_effect = {
