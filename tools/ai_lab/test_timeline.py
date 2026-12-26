@@ -60,6 +60,23 @@ class TimelineTests(unittest.TestCase):
 
     def test_audited_historical_events_use_their_calendar_dates(self):
         expected = {
+            "ukr.799": date(2022, 1, 13),
+            "rus.222": date(2022, 1, 18),
+            "news.347": date(2022, 1, 21),
+            "ukr_hidden.1": date(2022, 1, 30),
+            "rus.214": date(2022, 2, 7),
+            "rus.223": date(2022, 2, 9),
+            "ukr_hidden.2": date(2022, 2, 10),
+            "ukr_hidden.3": date(2022, 2, 13),
+            "news.372": date(2022, 2, 15),
+            "ukr.70": date(2022, 3, 2),
+            "rus.33": date(2022, 3, 18),
+            "rus.2": date(2022, 4, 6),
+            "ukr.96": date(2023, 9, 7),
+            "news.190": date(2023, 9, 28),
+            "news.209": date(2023, 3, 1),
+            "news.207": date(2024, 11, 6),
+            "ukr_advisors_events.9": date(2026, 1, 5),
             "che.28": date(2022, 1, 21),
             "DPR.2": date(2022, 3, 5),
             "word.16": date(2022, 4, 1),
@@ -97,6 +114,7 @@ class TimelineTests(unittest.TestCase):
             "events/RUS.txt", "events/WGN.txt", "events/SMO.txt", "events/UKR.txt",
             "common/on_actions/ES_caucasus_on_actions.txt", "common/on_actions/es_on_actions.txt",
             "common/national_focus/RUS_before_start_SMO.txt", "events/DPR.txt", "events/NewsEvents.txt",
+            "events/BOR.txt",
         ):
             calls = re.findall(r"(?m)^[ \t]+[^\n]*?" + event_call, read(path))
             self.assertFalse(set(expected).intersection(calls), path)
@@ -117,6 +135,14 @@ class TimelineTests(unittest.TestCase):
         self.assertIn("add_power_balance_value = { id = WGN_power_balance value = -0.1 }", init)
         self.assertIn("add_power_balance_value = { id = RUS_power_balance value = -0.1 }", init)
         self.assertNotIn("RUS_WGN_event_23_def_started", rus + read("common/on_actions/es_on_actions.txt"))
+
+    def test_earlier_history_preserves_oligarch_and_ldpr_succession(self):
+        ukr = children(read("history/countries/UKR - Ukraine.txt"))["2022.04.01"]
+        self.assertIn("set_global_flag = UKR_viktor_medvedchuk_gb_NL", ukr)
+        self.assertIn("remove_country_leader_role = { ideology = oligarchy }", ukr)
+        rus = children(read("history/countries/RUS - Russia.txt"))["2022.04.01"]
+        self.assertIn("retire_character = vladimir_zhirinovsky", rus)
+        self.assertIn("leonid_slutsky = { promote_character = yes }", rus)
 
     def test_congress_chain_retains_correct_vote_date(self):
         news = read("events/NewsEvents.txt")
