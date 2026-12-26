@@ -314,10 +314,11 @@ class TimelineTests(unittest.TestCase):
             self.assertIn(f"NOT = {{ date < {day} }}", availability)
             self.assertIn("is_ai = no", availability)
             self.assertIn("is_historical_focus_on = no", availability)
-        vacancy = event_body("events/BLR.txt", "blr.19")
-        self.assertIn("flag = es_blr_foreign_minister_vacant days = 18", vacancy)
-        appointment = event_body("events/BLR.txt", "blr.20")
-        self.assertIn("clr_country_flag = es_blr_foreign_minister_vacant", appointment)
+        reports = {event: row for row in calendar_rows() for event in event_calls(row)}
+        self.assertIn("set_global_flag = es_calendar_blr_19", reports["blr.19"])
+        self.assertIn("has_global_flag = es_calendar_blr_19", reports["blr.20"])
+        self.assertIn("NOT = { BLR_maxim_rizhenkov = { is_hired_as_advisor = yes } }", reports["blr.20"])
+        self.assertIn("activate_advisor = BLR_sergey_aleynik", event_body("events/BLR.txt", "blr.20"))
 
     def test_capture_and_promotion_are_not_delays_from_russian_focuses(self):
         history = children(read("history/countries/RUS - Russia.txt"))
