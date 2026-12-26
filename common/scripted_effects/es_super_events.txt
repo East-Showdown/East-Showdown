@@ -1,0 +1,214 @@
+# ID = super.N, 100 + POL_super.N, 200 + DPR_super.N, 300 + superukradvances.N.
+# 151/152 are additional super.15 pictures. 400-407 are reserved (no producers).
+# Store each occurrence once. A country owns only its position in the current batch.
+# A new controller starts at the observer's current item. A returning country
+# keeps its progress until this batch is retired or advanced in solo observe.
+es_se_bind_player = {
+	# Pin a newly joined country before the observer advances.
+	if = {
+		limit = { es_se_open = yes }
+		set_variable = { es_se_batch = global.es_se_batch }
+		set_variable = { es_se_pos = es_se_index }
+	}
+}
+
+es_se_start_observer = {
+	set_variable = { global.es_se_day = global.num_days }
+	if = {
+		limit = { NOT = { any_country = { is_ai = no } } }
+		set_temp_variable = { es_se_index = global.es_se_observer }
+		set_temp_variable = { es_se_track = global.es_se_fifo^es_se_index }
+		es_se_play_global = yes
+	}
+}
+
+# Input: temp es_se_id. Recycle a finished batch here, never from a GUI click.
+es_se_enqueue = {
+	es_se_ack_passed_bakhmut = yes
+	if = {
+		limit = {
+			check_variable = { global.es_se_observer = global.es_se_fifo^num }
+			es_se_bakhmut_pending = no
+			NOT = { any_country = { is_ai = no es_se_open = yes } }
+		}
+		clear_array = global.es_se_fifo
+		add_to_variable = { global.es_se_batch = 1 }
+		set_variable = { global.es_se_observer = 0 }
+		set_variable = { global.es_se_resume = 0 }
+	}
+	set_temp_variable = { es_se_tail = global.es_se_fifo^num }
+	if = {
+		limit = { OR = { check_variable = { es_se_id = 3 } check_variable = { es_se_id = 4 } } }
+		set_variable = { global.es_se_bakhmut_pos = es_se_tail }
+	}
+	add_to_array = { array = global.es_se_fifo value = es_se_id }
+	every_country = {
+		limit = { is_ai = no }
+		es_se_bind_player = yes
+		if = {
+			limit = { check_variable = { es_se_pos = es_se_tail } }
+			set_temp_variable = { es_se_track = es_se_id }
+			es_se_play_scoped = yes
+		}
+	}
+	if = {
+		limit = { check_variable = { global.es_se_observer = es_se_tail } }
+		es_se_start_observer = yes
+	}
+}
+
+# WGN.24 reads the original temporary flags. The first matching dismissal wins.
+es_se_ack_bakhmut = {
+	if = {
+		limit = { check_variable = { global.es_se_fifo^es_se_index = 3 } }
+		clr_global_flag = RUS_bakhmut_taken_se
+	}
+	else_if = {
+		limit = { check_variable = { global.es_se_fifo^es_se_index = 4 } }
+		clr_global_flag = WGN_bakhmut_taken_se
+	}
+}
+
+# The observer can pass Bakhmut while a player still has it open.
+# Once the last player leaves, acknowledge it without advancing the queue.
+es_se_ack_passed_bakhmut = {
+	if = {
+		limit = {
+			es_se_bakhmut_pending = yes
+			check_variable = { global.es_se_observer > global.es_se_bakhmut_pos }
+			NOT = { any_country = { is_ai = no } }
+		}
+		set_temp_variable = { es_se_index = global.es_se_bakhmut_pos }
+		es_se_ack_bakhmut = yes
+	}
+}
+
+es_se_close_player = {
+	if = {
+		limit = { es_se_open = yes }
+		set_variable = { es_se_batch = global.es_se_batch }
+		set_variable = { es_se_pos = es_se_index }
+		es_se_ack_bakhmut = yes
+		add_to_variable = { es_se_pos = 1 }
+		if = {
+			limit = { es_se_open = yes }
+			set_temp_variable = { es_se_track = global.es_se_fifo^es_se_index }
+			es_se_play_scoped = yes
+		}
+	}
+}
+
+es_se_close_observer = {
+	if = {
+		limit = { check_variable = { global.es_se_observer < global.es_se_fifo^num } }
+		if = {
+			limit = { NOT = { any_country = { is_ai = no } } }
+			set_temp_variable = { es_se_index = global.es_se_observer }
+			es_se_ack_bakhmut = yes
+			set_variable = { global.es_se_resume = global.es_se_observer }
+			add_to_variable = { global.es_se_resume = 1 }
+		}
+		else = {
+			# Pin hot-joiners to the item they saw before the timer advances.
+			every_country = {
+				limit = { is_ai = no }
+				es_se_bind_player = yes
+			}
+		}
+		add_to_variable = { global.es_se_observer = 1 }
+		if = {
+			limit = { check_variable = { global.es_se_observer < global.es_se_fifo^num } }
+			es_se_start_observer = yes
+		}
+	}
+}
+
+es_se_daily = {
+	es_se_ack_passed_bakhmut = yes
+	if = {
+		limit = { check_variable = { global.es_se_observer < global.es_se_fifo^num } }
+		set_temp_variable = { es_se_cutoff = global.num_days }
+		subtract_from_temp_variable = { es_se_cutoff = 1 }
+		if = {
+			limit = { check_variable = { global.es_se_day < es_se_cutoff } }
+			es_se_close_observer = yes
+		}
+	}
+}
+
+# The command needs a country scope even when no country is human-controlled.
+d_se_next = {
+	405 = {
+		owner = {
+			if = {
+				limit = { NOT = { any_country = { is_ai = no } } }
+				es_se_ack_passed_bakhmut = yes
+				es_se_close_observer = yes
+			}
+		}
+	}
+}
+
+es_se_play_scoped = {
+	if = { limit = { check_variable = { es_se_track = 1 } } scoped_play_song = "start_SMO" }
+	if = { limit = { check_variable = { es_se_track = 2 } } scoped_play_song = "march_justice" }
+	if = { limit = { OR = { check_variable = { es_se_track = 3 } check_variable = { es_se_track = 4 } } } scoped_play_song = "SKWLKR_best_in_hell" }
+	if = { limit = { check_variable = { es_se_track = 5 } } scoped_play_song = "prigoshin_died" }
+	if = { limit = { check_variable = { es_se_track = 6 } } scoped_play_song = "prigozhin_President_Russia" }
+	if = { limit = { check_variable = { es_se_track = 7 } } scoped_play_song = "Russia_particulation_mobilization" }
+	if = { limit = { check_variable = { es_se_track = 8 } } scoped_play_song = "Belarus_Tikhonovskaya_in_power" }
+	if = { limit = { check_variable = { es_se_track = 9 } } scoped_play_song = "RUS_retreat_from_Kiev" }
+	if = { limit = { check_variable = { es_se_track = 10 } } scoped_play_song = "RUS_fall_Kiev_se" }
+	if = { limit = { check_variable = { es_se_track = 11 } } scoped_play_song = "WGN_fall_Kiev" }
+	if = { limit = { check_variable = { es_se_track = 12 } } scoped_play_song = "UKR_fall_Lugansk" }
+	if = { limit = { check_variable = { es_se_track = 13 } } scoped_play_song = "UKR_fall_Donetsk" }
+	if = { limit = { check_variable = { es_se_track = 14 } } scoped_play_song = "RUS_islamic_rebelion" }
+	if = { limit = { OR = { check_variable = { es_se_track = 15 } check_variable = { es_se_track = 151 } check_variable = { es_se_track = 152 } } } scoped_play_song = "RUS_islamic_attack_RUS" }
+	if = { limit = { check_variable = { es_se_track = 16 } } scoped_play_song = "RUS_loyalist_attack_Kadyrov_Putin" }
+	if = { limit = { check_variable = { es_se_track = 17 } } scoped_play_song = "RUS_war_for_decolonisation" }
+	if = { limit = { check_variable = { es_se_track = 18 } } scoped_play_song = "RUS_new_states" }
+	if = { limit = { check_variable = { es_se_track = 19 } } scoped_play_song = "RUS_gazmanov_dead" }
+	if = { limit = { check_variable = { es_se_track = 101 } } scoped_play_song = "POL_Join_SMO" }
+	if = { limit = { check_variable = { es_se_track = 102 } } scoped_play_song = "POL_Falanga" }
+	if = { limit = { check_variable = { es_se_track = 103 } } scoped_play_song = "POL_War_UKR" }
+	if = { limit = { check_variable = { es_se_track = 104 } } scoped_play_song = "POL_SOC" }
+	if = { limit = { check_variable = { es_se_track = 201 } } scoped_play_song = "DPR_saur_mogila_song" }
+	if = { limit = { check_variable = { es_se_track = 301 } } scoped_play_song = "UKR_liberate_Crimea" }
+	if = { limit = { check_variable = { es_se_track = 302 } } scoped_play_song = "UKR_super_fall_Rostov" }
+	if = { limit = { check_variable = { es_se_track = 303 } } scoped_play_song = "UKR_super_fall_KUAES" }
+	if = { limit = { check_variable = { es_se_track = 304 } } scoped_play_song = "Belgorod_under_Ukraine" }
+	if = { limit = { check_variable = { es_se_track = 306 } } scoped_play_song = "RUS_super_fall_Donbass" }
+	if = { limit = { check_variable = { es_se_track = 307 } } scoped_play_song = "RUS_super_fall_Kharkov" }
+}
+
+es_se_play_global = {
+	if = { limit = { check_variable = { es_se_track = 1 } } play_song = "start_SMO" }
+	if = { limit = { check_variable = { es_se_track = 2 } } play_song = "march_justice" }
+	if = { limit = { OR = { check_variable = { es_se_track = 3 } check_variable = { es_se_track = 4 } } } play_song = "SKWLKR_best_in_hell" }
+	if = { limit = { check_variable = { es_se_track = 5 } } play_song = "prigoshin_died" }
+	if = { limit = { check_variable = { es_se_track = 6 } } play_song = "prigozhin_President_Russia" }
+	if = { limit = { check_variable = { es_se_track = 7 } } play_song = "Russia_particulation_mobilization" }
+	if = { limit = { check_variable = { es_se_track = 8 } } play_song = "Belarus_Tikhonovskaya_in_power" }
+	if = { limit = { check_variable = { es_se_track = 9 } } play_song = "RUS_retreat_from_Kiev" }
+	if = { limit = { check_variable = { es_se_track = 10 } } play_song = "RUS_fall_Kiev_se" }
+	if = { limit = { check_variable = { es_se_track = 11 } } play_song = "WGN_fall_Kiev" }
+	if = { limit = { check_variable = { es_se_track = 12 } } play_song = "UKR_fall_Lugansk" }
+	if = { limit = { check_variable = { es_se_track = 13 } } play_song = "UKR_fall_Donetsk" }
+	if = { limit = { check_variable = { es_se_track = 14 } } play_song = "RUS_islamic_rebelion" }
+	if = { limit = { OR = { check_variable = { es_se_track = 15 } check_variable = { es_se_track = 151 } check_variable = { es_se_track = 152 } } } play_song = "RUS_islamic_attack_RUS" }
+	if = { limit = { check_variable = { es_se_track = 16 } } play_song = "RUS_loyalist_attack_Kadyrov_Putin" }
+	if = { limit = { check_variable = { es_se_track = 17 } } play_song = "RUS_war_for_decolonisation" }
+	if = { limit = { check_variable = { es_se_track = 18 } } play_song = "RUS_new_states" }
+	if = { limit = { check_variable = { es_se_track = 19 } } play_song = "RUS_gazmanov_dead" }
+	if = { limit = { check_variable = { es_se_track = 101 } } play_song = "POL_Join_SMO" }
+	if = { limit = { check_variable = { es_se_track = 102 } } play_song = "POL_Falanga" }
+	if = { limit = { check_variable = { es_se_track = 103 } } play_song = "POL_War_UKR" }
+	if = { limit = { check_variable = { es_se_track = 104 } } play_song = "POL_SOC" }
+	if = { limit = { check_variable = { es_se_track = 201 } } play_song = "DPR_saur_mogila_song" }
+	if = { limit = { check_variable = { es_se_track = 301 } } play_song = "UKR_liberate_Crimea" }
+	if = { limit = { check_variable = { es_se_track = 302 } } play_song = "UKR_super_fall_Rostov" }
+	if = { limit = { check_variable = { es_se_track = 303 } } play_song = "UKR_super_fall_KUAES" }
+	if = { limit = { check_variable = { es_se_track = 304 } } play_song = "Belgorod_under_Ukraine" }
+	if = { limit = { check_variable = { es_se_track = 306 } } play_song = "RUS_super_fall_Donbass" }
+	if = { limit = { check_variable = { es_se_track = 307 } } play_song = "RUS_super_fall_Kharkov" }
+}

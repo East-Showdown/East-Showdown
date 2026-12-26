@@ -1,0 +1,37 @@
+es_se_bakhmut_pending = {
+	OR = {
+		has_global_flag = RUS_bakhmut_taken_se
+		has_global_flag = WGN_bakhmut_taken_se
+	}
+}
+
+# Resolve the same index for visibility, pictures and text. GUI reads are temporary.
+es_se_open = {
+	set_temp_variable = { es_se_index = global.es_se_observer }
+	if = {
+		limit = {
+			is_ai = no
+			check_variable = { es_se_batch = global.es_se_batch }
+		}
+		set_temp_variable = { es_se_index = es_se_pos }
+		if = {
+			limit = { check_variable = { es_se_index < global.es_se_resume } }
+			set_temp_variable = { es_se_index = global.es_se_resume }
+		}
+	}
+	# Don't strand WGN.24 if the last player left while Bakhmut was still open.
+	if = {
+		limit = {
+			is_ai = no
+			es_se_bakhmut_pending = yes
+			check_variable = { es_se_index > global.es_se_bakhmut_pos }
+		}
+		set_temp_variable = { es_se_index = global.es_se_bakhmut_pos }
+	}
+	check_variable = { es_se_index < global.es_se_fifo^num }
+}
+
+es_se_showing = {
+	es_se_open = yes
+	check_variable = { global.es_se_fifo^es_se_index = es_se_wanted }
+}
