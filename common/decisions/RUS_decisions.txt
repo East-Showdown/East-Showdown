@@ -27219,6 +27219,52 @@ RUS_deconservation_cat = {
 
 RUS_smo_polit = {
 
+	RUS_recall_surovikin = {
+		icon = generic_political_discourse
+		allowed = { original_tag = RUS }
+		visible = {
+			tag = RUS
+			has_country_flag = sergei_syrovikin_fired
+			NOT = { has_country_flag = RUS_surovikin_recalled }
+			NOT = { has_global_flag = RUS_Wagner_victory }
+		}
+		available = {
+			has_country_flag = { flag = sergei_syrovikin_fired days > 90 }
+			OR = {
+				NOT = { has_character = sergei_syrovikin }
+				sergei_syrovikin = { is_unit_leader = no }
+			}
+		}
+		cost = 75
+		fire_only_once = yes
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_character = sergei_syrovikin } }
+				recruit_character = sergei_syrovikin
+			}
+			sergei_syrovikin = {
+				if = {
+					limit = { has_advisor_role = air_chief }
+					remove_advisor_role = { slot = air_chief }
+				}
+				if = {
+					limit = { is_field_marshal = no }
+					add_field_marshal_role = {
+						traits = { organizer inflexible_strategist promising_leader }
+						skill = 4
+						attack_skill = 4
+						defense_skill = 4
+						planning_skill = 6
+						logistics_skill = 3
+					}
+				}
+				add_unit_leader_trait = ES_surovikin_in_disgrace
+			}
+			set_country_flag = RUS_surovikin_recalled
+		}
+	}
+
 	RUS_kt_lobbying_mission = {
 		icon = generic_political_discourse
 		allowed = { original_tag = RUS }
