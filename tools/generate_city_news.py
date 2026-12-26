@@ -57,6 +57,7 @@ def validate_registry():
         assert not provinces & seen_cells, city["key"]
         assert city["id"] not in ids and city["id"] + 1 not in ids
         assert city["key"] not in keys
+        assert city.get("iw_weight", 0) > 0, city["key"]
         seen_cells.update(provinces)
         ids.update((city["id"], city["id"] + 1))
         keys.add(city["key"])
@@ -165,7 +166,7 @@ def generate_effects():
         lines += [f"\t# {city['en']}"] + initialization(city, "\t")
     lines += ["}", "", "# Only the opposite full-control state is checked once per city per day.",
               "# Mixed control leaves the last complete control flag intact.",
-              "es_city_news_scan = {"]
+              "es_city_news_scan = {", "\tset_temp_variable = { es_city_news_iw_delta = 0 }"]
     for city in REGISTRY:
         rus, ukr = flag(city, "rus"), flag(city, "ukr")
         lines.append(f"\t# {city['en']}")
@@ -176,6 +177,7 @@ def generate_effects():
                 f"\t\tclr_global_flag = {before}",
                 f"\t\tset_global_flag = {after}",
                 f'\t\tlog = "ES_CITY_CONTROL {city["key"]} {side}"',
+                f"\t\tadd_to_temp_variable = {{ es_city_news_iw_delta = {city['iw_weight'] if side == 'rus' else -city['iw_weight']} }}",
             ]
             lines += ["\t\t" + line for line in dispatch(city, side)]
             lines += ["\t}"]
@@ -191,7 +193,15 @@ def generate_effects():
         if city["key"] == "bakhmut":
             lines += [f"\t\tif = {{ limit = {{ has_global_flag = {rus} }} set_global_flag = es_city_news_bakhmut_seen_capture }}"]
         lines += ["\t}", ""]
-    lines += ["}", ""]
+    lines += [
+        "\tif = {",
+        "\t\tlimit = { NOT = { check_variable = { es_city_news_iw_delta = 0 } } }",
+        "\t\tadd_to_variable = { var = global.iw_balance value = es_city_news_iw_delta }",
+        "\t\tclamp_variable = { var = global.iw_balance min = -50 max = 50 }",
+        '\t\tlog = "ES_CITY_IW delta=[?es_city_news_iw_delta]"',
+        "\t}",
+        "}",
+    ]
     write("common/scripted_effects/ES_city_news.txt", lines)
 
 
@@ -218,15 +228,19 @@ def generate_news():
             ]
             ru_side = "Российская сторона" if side == "rus" else "Украина"
             en_side = "Russian-side forces" if side == "rus" else "Ukrainian forces"
-            ru_verb = "вернула контроль над городом" if liberating else "установила контроль над городом"
+            place = "населённым пунктом" if city.get("kind") == "settlement" else "городом"
+            place_subject = "населённый пункт" if city.get("kind") == "settlement" else "город"
+            ru_areas = "все указанные районы и объекты" if city.get("kind") == "settlement" else "все городские районы и объекты"
+            en_areas = "all mapped districts and sites" if city.get("kind") == "settlement" else "all mapped urban districts and sites"
+            ru_verb = f"вернула контроль над {place}" if liberating else f"установила контроль над {place}"
             en_verb = "regain control of" if liberating else "take control of"
             ru += [
                 f' {eid}.t: "{ru_side} {ru_verb} «{city["ru"]}»"',
-                f' {eid}.d: "После изменения положения на фронте город «{city["ru"]}» целиком перешёл под контроль {"российской" if side == "rus" else "украинской"} стороны. На момент сообщения все городские районы и объекты находились под её контролем."',
+                f' {eid}.d: "После изменения положения на фронте {place_subject} «{city["ru"]}» целиком перешёл под контроль {"российской" if side == "rus" else "украинской"} стороны. На момент сообщения {ru_areas} находились под её контролем."',
             ]
             en += [
                 f' {eid}.t: "{en_side} {en_verb} {city["en"]}"',
-                f' {eid}.d: "Following changes along the front, all mapped urban districts and sites in {city["en"]} have come under the control of the {"Russian" if side == "rus" else "Ukrainian"} side."',
+                f' {eid}.d: "Following changes along the front, {en_areas} in {city["en"]} have come under the control of the {"Russian" if side == "rus" else "Ukrainian"} side."',
             ]
     write("events/ES_city_news.txt", lines)
     write("localisation/russian/ES_city_news_l_russian.yml", ru, bom=True)
