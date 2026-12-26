@@ -24,6 +24,7 @@ es_se_start_observer = {
 
 # Input: temp es_se_id. Recycle a finished batch here, never from a GUI click.
 es_se_enqueue = {
+	es_se_ack_passed_bakhmut = yes
 	if = {
 		limit = {
 			check_variable = { global.es_se_observer = global.es_se_fifo^num }
@@ -68,6 +69,20 @@ es_se_ack_bakhmut = {
 	}
 }
 
+# The observer can pass Bakhmut while a player still has it open.
+# Once the last player leaves, acknowledge it without advancing the queue.
+es_se_ack_passed_bakhmut = {
+	if = {
+		limit = {
+			es_se_bakhmut_pending = yes
+			check_variable = { global.es_se_observer > global.es_se_bakhmut_pos }
+			NOT = { any_country = { is_ai = no } }
+		}
+		set_temp_variable = { es_se_index = global.es_se_bakhmut_pos }
+		es_se_ack_bakhmut = yes
+	}
+}
+
 es_se_close_player = {
 	if = {
 		limit = { es_se_open = yes }
@@ -109,6 +124,7 @@ es_se_close_observer = {
 }
 
 es_se_daily = {
+	es_se_ack_passed_bakhmut = yes
 	if = {
 		limit = { check_variable = { global.es_se_observer < global.es_se_fifo^num } }
 		set_temp_variable = { es_se_cutoff = global.num_days }
@@ -126,6 +142,7 @@ d_se_next = {
 		owner = {
 			if = {
 				limit = { NOT = { any_country = { is_ai = no } } }
+				es_se_ack_passed_bakhmut = yes
 				es_se_close_observer = yes
 			}
 		}
