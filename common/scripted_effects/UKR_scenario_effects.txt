@@ -9,7 +9,7 @@ UKR_init_preformed_legion_decisions = {
 			army_experience = 5
 			set_country_flag = UKR_regiment_Kastus_Kalinouski_completed
 		}
-		# 17805701, 15800601, 15800901: the first three international legions.
+		# 17805701, 15800602, 15800903: the first three international legions.
 		set_country_flag = UKR_form_1st_international_defense_legion_ukraine_completed
 		set_country_flag = UKR_form_2nd_international_defense_legion_ukraine_completed
 		set_country_flag = UKR_form_3rd_international_defense_legion_ukraine_completed
@@ -51,7 +51,6 @@ UKR_init_donbas_scenario_rewards = {
 		add_to_variable = { ammunition_value_k = 12000 }
 		add_timed_idea = { idea = UKR_partisanship days = 29 }
 		add_dynamic_modifier = { modifier = UKR_Ammo_Prod days = 51 }
-		country_event = { id = ukr.71 days = 26 }
 		add_timed_idea = { idea = nto_ukr_money_help days = 77 }
 		add_timed_idea = { idea = UKR_mass_use_of_drones_idea days = 99 }
 		add_timed_idea = { idea = RUS_Lend_Lease days = 40 }
@@ -96,9 +95,6 @@ UKR_init_september_scenario_rewards = {
 		}
 
 		set_country_flag = UKR_ministry_army_equipment_question_resolved
-		set_country_flag = { flag = UKR_prime_minister_timeout days = 216 value = 1 }
-		set_country_flag = { flag = UKR_economy_minister_timeout days = 216 value = 1 }
-		set_country_flag = { flag = UKR_budanov_timeout days = 936 value = 1 }
 		add_to_variable = { ammunition_value_k = 12000 }
 		activate_decision = UKR_East_Defense_of_triangle_S_B_K
 		country_event = { id =  ukr_ntoAID.7 days = 67 }
@@ -107,8 +103,6 @@ UKR_init_september_scenario_rewards = {
 		country_event = { id = ukr_ntoAID.11 days = 29 }
 		country_event = { id = ukr_ntoAID.13 days = 10 }
 		country_event = { id = ukr_ntoAID.14 days = 90 }
-		country_event = { id = ukr_volunteer.1 days = 60 }
-		country_event = { id = ukr_volunteer.2 days = 360 }
 		activate_mission = UKR_volunteer_movement_support_weapons
 		add_days_mission_timeout = { mission = UKR_volunteer_movement_support_weapons days = -1 }
 		activate_mission = UKR_volunteer_movement_infantry_weapons
@@ -158,6 +152,7 @@ UKR_init_june_2023_scenario_rewards = {
 		if = { limit = { controls_state = 137 } 137 = { add_building_construction = { type = anti_air_building level = 1 } } }
 		if = { limit = { controls_state = 135 } 135 = { add_building_construction = { type = anti_air_building level = 1 } } }
 		if = { limit = { controls_state = 179 } 179 = { add_building_construction = { type = anti_air_building level = 1 } } }
+		# Stage-four political cooldowns began on the historical January 2023 branch.
 		set_country_flag = { flag = UKR_prime_minister_timeout days = 209 value = 1 }
 		set_country_flag = { flag = UKR_economy_minister_timeout days = 209 value = 1 }
 		set_country_flag = { flag = UKR_budanov_timeout days = 929 value = 1 }
@@ -192,7 +187,6 @@ UKR_init_june_2023_scenario_rewards = {
 		clr_country_flag = UKR_ammunition_reserve_not_accumulated
 		set_country_flag = UKR_ammunition_reserve_accumulated
 		activate_mission = UKR_start_spiderweb_operation
-		add_days_mission_timeout = { mission = UKR_start_spiderweb_operation days = -31 }
 		activate_mission = UKR_volunteer_movement_infantry_weapons
 		activate_mission = UKR_volunteer_movement_support_weapons
 		activate_mission = UKR_volunteer_movement_ammunition_weapons
@@ -231,6 +225,22 @@ UKR_init_september_scenario_map_plan = {
 	map_plan_attack_prepare_scripted = yes
 }
 
+# global.num_days counts fixed 365-day years. 1 June 2025 is 2025 * 365 + 151.
+# Recompute from the clock to support late unlocks and existing campaigns.
+UKR_sync_spiderweb_timer = {
+	set_variable = { UKR_spiderweb_calendar_days_remaining = 739276 }
+	subtract_from_variable = { UKR_spiderweb_calendar_days_remaining = global.num_days }
+	if = {
+		limit = {
+			has_active_mission = UKR_start_spiderweb_operation
+			NOT = { check_variable = { UKR_spiderweb_calendar_days_remaining = days_mission_timeout@UKR_start_spiderweb_operation } }
+		}
+		set_temp_variable = { es_spiderweb_adjustment = UKR_spiderweb_calendar_days_remaining }
+		subtract_from_temp_variable = { es_spiderweb_adjustment = days_mission_timeout@UKR_start_spiderweb_operation }
+		add_days_mission_timeout = { mission = UKR_start_spiderweb_operation days = es_spiderweb_adjustment }
+	}
+}
+
 UKR_init_scenario_focus_timers = {
 	if = {
 		limit = { has_start_date > 2022.04.14 has_start_date < 2022.04.16 }
@@ -238,7 +248,7 @@ UKR_init_scenario_focus_timers = {
 		add_to_variable = { UKR_steel_general_unlock_day = 130 }
 	}
 	else_if = {
-		limit = { has_start_date > 2022.09.05 has_start_date < 2022.09.07 }
+		limit = { has_start_date > 2022.09.05 }
 		set_variable = { UKR_steel_general_unlock_day = global.num_days }
 	}
 }
@@ -1219,4 +1229,41 @@ es_deploy_ukr_ngu_order_180_late = {
 			}
 		}
 	}
+}
+
+# Report the strikes only after both the delivery and the Ukrainian focus.
+UKR_schedule_himars_reports = {
+	clr_country_flag = es_himars_reports_pending
+	news_event = { id = news.320 days = 1 random_hours = 6 }
+	news_event = { id = news.319 days = 1 random_hours = 12 }
+	news_event = { id = news.321 days = 3 random_hours = 12 }
+}
+
+UKR_clear_spiderweb_preparations = {
+	clr_country_flag = UKR_spiderweb_mission_active
+	clr_country_flag = ukr_spiderweb_dyagilevo_prepared
+	clr_country_flag = ukr_spiderweb_engels_prepared
+	clr_country_flag = ukr_spiderweb_voronezh_prepared
+	clr_country_flag = ukr_spiderweb_tula_prepared
+	set_variable = { UKR_spiderweb_prepared_var = 0 }
+}
+
+UKR_resolve_spiderweb = {
+	if = {
+		limit = { has_country_flag = ukr_spiderweb_dyagilevo_prepared }
+		23 = { damage_building = { type = air_base damage = 1 } }
+	}
+	if = {
+		limit = { has_country_flag = ukr_spiderweb_engels_prepared }
+		509 = { damage_building = { type = air_base damage = 1 } }
+	}
+	if = {
+		limit = { has_country_flag = ukr_spiderweb_voronezh_prepared }
+		61 = { damage_building = { type = air_base damage = 1 } }
+	}
+	if = {
+		limit = { has_country_flag = ukr_spiderweb_tula_prepared }
+		33 = { damage_building = { type = air_base damage = 1 } }
+	}
+	UKR_clear_spiderweb_preparations = yes
 }

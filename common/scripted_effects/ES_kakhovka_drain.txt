@@ -1,0 +1,65 @@
+# Province types are fixed at load. Only control and bed entities change.
+# The breach is permanent, including when HP is changed by a scenario or console.
+es_kakhovka_lock_breach = {
+	if = {
+		limit = { has_global_flag = es_kakhovka_permanent_breach }
+		set_variable = { global.dnipro_obj_current_hp^21 = 0 }
+		set_variable = { global.dnipro_obj_is_destroyed^21 = 1 }
+		set_global_flag = KAKHOVKA_STRAIT_BLOCKED
+		es_kakhovka_apply_energy_loss = yes
+	}
+	else_if = {
+		limit = {
+			check_variable = { global.dnipro_obj_current_hp^num > 21 }
+			check_variable = { global.dnipro_obj_current_hp^21 = 0 }
+		}
+		set_global_flag = es_kakhovka_permanent_breach
+		set_variable = { global.dnipro_obj_is_destroyed^21 = 1 }
+		set_global_flag = KAKHOVKA_STRAIT_BLOCKED
+		es_kakhovka_apply_energy_loss = yes
+		if = {
+			limit = { country_exists = UKR }
+			UKR = { news_event = { id = bridges_destroyed_news.21 } }
+		}
+		else = { BOR = { news_event = { id = bridges_destroyed_news.21 } } }
+		log = "KAKHOVKA: irreversible breach"
+	}
+}
+
+# Update the generator arrays, which are the source used by the energy system.
+# Used by both combat damage and the historical breach.
+es_kakhovka_apply_energy_loss = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = es_kakhovka_energy_loss_applied }
+			644 = { check_variable = { energy_hydro_power_plant_operating_units_arr^num > 0 } }
+		}
+		644 = {
+			set_variable = { energy_hydro_power_plant_operating_units_arr^0 = 0 }
+			set_variable = { energy_hydro_power_plant_reconstruction_units_arr^0 = 0 }
+			set_variable = { energy_hydro_power_plant_damaged_units_arr^0 = 0 }
+			set_variable = { energy_hydro_power_plant_destoyed_units_arr^0 = 6 }
+			recalculate_state_hydro_power_plant = yes
+		}
+		set_global_flag = es_kakhovka_energy_loss_applied
+	}
+}
+
+# BOR scope. Do not seize released plots again if the front moves.
+es_kakhovka_daily = {
+	# One date for every bookmark. Actual damage can destroy the plant earlier.
+	if = {
+		limit = {
+			NOT = { date < 2023.6.6 }
+			date < 2023.6.7
+			NOT = { has_global_flag = es_kakhovka_permanent_breach }
+			check_variable = { global.dnipro_obj_current_hp^num > 21 }
+			UKR = { has_war_with = RUS }
+		}
+		set_variable = { global.dnipro_obj_current_hp^21 = 0 }
+		set_temp_variable = { i = 21 }
+		es_kakhovka_lock_breach = yes
+		autoblocking_all_dnipro_straits_objects = yes
+	}
+	es_kakhovka_lock_breach = yes
+}

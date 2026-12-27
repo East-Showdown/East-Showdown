@@ -1,27 +1,24 @@
 on_actions = {
 	on_startup = {
 		effect = {
-			BOR = {	
-				init_map_africa_global_data = yes
-			}	
-
-			WGN = { 
-				WGN_update_molkino_order_count = yes
-				set_variable = { map_africa_selected_region = -1 }
-				map_africa_calculate_RUS_all_regions_recommended_pool_value = yes
-			}
-			
-			NTO = { 
-				set_variable = { map_africa_selected_region = -1 }
-				map_africa_calculate_NTO_all_regions_recommended_pool_value = yes
-			}
-
-			
-			# Запускает scripted effect для изменений параметров военных в Африке
-			if = { limit = { has_start_date > 2022.01.02 }
-				BOR = {	
+			if = {
+				limit = { NOT = { has_variable = global.map_africa_region_indexes_count } }
+				BOR = {
+					init_map_africa_global_data = yes
 					init_map_africa_scenario = yes
-				}	
+				}
+				WGN = {
+					WGN_update_molkino_order_count = yes
+					set_variable = { map_africa_selected_region = -1 }
+					# The AI's initial targets must match the historical deployment.
+					map_africa_calculate_RUS_all_regions_recommended_base_pool_value = yes
+					map_africa_calculate_RUS_all_regions_recommended_pool_value = yes
+					map_africa_calculate_sum_used_manpower = yes
+				}
+				NTO = {
+					set_variable = { map_africa_selected_region = -1 }
+					map_africa_calculate_NTO_all_regions_recommended_pool_value = yes
+				}
 			}
 		}
 	}

@@ -1212,7 +1212,8 @@ focus_tree = {
 			}
 			increase_escalation_by_5 = yes
 			hidden_effect = {
-				country_event = { id = rus.202 hours = 16 }
+				# Leave time for all nine speeches and the signing on the focus completion day.
+				country_event = { id = rus.202 hours = 7 }
 			}
 		}
 	}
@@ -1307,11 +1308,6 @@ focus_tree = {
         	BLR = { add_ideas = { does_not_participate_in_smo_in_ukraine } }
 			PMR = { add_ideas = { does_not_participate_in_smo_in_ukraine } }
 			WGN = { add_ideas = { does_not_participate_in_smo_in_ukraine } }
-			DPR = {
-				hidden_effect = {
-					country_event = { id = DPR.2 days = 9 }
-				}
-        	}
 			hidden_effect = {
 
 				if = {
@@ -2438,12 +2434,6 @@ focus_tree = {
 				UKR = { country_event = {  id = ukr_rus_branch.2 hours = 1 } }
 			}
 			bz_on_SMO_start = yes
-			michael_teplinsky = {
-				unit_leader_event = {
-					id = rus_unit_leader_event.6
-					days = 112
-				}
-			}
 		}
 	}
 	##СВО
@@ -2485,12 +2475,6 @@ focus_tree = {
 			}
 			hidden_effect = {
 			    news_event = { id = news.166 hours = 5 }
-				UKR = {
-					country_event = {
-				    	id = ukr.60
-				    	days = 45
-                	}
-				}
 				94 = {
 					damage_building = {
 						type = arms_factory
@@ -5509,8 +5493,13 @@ focus_tree = {
 		    add_war_support = 0.045
 		    add_command_power = 15
 		    custom_effect_tooltip = RUS_Heroes_Z_cet
-			WGN = {
-				add_trait = {  character = evgeniy_prigozhin  ideology = wgn  trait = Hero_of_Russia }
+			if = {
+				limit = {
+					country_exists = WGN
+					NOT = { has_global_flag = WGN_death_prigozhin_utkin_global }
+					WGN = { evgeniy_prigozhin = { is_country_leader = yes } }
+				}
+				WGN = { add_trait = { character = evgeniy_prigozhin ideology = wgn trait = Hero_of_Russia } }
 			}
 		}
 	}
@@ -5770,7 +5759,19 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = RUS_preparation_for_the_election_campaign_tt
 			hidden_effect = {
-				country_event = rus.142
+				# Apply the campaign chosen in the address without showing it a second time.
+				if = {
+					limit = { has_country_flag = es_election_conservatism_selected }
+					RUS_apply_election_conservatism = yes
+				}
+				else_if = {
+					limit = { has_country_flag = es_election_militarisation_selected }
+					RUS_apply_election_militarisation = yes
+				}
+				else_if = {
+					limit = { NOT = { has_global_flag = es_calendar_rus_142 } }
+					country_event = rus.142
+				}
 			}
 		}
 	}
@@ -5921,7 +5922,13 @@ focus_tree = {
 			log = "[GetDateText]: [Root.GetName]: Focus RUS_Election_2024"
 		    custom_effect_tooltip = RUS_Election_2024_cet
 			hidden_effect = {
-				country_event = rus.141
+				if = {
+					limit = {
+						NOT = { has_global_flag = es_calendar_rus_141 }
+						OR = { es_rus_historical_election = no NOT = { date < 2024.3.19 } }
+					}
+					country_event = rus.141
+				}
 			}
 		}
 	}
@@ -5949,10 +5956,24 @@ focus_tree = {
 			}
 		}
 		completion_reward={
-			log = "[GetDateText]: [Root.GetName]: Focus RUS_Election_2024"
+			log = "[GetDateText]: [Root.GetName]: Focus RUS_assemble_a_winning_team"
 		    custom_effect_tooltip = RUS_assemble_a_winning_team_tt
 			hidden_effect = {
-				country_event = rus.271
+				if = {
+					limit = {
+						NOT = { has_global_flag = es_calendar_rus_271 }
+						NOT = {
+							AND = {
+								es_rus_historical_election = yes
+								has_global_flag = es_calendar_rus_141
+								date < 2024.5.15
+								sergei_shoigy = { is_hired_as_advisor = yes }
+								NOT = { has_country_flag = RUS_wagner_peaceful_win }
+							}
+						}
+					}
+					country_event = rus.271
+				}
 			}
 		}
 	}
@@ -6767,26 +6788,23 @@ focus_tree = {
 		completion_reward={
 			log = "[GetDateText]: [Root.GetName]: Focus RUS_delete_Wagner"
 			hidden_effect = {
+				# Earlier completions are handled by the shared 23 August calendar entry.
 				if = {
 					limit = {
-						is_ai = yes
+						NOT = { date < 2023.8.23 }
+						date < 2023.8.24
+						NOT = { has_global_flag = es_calendar_WGN_14 }
 					}
-					WGN = {
-						country_event = {
-							id = WGN.14
-							days = 60
-						}
-					}
+					WGN = { country_event = { id = WGN.14 } }
 				}
-				if = {
-					limit = {
-						is_ai = no
+				else_if = {
+					limit = { NOT = { date < 2023.8.24 } }
+					if = {
+						limit = { is_ai = yes }
+						WGN = { country_event = { id = WGN.14 days = 60 } }
 					}
-					WGN = {
-						country_event = {
-							id = WGN.14
-							days = 46
-						}
+					else = {
+						WGN = { country_event = { id = WGN.14 days = 46 } }
 					}
 				}
 			}

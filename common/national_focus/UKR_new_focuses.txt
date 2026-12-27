@@ -3819,9 +3819,22 @@ focus_tree = {
 		prerequisite = { focus = UKR_master_himars }
 		completion_reward = {
 			log = "[GetDateText]: [Root.GetName]: Focus UKR_strike_enemy_operational_rear"
-			news_event = { id = news.320 days = 1 random_hours = 6 }
-			news_event = { id = news.319 days = 1 random_hours = 12 }
-			news_event = { id = news.321 days = 3 random_hours = 12 }
+			if = {
+				limit = {
+					OR = {
+						has_global_flag = es_calendar_news_318
+						# A campaign saved after the deliveries but before this calendar update.
+						AND = {
+							NOT = { date < 2022.6.24 }
+							NTO = { has_completed_focus = nto_send_himars }
+						}
+					}
+				}
+				UKR_schedule_himars_reports = yes
+			}
+			else = {
+				set_country_flag = es_himars_reports_pending
+			}
 			RUS = {
 				add_timed_idea = {
 					idea = RUS_HIMARS_strikes_on_the_rear

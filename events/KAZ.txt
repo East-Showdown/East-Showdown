@@ -8,6 +8,9 @@ country_event = {
 	picture = GFX_country_event_024
 	
 	trigger = {
+		has_start_date < 2022.1.5
+		NOT = { date < 2022.1.4 }
+		date < 2022.1.5
 		NOT = {
 			has_global_flag = startdate_2022_04_15
 		}
@@ -16,21 +19,16 @@ country_event = {
     fire_only_once = yes
 	is_triggered_only = yes
 
+	immediate = {
+		add_ideas = KAZ_protests
+		if = {
+			limit = { has_idea = basic_police_headquarters }
+			swap_ideas = { remove_idea = basic_police_headquarters add_idea = large_police_force }
+		}
+	}
 	option = {
 		name = kaz.1.a
 		log = "[GetDateText]: [This.GetName]: kaz.1.a executed"
-		add_ideas = {
-			KAZ_protests
-			large_police_force
-		}
-		news_event = {
-			id = news.105
-			hours = 3
-		}
-		news_event = {
-			id = news.106
-			days = 3
-		}
 	}
 }
 #Крах режима
@@ -67,13 +65,16 @@ country_event = {
     fire_only_once = yes
 	is_triggered_only = yes
 
+	immediate = {
+		remove_ideas = KAZ_protests
+		if = {
+			limit = { has_idea = large_police_force }
+			swap_ideas = { remove_idea = large_police_force add_idea = basic_police_headquarters }
+		}
+		news_event = { id = news.107 }
+	}
 	option = {
 		name = kaz.3.a
 		log = "[GetDateText]: [This.GetName]: kaz.3.a executed"
-		remove_ideas = KAZ_protests
-		news_event = {
-			id = news.107
-			days = 2
-		}
 	}
 }

@@ -281,16 +281,10 @@ focus_tree = {
 		cost = 7
 		x = 0
 		y = 1
-		completion_reward = { 
+		completion_reward = {
 			if = {
-				limit = { 
-					NOT = {
-						UKR = {
-							has_war_with = RUS
-						}
-					}
-				}
-			news_event = news.196
+				limit = { date < 2022.2.20 }
+				custom_effect_tooltip = nto_Munich_Conference_tt
 			}
 		}
 
@@ -2489,7 +2483,15 @@ focus_tree = {
 					}
 				}
 			}
-			news_event = news.315
+			# The historical AI announces this on the calendar. Other paths follow the player's focus.
+			if = {
+				limit = {
+					OR = { is_ai = no is_historical_focus_on = no }
+					NOT = { has_global_flag = es_calendar_news_315 }
+				}
+				set_global_flag = es_calendar_news_315
+				news_event = news.315
+			}
 			custom_effect_tooltip = nto_sign_lend_lease_to_ukr_tt
 			USA_parliament_support_add_10 = yes
 			EU_parliament_support_add_15 = yes
@@ -3378,7 +3380,15 @@ focus_tree = {
 		
 		completion_reward = { 
 			custom_effect_tooltip = nto_send_himars_tt
-			news_event = news.318
+			# The historical AI announces this on the calendar. Other paths follow the player's focus.
+			if = {
+				limit = {
+					OR = { is_ai = no is_historical_focus_on = no }
+					NOT = { has_global_flag = es_calendar_news_318 }
+				}
+				set_global_flag = es_calendar_news_318
+				news_event = news.318
+			}
 			
 		}
 		ai_will_do = {
@@ -3709,10 +3719,8 @@ focus_tree = {
 		x = 2
 		y = 16
 		completion_reward = { 
-			news_event = {
-				id = news.322
-				days = 0
-			}
+			# The Ukrainian option grants the shipment, so Ukraine must receive the event.
+			UKR = { news_event = { id = news.322 } }
 			custom_effect_tooltip = czech_iniative_tooltip
 		}
 

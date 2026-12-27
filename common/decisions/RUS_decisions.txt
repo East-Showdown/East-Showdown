@@ -22836,7 +22836,10 @@ RUS_real_man_business_categories = {
 				set_country_flag = RUS_contraband_activity_OVER_cf
 				clr_country_flag = RUS_Storm_Z_contraband_cf
 				clr_country_flag = RUS_contraband_activity_cf
-				remove_dynamic_modifier = { modifier = RUS_contraband_modifer }
+				if = {
+					limit = { has_dynamic_modifier = { modifier = RUS_contraband_modifer } }
+					remove_dynamic_modifier = { modifier = RUS_contraband_modifer }
+				}
 			}
 		}
 	}
@@ -23721,7 +23724,7 @@ RUS_real_man_business_categories = {
 		visible = {
 			original_tag = RUS
 			has_completed_focus = RUS_Expand_VS_RF
-			NOT = { check_variable = { global.SCENARIO_SELECTED > 1 } }
+			has_start_date < 2022.09.06 # September and June OOBs already contain the corps.
 		}
 		complete_effect = {
 			hidden_effect = {
@@ -24962,8 +24965,18 @@ RUS_prisoners_of_war = {
 		fire_only_once = yes
 		days_remove = 3
 
-		ai_will_do = { factor = 30 }
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				# Leave three days for the negotiations before the September exchange.
+				date < 2022.9.19
+			}
+		}
 		visible = {
+			has_start_date < 2022.9.23
+			NOT = { has_global_flag = RUS_Medvedchuk_saved }
 			has_global_flag = RUS_Medvedchuk_arrested
 			TAG = RUS
 	    }
@@ -24986,6 +24999,7 @@ RUS_prisoners_of_war = {
 				check_variable = { UKR.prisoners_of_war_captured_by_RUS > 214 }
 			}
 		}
+		complete_effect = { set_global_flag = es_medvedchuk_offer_pending }
 		remove_effect = {
 			log = "[GetDateText]: [Root.GetName]: Decision SMO_exchange_Medvedchuk"
 		    UKR = {
@@ -33298,7 +33312,7 @@ RUS_Genshtab_redoubt = {
 		visible = {
 			original_tag = RUS
 			has_completed_focus = RUS_Expand_redoubt
-			NOT = { check_variable = { global.SCENARIO_SELECTED > 3 } }
+			NOT = { has_country_flag = RUS_volunteer_corps_repair_completed }
 		}
         complete_effect = {
 			hidden_effect = {
@@ -33306,7 +33320,8 @@ RUS_Genshtab_redoubt = {
 			}
 		}
 		remove_effect = {
-			log = "[GetDateText]: [Root.GetName]: Decision RUS_volunteer_corps_medic"
+			log = "[GetDateText]: [Root.GetName]: Decision RUS_volunteer_corps_repair"
+			set_country_flag = RUS_volunteer_corps_repair_completed
 			add_to_variable = { var = RUS_VCRF_equipment_upgrade_xp_cost value = -0.05 }
 			add_to_variable = { var = RUS_VCRF_army_morale_factor value = 0.05 }
 			add_to_variable = { var = RUS_VCRF_army_org_factor value = 0.025 }
