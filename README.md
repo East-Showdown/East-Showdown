@@ -195,6 +195,12 @@ Located in `tools/`:
 - [Event Modding](https://hoi4.paradoxwikis.com/Event_modding)
 - [Decision Modding](https://hoi4.paradoxwikis.com/Decision_modding)
 
+## 3D models / 3D-модели
+
+Спасибо команде [Millennium Dawn: A Modern Day Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2777392649) за разрешение использовать в East Showdown 3D-модели техники, авиации, пехоты и оружия, а также связанные текстуры и анимации.
+
+East Showdown uses 3D models, textures and animations from Millennium Dawn with permission from its team. The imported assets are credited to their respective authors. Sources include version 2.0.3 and the [earlier 1.9.1 release](https://steamcommunity.com/sharedfiles/filedetails/?id=719416488). No separate installation of Millennium Dawn is required.
+
 ## 📝 License
 
 MOD CONTENT LICENSE AND CONTRIBUTOR AGREEMENT
