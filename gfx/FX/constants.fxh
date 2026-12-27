@@ -47,7 +47,7 @@ static const float MAP_SPECULAR_WIDTH			= 15.0;
 // ------------------    TERRAIN        -------------------------
 // --------------------------------------------------------------
 static const float CITY_LIGHTS_TILING 			= 0.09103;
-static const float CITY_LIGHTS_INTENSITY 		= 5.5;
+static const float CITY_LIGHTS_INTENSITY 		= 3.2;
 static const float CITY_LIGHTS_BLOOM_FACTOR 	= 0.3;
 
 static const float TERRAIN_TILE_FREQ 			= 128.0f;
@@ -149,10 +149,10 @@ static const float  WATER_HEIGHT_RECP_SQUARED = WATER_HEIGHT_RECP * WATER_HEIGHT
 // ------------------    FOG            -------------------------
 // --------------------------------------------------------------
 
-static const float3 FOG_COLOR 					= float3( 0, 0, 0 );
-static const float 	FOG_BEGIN					= 1.0f;
-static const float 	FOG_END 					= 150.0f;
-static const float 	FOG_MAX 					= 0.25f; 
+static const float3 FOG_COLOR 					= float3( 0.42f, 0.51f, 0.60f );
+static const float 	FOG_BEGIN					= 32.0f;
+static const float 	FOG_END 					= 300.0f;
+static const float 	FOG_MAX 					= 0.18f;
 
 //static const float 	FOG_MAX 					= 1000.7f;
 
@@ -193,7 +193,7 @@ static const float  SHADOW_WEIGHT_TREE   		= 0.7f;
 // --------------------------------------------------------------
 
 static const float GB_CAM_MIN = 0.0f;
-static const float GB_CAM_MAX = 1.0f;
+static const float GB_CAM_MAX = 400.0f;
 static const float GB_CAM_MAX_FILLING_CLAMP = 1.0f; // 0 to 1 value for clamping the fill when camera is at max distance
 static const float GB_THRESHOLD = 0.4f; // interpolation time
 static const float GB_THRESHOLD2 = 0.6f; // interpolation time
@@ -203,7 +203,7 @@ static const float GB_OPACITY_NEAR = 1.0f; // Transparency when camera is near
 static const float GB_OPACITY_FAR = 1.0f;  // Transparency when camera is far
 static const float BORDER_NIGHT_DESATURATION_MAX = 0.2f; // how much border colors can get desaturated at night. 1.0f is full grey
 static const float BORDER_FOW_REMOVAL_FACTOR = 1.0f; // How much of the FOW that is removed from the borders. 1.0f is no FOW
-static const float BORDER_LIGHT_REMOVAL_FACTOR = 0.8f; // How much of the light calculations that are removed from the borders. 1.0f is no light
+static const float BORDER_LIGHT_REMOVAL_FACTOR = 0.45f; // Keep local terrain shading inside the political tint
 static const float GB_STRENGTH_CH1 = 0.45; // Opacity of bottom layer
 static const float GB_STRENGTH_CH2 = 0.65; // Opacity of top layer
 static const float GB_FIRST_LAYER_PRIORITY = 0.4; // Priority for first/second layer when both are active at the same pixel
