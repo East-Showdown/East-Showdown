@@ -5,6 +5,7 @@ Steam installation. A different installation may be passed as the first argument
 """
 from pathlib import Path
 import re
+import struct
 import sys
 
 from model_script import parse, read, val, walk
@@ -50,6 +51,46 @@ def check_entity(key, chain=()):
     file = ROOT / val(meshes[mesh][0], "file")
     if not file.is_file() or not file.is_relative_to(ROOT / "gfx/models/units"):
         errors.add(f"Expected a local unit mesh for {key}, got {file}")
+
+
+def check_unit_textures():
+    # HOI4 loads some textures lazily when a unit or its preview first appears.
+    for path in (ROOT / "gfx/models/units").rglob("*.dds"):
+        with path.open("rb") as handle:
+            header = handle.read(20)
+        if not header.startswith(b"DDS ") or len(header) < 20:
+            continue
+        height, width = struct.unpack_from("<II", header, 12)
+        if max(width, height) > 2048:
+            errors.add(f"Unit texture exceeds 2048 ({width} x {height}): {path.relative_to(ROOT)}")
+
+
+def check_designer_lists():
+    # Hidden dropdown rows protrude under the header if the panel is taller than its offset.
+    designer = parse(read(ROOT / "interface/divisiondesignerview.gui"))
+    for window in walk(designer, "expandedWindow"):
+        for grid in walk(window, "gridBoxType"):
+            key = val(grid, "name")
+            if key not in {"divisions_grid", "names_grid", "equipment_categories_grid"}:
+                continue
+            y = int(val(val(window, "position"), "y"))
+            height = int(val(val(window, "size"), "height"))
+            if y + height > 0:
+                errors.add(f"Closed {key} overlaps the designer header by {y + height}px")
+
+
+def check_artillery_template():
+    path = ROOT / "common/scripted_effects/ES_ensure_UKR_units_templates_scripted_effects.txt"
+    effect = val(parse(read(path)), "ensure_unit_template_UKR_Artileriyskiy_divizion", [])
+    templates = [t for t in walk(effect, "division_template") if val(t, "name") == "Artileriyskiy batalion"]
+    if len(templates) != 1:
+        errors.add("Expected one Ukrainian towed artillery template")
+        return
+    override = val(templates[0], "override_model")
+    if override:
+        check_entity(override)
+        if override != "UKR_es_d30_entity":
+            errors.add(f"Unexpected Ukrainian towed artillery override: {override}")
 
 
 def check_imports():
@@ -138,6 +179,9 @@ for folder in ("common/scripted_effects", "common/decisions", "history/countries
         for name in re.findall(r'(?m)^\s*model\s*=\s*"?(\w+_entity)', read(path)):
             check_entity(name, (path.name,))
 
+check_designer_lists()
+check_unit_textures()
+check_artillery_template()
 check_imports()
 if not units or not any(BUNDLE.rglob("*.mesh")):
     errors.add("No units or imported assets found")
