@@ -350,14 +350,17 @@ PixelShader =
 			
 			float3 vEyeDir = normalize( Input.vPrePos_Fade.xyz - vCamPos.xyz );
 			float3 reflection = reflect( vEyeDir, normal );
-			float3 reflectiveColor = texCUBE( ReflectionCubeMap, reflection ).rgb * 1.3;
+			float3 globeNormal = CalcGlobeNormal( Input.vPrePos_Fade.xz );
+			float night = DayNightFactor( globeNormal );
+			float3 reflectiveColor = texCUBE( ReflectionCubeMap, reflection ).rgb * lerp( 0.83f, 0.48f, night );
 
-			float fresnelBias = 0.5f;
-			float fresnel = saturate( dot( -vEyeDir, normal ) ) * 0.5f;
-			fresnel = saturate( fresnelBias + ( 1.0f - fresnelBias ) * pow( 1.0f - fresnel, 10.0) );
-			waterColor = waterColor * ( 1.0f - fresnel ) + reflectiveColor * fresnel;
+			float grazing = 1.0f - saturate( dot( -vEyeDir, normal ) );
+			float fresnel = 0.21f + 0.51f * pow( grazing, 5.0f );
+			waterColor = lerp( waterColor, reflectiveColor, fresnel );
 
-			float3 diffuse = lerp( waterColor, diffuseColor.rgb, waterSideAlpha.x );
+			float bank = smoothstep( 0.0f, 1.0f, waterSideAlpha.x );
+			waterColor += float3( 0.027f, 0.047f, 0.028f ) * bank * (1.0f - gradientBorderFactor);
+			float3 diffuse = lerp( waterColor, diffuseColor.rgb, bank );
 			
 			float vSnowSpecGloss = 0;
 		#ifndef LOW_END_GFX
@@ -384,6 +387,7 @@ PixelShader =
 			float fShadowTerm = GetShadowScaled( SHADOW_WEIGHT_RIVER, Input.vScreenCoord, ShadowMap );
 		
 			CalculateSunLight( lightingProperties, fShadowTerm, diffuseLight, specularLight );
+			specularLight *= lerp( 0.65f, 0.24f, night );
 
 		#ifndef LOW_END_GFX
 			CalculatePointLights( lightingProperties, LightDataMap, LightIndexMap, diffuseLight, specularLight);
@@ -395,7 +399,7 @@ PixelShader =
 		#ifndef LOW_END_GFX
 			vOut = ApplyDistanceFog( vOut, Input.vPrePos_Fade.xyz );
 		#endif
-			vOut = DayNightWithBlend( vOut, CalcGlobeNormal( Input.vPrePos_Fade.xz ), lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
+			vOut = DayNightWithBlend( vOut, globeNormal, lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
 				
 			float vFadeValue = ( 1.0f - Input.vPrePos_Fade.w );
 		
